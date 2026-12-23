@@ -1,6 +1,7 @@
 /* Models built in code, real-world size in metres (Y up).
    makeFishFinder(THREE)  Vexilar FL-8 SLT in its blue soft pack, faces +Z
-   makeShack(THREE)       Clam C-560 with everything inside; each item is a named child
+   makeShack(THREE, {guy1, guy2, bean})  Clam C-560 set up for two; each item is a named child.
+                         Pass loaded models (each guy with his chair) to seat them; shack.userData.eyes has their eye points.
    makeBeer(THREE, kind)  one drink: busch_light, coors_stubby, coors_banquet (can), loko_red, loko_blue, loko_green, crappy_40
    makeBeers(THREE)       a line-up of them
    makeChair(THREE)       the Otter chair on its own
@@ -222,7 +223,7 @@ function chair() {
 
 // ---------- shelter ----------
 const S = {half: 1.143, eave: 1.6, peak: 2.03, bulge: .17};      // 90 x 90 in, 80 in tall
-const STRIPS = [[-.78, -1.02, -.4, .98], [.2, -.62, .52, .38]], HOLES = [[-.59, -.5], [.36, .12]], HOLE_R = .125;
+const STRIPS = [[-.63, -1.02, -.23, .06], [.23, -1.02, .63, .06]], HOLES = [[-.43, -.2], [.43, -.2]], HOLE_R = .125;
 function toothed(P, x0, z0, x1, z1) {      // jigsaw edge like interlocking foam tiles
   const pts = []; const side = (ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az), n = Math.round(L / .085), dx = (bx - ax) / L, dz = (bz - az) / L, st = L / n;
     for (let i = 0; i < n; i++) for (const [t, o] of [[.12, 0], [.34, 0], [.27, .026], [.73, .026], [.66, 0]]) pts.push(new T.Vector2(ax + dx * (i + t) * st - dz * o, az + dz * (i + t) * st + dx * o)); };
@@ -390,19 +391,41 @@ globalThis.makeBeers = three => {
 };
 
 globalThis.makeFishFinder = three => { T = three; const g = softPack(); g.name = 'fish_finder'; return g; };
-globalThis.makeShack = three => {
+const SEATS = [[-.6, .62, Math.PI - .2], [.6, .62, Math.PI + .2]];   // x, z, turn: both face the table and lean toward the middle
+const bottleOrCan = k => CANS[k] ? can(k) : bottle(k);
+function iceRod() {                        // short ice rod in a floor holder; hole at the origin, angler toward +Z
+  const g = group('ice_rod'), blk = mat('#17181a', .5), cork = mat('#b98d58', .85), steel = mat('#b9bdc2', .3, {metalness: .85}), at = t => [0, .15 + .27 * t + .03 * Math.sin(t * Math.PI), .40 - .41 * t];
+  rod(g, at(0), at(.26), .0115, cork); rod(g, at(-.02), at(.0), .013, blk);
+  for (let i = 0; i < 12; i++) { const a = .26 + i * .74 / 12, b = a + .74 / 12; rod(g, at(a), at(b), .0034 - .0002 * i, mat('#8c1f22', .35)); }
+  for (const t of [.42, .62, .82, 1]) put(g, new T.TorusGeometry(.006, .0009, 8, 18), steel, at(t).map((v, i) => i === 1 ? v - .007 : v));
+  const q = at(.2); put(g, new T.CylinderGeometry(.021, .021, .022, 28), steel, [0, q[1] - .045, q[2]], [Math.PI / 2 - .5, 0, 0], 'spool'); put(g, rbox(.03, .034, .03, .008), blk, [0, q[1] - .038, q[2] + .024]); rod(g, [0, q[1], q[2]], [0, q[1] - .03, q[2] + .012], .004, blk);
+  rod(g, [.014, q[1] - .04, q[2] + .024], [.045, q[1] - .04, q[2] + .024], .0028, steel); rod(g, [.045, q[1] - .04, q[2] + .024], [.045, q[1] - .068, q[2] + .024], .0028, steel); put(g, new T.SphereGeometry(.0075, 14, 10), blk, [.045, q[1] - .071, q[2] + .024]);
+  const c = at(.33); for (const [x, z] of [[-.075, .05], [.075, .05], [0, -.07]]) rod(g, [0, c[1] - .012, c[2]], [x, .004, c[2] + z], .0045, blk); put(g, rbox(.022, .014, .04, .005), blk, [0, c[1] - .006, c[2]], [.5, 0, 0]);
+  const e = at(1); rod(g, [0, e[1] - .012, e[2]], [0, -.46, 0], .0009, mat('#eaf6c8', .5, {emissive: '#9fb060', emissiveIntensity: .5})).castShadow = false;
+  return g;
+}
+globalThis.makeShack = (three, crew = {}) => {
   T = three; const g = group('shack'), add = (o, p, ry = 0) => { o.position.set(...p); o.rotation.y = ry; g.add(o); return o; }, F = .015, top = .741;
   g.add(shelter(), floor());
   add(table(), [-.16, F, -.8]); add(tv(), [-.2, top, -.85]); add(speaker(), [-.67, top, -.68], .2); add(lunchBag(), [.23, top, -.78], -.1); add(jug(), [.37, top, -.86], -.3);
-  add(softPack(), [-.2, F, -.5], .15); add(tackle(), [.03, F, -.72], .1); add(heater(), [-.08, F, -.08], .35); add(blueBox(), [-.58, .004, .02], .2);
-  add(chair(), [.72, F, .5], -1.9);
-  const roll = add(group('glow_tape'), [-.31, F + .02, -.16]); put(roll, new T.CylinderGeometry(.035, .035, .04, 28), mat('#141516', .5));
+  add(softPack(), [.79, F, -.22], -.1); add(tackle(), [0, F, -.8], .1); add(heater(), [0, F, -.36], .1); add(blueBox(), [-.8, F, -.2], .12);
+  const eyes = g.userData.eyes = [];
+  SEATS.forEach(([x, z, ry], i) => {       // guy, rod over his hole, drinks by his chair
+    const o = crew['guy' + (i + 1)] || chair(); o.name = 'seat_' + (i + 1); add(o, [x, F, z], ry);
+    const w = (a, b) => [x + a * Math.cos(ry) + b * Math.sin(ry), z - a * Math.sin(ry) + b * Math.cos(ry)], out = i ? -1 : 1, e = w(0, .06);
+    eyes.push({at: [e[0], F + 1.215, e[1]], hole: [HOLES[i][0], 0, HOLES[i][1]]});
+    add(iceRod(), [HOLES[i][0], F, HOLES[i][1]], Math.atan2(x - HOLES[i][0], z - HOLES[i][1])).name = 'rod_' + (i + 1);
+    [['coors_stubby', 'busch_light'], ['loko_blue', 'crappy_40']][i].forEach((k, j) => { const [X, Z] = w(out * (.36 + .015 * j), .2 + .13 * j); add(bottleOrCan(k), [X, F, Z], ry + .3 * j); });
+  });
+  if (crew.bean) { crew.bean.name = 'bean'; add(crew.bean, [.0, F, .42], Math.PI - .12); }
+  [['busch_light', -.5], ['coors_stubby', -.41], ['busch_light', .06], ['loko_red', .15]].forEach(([k, x], i) => add(bottleOrCan(k), [x, top, -.615 - .02 * (i % 2)], .3 * i - .2).name = 'table_drink');
+  const roll = add(group('glow_tape'), [-.12, F + .02, -.62]); put(roll, new T.CylinderGeometry(.035, .035, .04, 28), mat('#141516', .5));
   const p = group('support_pole'), m = mat('#4a1a20', .3, {metalness: .5}); g.add(p); rod(p, [1.03, 1.52, -1.03], [1.05, .85, -.42], .013, m); rod(p, [1.05, .85, -.42], [1.04, .05, -1.02], .013, m); put(p, new T.SphereGeometry(.02, 14, 10), mat('#131417', .5), [1.05, .85, -.42]);
   const sn = new T.Shape(); sn.absarc(0, 0, 40, 0, Math.PI * 2); const q = new T.Path(), k = S.half - .01; q.moveTo(-k, -k); q.lineTo(-k, k); q.lineTo(k, k); q.lineTo(k, -k); q.closePath(); sn.holes.push(q);
   put(g, new T.ShapeGeometry(sn, 48), mat('#e6edf3', .9), [0, .004, 0], [-Math.PI / 2, 0, 0], 'snow').castShadow = false;
   const L = group('lights'); g.add(L);
   const lamp = (c, i, d, p, sh) => { const l = new T.PointLight(c, i, d, 2); l.position.set(...p); if (sh) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -.002; l.shadow.normalBias = .02; l.shadow.camera.near = .05; } L.add(l); };
-  lamp('#fff6cf', 1.0, 5, [-.59, .12, .5], true); lamp('#fff6cf', .55, 5, [.36, .14, .1]); lamp('#ff6a26', .5, 2.5, [.02, .3, .2]); lamp('#9cc4ff', 1.5, 5, [.1, 1.35, .3]);
+  lamp('#fff6cf', 1.0, 5, [-.43, .14, -.42]); lamp('#fff6cf', 1.0, 5, [.43, .14, -.42]); lamp('#ff6a26', .7, 2.5, [.02, .3, -.12]); lamp('#ffe9c8', 2.6, 5, [0, 1.62, -.42], true); lamp('#9cc4ff', .8, 5, [.1, 1.5, .7]);
   return g;
 };
 }

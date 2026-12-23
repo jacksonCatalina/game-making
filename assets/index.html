@@ -19,6 +19,7 @@ h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 nav{position:fixed;left:16px;right:16px;bottom:16px;justify-content:center}
 button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#2b1d12;color:#fff;font:inherit;cursor:pointer}
 button[aria-pressed=true]{background:#fff;color:#2b1d12}
+@media (max-width:640px){.row{flex-wrap:nowrap;overflow-x:auto;pointer-events:auto;scrollbar-width:none;margin:0 -16px;padding:4px 16px}.row::-webkit-scrollbar{display:none}.row button{flex:none}nav.row{left:0;right:0;margin:0;justify-content:flex-start}}
 button:focus-visible{outline:3px solid #1c5fd0;outline-offset:2px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.159.0/examples/jsm/"}}</script>
@@ -42,6 +43,7 @@ r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.shadowMap.enabled = true; r.sh
 const scene = new THREE.Scene(); scene.background = new THREE.Color();
 const env = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(r), .04).texture;
 const sun = new THREE.DirectionalLight(0xfff0dc, 2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 5; scene.add(sun, sun.target);
+const fill = new THREE.HemisphereLight(0xdfe9ff, 0x5a4a3c, 0); scene.add(fill);
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({opacity: .32})); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 const cam = new THREE.PerspectiveCamera(32, 1, .01, 200), ctl = new OrbitControls(cam, r.domElement);
 Object.assign(ctl, {enableDamping: true, enablePan: false, autoRotateSpeed: 2});
@@ -54,32 +56,43 @@ const M = {
   bean: {name: 'Bean', size: .8, zoom: [.3, 3.2], make: () => glb('bean/bean.glb'),
     views: {Whole: [[.7, .46, 1.2], [0, .26, .03], .8], Face: [[.12, .53, .84], [0, .41, .24], .7], Left: [[1.4, .4, .03], [0, .25, .03], 1.05], Right: [[-1.4, .4, .03], [0, .25, .03], 1.05], Back: [[-.35, 1.0, -1.05], [0, .26, 0], .8]}},
   guy1: guy(1), guy2: guy(2),
-  shack: {name: 'Clam C-560', size: 3, make: () => makeShack(THREE),
-    views: {Inside: [[-.42, 1.18, .98], [.02, .5, -.45], 0, 'night'], Outside: [[3.6, 1.9, 5.2], [0, .95, 0], 1, 'day'], 'Open side': [[-2.2, 2.6, 4.2], [0, .6, 0], 1, 'open']}},
+  shack: {name: 'Clam C-560 for two', size: 3, make: async () => { const [g1, g2, bean] = await Promise.all([guy(1).make(), guy(2).make(), glb('bean/bean.glb')]); return makeShack(THREE, {guy1: g1, guy2: g2, bean}); },
+    // extra settings: hide = parts taken away, eye = seen through that guy's eyes, in = camera stays inside
+    views: {'Both guys': [[0, 1.75, -2.75], [0, .56, .25], .95, 'night', {hide: ['wall_back', 'roof', 'table', 'tv', 'red_battery_light', 'gear_bag', 'water_jug', 'table_drink'], fov: 38}],
+      "Guy 1's eyes": [0, 0, 0, 'night', {eye: 0}], "Guy 2's eyes": [0, 0, 0, 'night', {eye: 1}],
+      Behind: [[0, 1.5, 1.12], [0, .55, -.55], 0, 'night', {in: 1}],
+      Side: [[3.3, 1.35, .1], [0, .72, .05], 1, 'night', {hide: ['wall_right', 'roof', 'support_pole'], fov: 38}],
+      Above: [[0, 4.4, .5], [0, .4, 0], .95, 'night', {hide: ['roof'], fov: 34}],
+      'Open side': [[-2.4, 2.7, 4.2], [0, .55, 0], 1, 'open', {hide: ['wall_front', 'wall_left', 'roof']}], Outside: [[3.6, 1.9, 5.2], [0, .95, 0], 1, 'day']}},
   beer: {name: 'Beer', size: .32, zoom: [.1, 1.8], make: () => makeBeers(THREE),
     views: {All: [[.06, .3, 1.05], [.045, .12, 0], 1.15], Busch: [[-.15, .13, .36], [-.165, .064, .03], .6], Coors: [[-.05, .13, .36], [-.055, .064, .03], .6], 'Four Loko': [[.12, .2, .55], [.108, .095, 0], .75], 'The 40': [[.3, .22, .68], [.26, .145, 0], .6]}},
   finder: {name: 'Vexilar FL-8 SLT', size: .4, zoom: [.12, 1.6], make: () => makeFishFinder(THREE),
     views: {Whole: [[.15, .38, .78], [0, .165, 0], .75], Dial: [[-.01, .17, .46], [0, .128, .07], .95], Side: [[.76, .3, .25], [0, .165, 0], .8], Back: [[-.38, .4, -.7], [0, .165, 0], .8]}}};
 let cur, busy = 0, view;
-function look(mode) {
+const HEAD = ['beanie', 'cuff', 'cap', 'brim', 'patch', 'button', 'eyelet', 'hair', 'eyes', 'gums', 'teeth', 'lashes', 'brows'];
+function look(mode, x = {}) {
   const night = mode === 'night', open = mode === 'open', day = mode === 'day';
   scene.background.set(night ? 0x05070b : open ? 0x20303f : day ? 0xc3d6e6 : 0xc9b79c); document.body.classList.toggle('night', night);
   scene.environment = night ? null : env; const o = cur.obj; r.toneMappingExposure = night ? 1.25 : 1;
-  sun.intensity = night ? 0 : open ? .7 : 2; floor.visible = cur !== M.shack;
+  fill.intensity = night && x.hide ? .9 : night ? .25 : 0; sun.intensity = night ? 0 : open ? .7 : 2; floor.visible = cur !== M.shack;
   if (cur === M.shack) {
     o.traverse(m => { if (m.isMesh) m.material.envMapIntensity = open ? .3 : .6; });
-    for (const n of ['wall_front', 'wall_left', 'roof']) o.getObjectByName(n).visible = !open;
+    for (const c of [...o.children, ...o.getObjectByName('shelter').children]) c.visible = !x.hide?.includes(c.name);
+    [1, 2].forEach(n => o.getObjectByName('seat_' + n).traverse(m => { if (HEAD.some(h => m.name.startsWith(h))) m.visible = x.eye !== n - 1; }));
     o.getObjectByName('lights').visible = !day; o.getObjectByName('snow').visible = !night;
   }
 }
 function go(k) {
-  view = k; const [p, t, fit, mode] = cur.views[k]; look(mode); spin(false);
-  const inside = mode === 'night'; cam.fov = inside ? (cam.aspect < 1 ? 84 : 72) : 32; cam.updateProjectionMatrix();
-  ctl.minDistance = inside ? .3 : cur.zoom?.[0] ?? 2; ctl.maxDistance = inside ? 1.62 : (cur.zoom?.[1] ?? 9) * Math.max(1, 1 / cam.aspect);
-  ctl.minPolarAngle = inside ? 1.0 : 0; ctl.maxPolarAngle = 1.56; ctl.target.set(...t); cam.position.set(...p);
-  ctl.minAzimuthAngle = inside ? -.75 : -Infinity; ctl.maxAzimuthAngle = inside ? .45 : Infinity;
+  view = k; let [p, t, fit, mode, x = {}] = cur.views[k]; look(mode, x); spin(false);
+  const inside = x.in, eye = cur.obj.userData.eyes?.[x.eye];
+  Object.assign(ctl, {minPolarAngle: 0, maxPolarAngle: 1.56, minAzimuthAngle: -Infinity, maxAzimuthAngle: Infinity, minDistance: cur.zoom?.[0] ?? 1.2, maxDistance: (cur.zoom?.[1] ?? 9) * Math.max(1, 1 / cam.aspect)});
+  if (eye) {                               // look around from the guy's head, starting at his hole
+    const e = new THREE.Vector3(...eye.at), d = new THREE.Vector3(...eye.hole).setY(.42).sub(e).normalize(); p = e.toArray(); t = e.clone().addScaledVector(d, .02).toArray(); const a = Math.atan2(-d.x, -d.z);
+    Object.assign(ctl, {minDistance: .02, maxDistance: .02, minPolarAngle: .5, maxPolarAngle: 2.2, minAzimuthAngle: a - 1.7, maxAzimuthAngle: a + 1.7});
+  } else if (inside) Object.assign(ctl, {minDistance: .8, maxDistance: 1.95, minPolarAngle: .85, maxPolarAngle: 1.35, minAzimuthAngle: -.35, maxAzimuthAngle: .35});
+  cam.fov = eye || inside ? (cam.aspect < 1 ? 84 : 72) : x.fov ?? 32; cam.near = eye ? .16 : .01; cam.updateProjectionMatrix(); ctl.rotateSpeed = eye ? -.4 : 1; ctl.target.set(...t); cam.position.set(...p);
   if (fit && cam.aspect < fit) cam.position.sub(ctl.target).multiplyScalar(fit / cam.aspect).add(ctl.target);
-  ctl.update(); for (const b of $('views').children) if (b.dataset.v) b.setAttribute('aria-pressed', b.dataset.v === k);
+  ctl.update(); for (const b of $('views').children) if (b.dataset.v) { b.setAttribute('aria-pressed', b.dataset.v === k); if (b.dataset.v === k) b.parentNode.scrollLeft = b.offsetLeft - (b.parentNode.clientWidth - b.offsetWidth) / 2; }
 }
 function spin(on) { ctl.autoRotate = on; const b = $('spin'); if (b) { b.textContent = on ? 'Stop' : 'Spin'; } }
 async function show(id) {
@@ -88,8 +101,8 @@ async function show(id) {
   try { m.obj ??= await m.make(); } catch (e) { console.error(e); if (me === busy) $('msg').textContent = 'This model could not load. Refresh to try again.'; return; }
   if (me !== busy) return; if (cur) scene.remove(cur.obj); cur = m; scene.add(m.obj);
   const s = m.size; sun.position.set(.5 * s, 1.1 * s, .8 * s).multiplyScalar(1.4); Object.assign(sun.shadow.camera, {left: -s, right: s, top: s, bottom: -s, near: .01, far: s * 5}); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.normalBias = s * .004;
-  $('views').replaceChildren(...Object.keys(m.views).map(k => { const b = document.createElement('button'); b.textContent = k; b.dataset.v = k; b.id = 'v' + k.replaceAll(' ', ''); b.onclick = () => go(k); return b; }));
-  const b = document.createElement('button'); b.id = 'spin'; b.textContent = 'Spin'; b.onclick = () => { if (view === 'Inside') go('Outside'); spin(!ctl.autoRotate); }; $('views').append(b);
+  $('views').replaceChildren(...Object.keys(m.views).map(k => { const b = document.createElement('button'); b.textContent = k; b.dataset.v = k; b.id = 'v' + k.replace(/\W/g, ''); b.onclick = () => go(k); return b; }));
+  const b = document.createElement('button'); b.id = 'spin'; b.textContent = 'Spin'; b.onclick = () => { if (cur === M.shack) go('Outside'); spin(!ctl.autoRotate); }; $('views').append(b);
   go(Object.keys(m.views)[0]); $('msg').textContent = 'Drag to turn, pinch or scroll to zoom'; document.body.dataset.ready = 1;
 }
 function size() { r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); if (cur) go(view); }
