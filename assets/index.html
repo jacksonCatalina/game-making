@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game models</title>
+<meta name="claude:search" content="A 3D model viewer for ice fishing game assets: Bean the beagle, a blue Clam C-560 pop-up ice shack with everything inside it, and a Vexilar FL-8 flasher fish finder in its blue soft pack. Pick a model, drag to turn it and zoom in, or go inside the shack. An asset gallery or turntable.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#c9b79c;color:#2b1d12;font:16px/1.4 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;left:16px;right:16px;top:14px;pointer-events:none}
+header button{pointer-events:auto}
+h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#msg{margin:10px 0 0}
+.night{color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+nav{position:fixed;left:16px;right:16px;bottom:16px;justify-content:center}
+button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#2b1d12;color:#fff;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#fff;color:#2b1d12}
+button:focus-visible{outline:3px solid #1c5fd0;outline-offset:2px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.159.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="3D model viewer"></canvas>
+<header>
+<div class="row" id="models"><button id="bean">Bean</button><button id="shack">Shack</button><button id="finder">Fish finder</button></div>
+<h1 id="name">Bean</h1><p id="msg" role="status">Loading…</p>
+</header>
+<nav class="row" id="views"></nav>
+<script src="props.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const $ = id => document.getElementById(id);
+const r = new THREE.WebGLRenderer({canvas: $('view'), antialias: true});
+r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene(); scene.background = new THREE.Color();
+const env = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(r), .04).texture;
+const sun = new THREE.DirectionalLight(0xfff0dc, 2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 5; scene.add(sun, sun.target);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({opacity: .32})); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const cam = new THREE.PerspectiveCamera(32, 1, .01, 200), ctl = new OrbitControls(cam, r.domElement);
+Object.assign(ctl, {enableDamping: true, enablePan: false, autoRotateSpeed: 2});
+
+// view: [camera, target, narrowest shape that fits, look]
+const M = {
+  bean: {name: 'Bean', size: .8, zoom: [.3, 3.2], make: () => new Promise((ok, no) => new GLTFLoader().load('bean/bean.glb', g => { g.scene.scale.setScalar(.1); g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.envMapIntensity = .5; } }); ok(g.scene); }, null, no)),
+    views: {Whole: [[.7, .46, 1.2], [0, .26, .03], .8], Face: [[.12, .53, .84], [0, .41, .24], .7], Left: [[1.4, .4, .03], [0, .25, .03], 1.05], Right: [[-1.4, .4, .03], [0, .25, .03], 1.05], Back: [[-.35, 1.0, -1.05], [0, .26, 0], .8]}},
+  shack: {name: 'Clam C-560', size: 3, make: () => makeShack(THREE),
+    views: {Inside: [[-.42, 1.18, .98], [.02, .5, -.45], 0, 'night'], Outside: [[3.6, 1.9, 5.2], [0, .95, 0], 1, 'day'], 'Open side': [[-2.2, 2.6, 4.2], [0, .6, 0], 1, 'open']}},
+  finder: {name: 'Vexilar FL-8 SLT', size: .4, zoom: [.12, 1.6], make: () => makeFishFinder(THREE),
+    views: {Whole: [[.15, .38, .78], [0, .165, 0], .75], Dial: [[-.01, .17, .46], [0, .128, .07], .95], Side: [[.76, .3, .25], [0, .165, 0], .8], Back: [[-.38, .4, -.7], [0, .165, 0], .8]}}};
+let cur, busy = 0, view;
+function look(mode) {
+  const night = mode === 'night', open = mode === 'open', day = mode === 'day';
+  scene.background.set(night ? 0x05070b : open ? 0x20303f : day ? 0xc3d6e6 : 0xc9b79c); document.body.classList.toggle('night', night);
+  scene.environment = night ? null : env; const o = cur.obj; r.toneMappingExposure = night ? 1.25 : 1;
+  sun.intensity = night ? 0 : open ? .7 : 2; floor.visible = cur !== M.shack;
+  if (cur === M.shack) {
+    o.traverse(m => { if (m.isMesh) m.material.envMapIntensity = open ? .3 : .6; });
+    for (const n of ['wall_front', 'wall_left', 'roof']) o.getObjectByName(n).visible = !open;
+    o.getObjectByName('lights').visible = !day; o.getObjectByName('snow').visible = !night;
+  }
+}
+function go(k) {
+  view = k; const [p, t, fit, mode] = cur.views[k]; look(mode); spin(false);
+  const inside = mode === 'night'; cam.fov = inside ? (cam.aspect < 1 ? 84 : 72) : 32; cam.updateProjectionMatrix();
+  ctl.minDistance = inside ? .3 : cur.zoom?.[0] ?? 2; ctl.maxDistance = inside ? 1.62 : (cur.zoom?.[1] ?? 9) * Math.max(1, 1 / cam.aspect);
+  ctl.minPolarAngle = inside ? 1.0 : 0; ctl.maxPolarAngle = 1.56; ctl.target.set(...t); cam.position.set(...p);
+  ctl.minAzimuthAngle = inside ? -.75 : -Infinity; ctl.maxAzimuthAngle = inside ? .45 : Infinity;
+  if (fit && cam.aspect < fit) cam.position.sub(ctl.target).multiplyScalar(fit / cam.aspect).add(ctl.target);
+  ctl.update(); for (const b of $('views').children) if (b.dataset.v) b.setAttribute('aria-pressed', b.dataset.v === k);
+}
+function spin(on) { ctl.autoRotate = on; const b = $('spin'); if (b) { b.textContent = on ? 'Stop' : 'Spin'; } }
+async function show(id) {
+  const me = ++busy, m = M[id]; delete document.body.dataset.ready; $('name').textContent = m.name; $('msg').textContent = 'Loading…';
+  for (const b of $('models').children) b.setAttribute('aria-pressed', b.id === id);
+  try { m.obj ??= await m.make(); } catch (e) { console.error(e); if (me === busy) $('msg').textContent = 'This model could not load. Refresh to try again.'; return; }
+  if (me !== busy) return; if (cur) scene.remove(cur.obj); cur = m; scene.add(m.obj);
+  const s = m.size; sun.position.set(.5 * s, 1.1 * s, .8 * s).multiplyScalar(1.4); Object.assign(sun.shadow.camera, {left: -s, right: s, top: s, bottom: -s, near: .01, far: s * 5}); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.normalBias = s * .004;
+  $('views').replaceChildren(...Object.keys(m.views).map(k => { const b = document.createElement('button'); b.textContent = k; b.dataset.v = k; b.id = 'v' + k.replace(' ', ''); b.onclick = () => go(k); return b; }));
+  const b = document.createElement('button'); b.id = 'spin'; b.textContent = 'Spin'; b.onclick = () => { if (view === 'Inside') go('Outside'); spin(!ctl.autoRotate); }; $('views').append(b);
+  go(Object.keys(m.views)[0]); $('msg').textContent = 'Drag to turn, pinch or scroll to zoom'; document.body.dataset.ready = 1;
+}
+function size() { r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); if (cur) go(view); }
+addEventListener('resize', size); size();
+$('view').addEventListener('pointerdown', () => { if (cur) $('msg').hidden = true; });
+for (const id in M) $(id).onclick = () => show(id);
+show('bean');
+r.setAnimationLoop(() => { ctl.update(); r.render(scene, cam); });
+</script>
+</body>
+</html>
