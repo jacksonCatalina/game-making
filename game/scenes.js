@@ -29,7 +29,7 @@ export async function opening() {
   });
   clear('shack'); actors.sit1.o.visible = actors.sit2.o.visible = true; mood('sit1', 'idle'); mood('sit2', 'idle'); music('mus_country');
 }
-const refill = () => { const c = G.cooler; Object.keys(WILD).forEach((k, j) => { if (c.getObjectByName('drink_' + k)) return; const q = new THREE.Group(), b = drinkModel(THREE, k); b.scale.multiplyScalar(.9); b.position.y = -.08; q.add(b); q.name = 'drink_' + k; q.position.set(-.17 + j * .085, .3, .05 - (j % 2) * .07); q.rotation.set(1.15, .3 - j * .15, 0, 'YXZ'); q.visible = false; c.add(q); }); };
+const refill = () => { const c = G.cooler; Object.keys(WILD).forEach((k, j) => { if (c.getObjectByName('drink_' + k)) return; const q = new THREE.Group(), b = drinkModel(THREE, k); b.scale.multiplyScalar(.8); b.position.y = -.07; q.add(b); q.name = 'drink_' + k; q.position.set(-.17 + j * .085, .225 + (j % 2) * .02, -.02 + (j % 2) * .04); q.rotation.set(-1.3, .3 - j * .15, 0, 'YXZ'); q.visible = false; c.add(q); }); };
 export const lid = open => { G.cooler.getObjectByName('lid').rotation.x = open ? -1.75 : 0; for (const o of G.cooler.children) if (o.name.startsWith('drink_')) o.visible = open && (game?.stock?.[o.name.slice(6)] ?? 0) > 0; if (open) refill(); const c = G.cooler; if (open) { c.position.set(0, .02, .1); c.rotation.y = 0; } else { c.position.set(-.83, .005, -.86); c.rotation.y = .12; } actors.bean.o.visible = !open; W.reshadow(); return wait(50); };
 // ---- chug race: both on one screen ----
 export async function chug() {
