@@ -33,7 +33,7 @@ def paint(c,q,hipy):                                   # worn open over a navy t
 def streak(i):                                         # gray coming in
     from PIL import Image; a = np.asarray(i,float).copy(); N = a.shape[1]; r = np.random.default_rng(4); m = np.repeat(r.random(N//6+1),6)[:N]; m = np.clip((np.convolve(m,np.ones(5)/5,'same')-.60)*5,0,1)*.6; g = a[...,:3].mean(2,keepdims=True)*1.5+14; a[...,:3] = a[...,:3]*(1-m[None,:,None])+g*np.array([1.,.98,.95])*m[None,:,None]; return Image.fromarray(np.clip(a,0,255).astype('u1'))
 import numpy as np
-w.GAL[5] = dict(shape={'macrodetails/caucasian-female-young':.62,'macrodetails/caucasian-female-old':.38,'macrodetails/universal-'+A:.7,'macrodetails/universal-'+B:.3,**both({'head/head-oval':.4,'cheek/*-cheek-volume-incr':.2,'cheek/*-cheek-bones-incr':.3,'chin/chin-width-decr':.1,'eyes/*-eye-scale-incr':.1,'mouth/mouth-scale-horiz-incr':.35,'mouth/mouth-angles-up':.6,X+'mouth-corner-puller':.9,X+'mouth-elevation':.4,X+'mouth-open':.12})},
+w.GAL[5] = dict(shape={'macrodetails/caucasian-female-young':.42,'macrodetails/caucasian-female-old':.58,'macrodetails/universal-'+A:.7,'macrodetails/universal-'+B:.3,**both({'head/head-oval':.4,'cheek/*-cheek-volume-incr':.2,'cheek/*-cheek-bones-incr':.3,'chin/chin-width-decr':.1,'eyes/*-eye-scale-incr':.1,'mouth/mouth-scale-horiz-incr':.35,'mouth/mouth-angles-up':.6,X+'mouth-corner-puller':.9,X+'mouth-elevation':.4,X+'mouth-open':.12})},
     smile=0, eyes='eyes_blue.png', brow='eyebrow001', browc='5b4636', hair=('5e3f28','a07848'), length=3.3, halfup=1, skin=(1.04,.95,.89), freckles=.4, lip=(.78,.38,.38), lash=.8, top='cda07a', legs='38435c', loose=0, neck=0, shoe='c98aa0', paint=paint, streak=streak)
 def hand(W,H,i,c,up,lo,s):
     W['upperarm_'+c] = aim(H[i['lowerarm_'+c]]-H[i['upperarm_'+c]],V(s*up[0],up[1],up[2])); R = aim(H[i['hand_'+c]]-H[i['lowerarm_'+c]],V(s*lo[0],lo[1],lo[2])); W['lowerarm_'+c] = R
@@ -64,11 +64,11 @@ if name[:3] in ('gun','fal'):                          # same can-to-mouth pose 
     g.GLB.save = s3
 if name.startswith('grandma'):                         # a little older skin, sunglasses pushed up in her hair, gold hoops
     op = w.Image.open; old = g.T+'skin_old_caucasian_female.jpg'
-    if os.path.exists(old): w.Image.open = lambda f,*a: w.Image.blend(op(f).convert('RGB'),op(old).convert('RGB').resize(op(f).size),.4) if str(f).endswith('skin_young_caucasian_female.jpg') else op(f,*a)
+    if os.path.exists(old): w.Image.open = lambda f,*a: w.Image.blend(op(f).convert('RGB'),op(old).convert('RGB').resize(op(f).size),.7) if str(f).endswith('skin_young_caucasian_female.jpg') else op(f,*a)
     save = g.GLB.save
     def s2(G,path):
         q = next(z for z in G.nodes if z.get('name')=='eyes'); a = G.acc[G.meshes[q['mesh']]['primitives'][0]['attributes']['POSITION']]; lo,hi = np.array(a['min'])*10,np.array(a['max'])*10; E = np.array([0,(lo[1]+hi[1])/2,hi[2]]); x = hi[0]-(hi[1]-lo[1])/2; t = np.linspace(0,2*np.pi,33); m = G.material('frames',.3,color=(.10,.05,.04,1)); gold = G.material('gold',.25,color=(.80,.52,.16,1))
-        C = E+np.array([0,1.08,-.18]); th = np.radians(52); R = np.array([[1,0,0],[0,np.cos(th),np.sin(th)],[0,-np.sin(th),np.cos(th)]]); at = lambda p: np.asarray(p)@R.T+C   # leaned back on top of the head
+        C = E+np.array([0,1.16,-.04]); th = np.radians(52); R = np.array([[1,0,0],[0,np.cos(th),np.sin(th)],[0,-np.sin(th),np.cos(th)]]); at = lambda p: np.asarray(p)@R.T+C   # leaned back on top of the head
         rx,ry,cx = .29,.23,.36; P = [np.stack([s*cx+rx*np.cos(t),ry*np.sin(t),0*t],-1) for s in (1,-1)]+[np.stack([np.linspace(-.08,.08,8),np.full(8,.06),np.full(8,.02)],-1)]
         for k,p in enumerate(P): p = g.tube(at(p),.032,10); G.part('brows_glasses%d'%k,p,m,p.v*.1)
         lens = G.material('lens',.12,color=(.035,.022,.02,1),two=True)
