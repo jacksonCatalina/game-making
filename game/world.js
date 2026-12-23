@@ -14,7 +14,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), $ = id => document.getElement
 export const small = Math.min(innerWidth, innerHeight) < 560 || /Android|iPhone|iPad/i.test(navigator.userAgent);
 export const R = new THREE.WebGLRenderer({canvas: $('view'), antialias: !small || devicePixelRatio < 2, powerPreference: 'high-performance'});
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.25;
-gfx.init(R); export let ratio = Math.min(devicePixelRatio || 1, gfx.maxRatio(small)); export const setGfx = n => { gfx.setLevel(n); slow = 0; ratio = Math.min(devicePixelRatio || 1, gfx.maxRatio(small)); gfx.apply(S); size(); }; export {gfx};
+gfx.init(R); export let ratio = Math.min(devicePixelRatio || 1, gfx.maxRatio(small)); export const setGfx = n => { gfx.setLevel(n); slow = 0; ratio = Math.min(devicePixelRatio || 1, gfx.maxRatio(small)); gfx.apply(S); size(); redress(); }; export {gfx};
 export const cam = new THREE.PerspectiveCamera(60, 1, .05, 400);
 const env = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(R), .04).texture;
 export const S = {}; for (const k of ['shack', 'out', 'home', 'run', 'porch', 'store']) { S[k] = new THREE.Scene(); S[k].name = k; }
@@ -25,8 +25,17 @@ export const G = {};                                // named things other files 
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); const cache = {};
 const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer;
 let cast = null, castN = 'guys'; const FILE = {grandma: 'w_grandma', grandma_mad: 'w_grandma_mad', homeJ: 'stand1', homeS: 'stand2'}, CASTS = {guys: {}, gals: {}};
-export const model = n => cache[n] ??= import(`./models/${cast?.[n] || FILE[n] || n}.js`).then(m => new Promise((ok, no) => loader.parse(bytes(m.default), '', g => ok(rig(n, g.scene)), no)));
-const HEAD = ['beanie', 'cuff', 'cap', 'brim', 'patch', 'button', 'eyelet', 'hair', 'eyes', 'gums', 'teeth', 'lashes', 'brows'];
+export const model = n => cache[n] ??= (async () => { const f = cast?.[n] || FILE[n] || n, m = await import(`./models/${f}.js`), g = await new Promise((ok, no) => loader.parse(bytes(m.default), '', ok, no)); await dress(g.scene); return rig(n, g.scene); })();
+// the people keep their skin and clothes in one file each, shared by all their poses. Bigger ones for the top graphics setting.
+const TX = {}, img = (u, c) => new Promise((ok, no) => new THREE.TextureLoader().load(u, t => { t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (c) t.colorSpace = THREE.SRGBColorSpace; ok(t); }, undefined, no));
+const tex = (who, hd) => TX[who + hd] ??= import(`./models/${hd ? 'hd' : 'tx'}/${who}.js`).then(async m => { const o = {}; await Promise.all(Object.entries(m.default).map(async ([k, u]) => { o[k] = await img(u, !k.endsWith('N')); })); return o; });
+async function dress(o) {
+  const hi = gfx.g.level > 2, up = hi ? await import('./details.js').catch(() => null) : null, l = []; o.traverse(m => { if (m.isMesh && !Array.isArray(m.material)) l.push(m); });
+  const late = () => gfx.g.level > 2 !== hi;   // somebody changed the setting while this was loading
+  for (const m of l) { if (late()) return; const lo = m.userData.lo ??= m.material, x = /^tx_([a-z]+)_([a-z]+)/.exec(lo.name); let k = lo; if (up) { k = lo.userData.hi ??= up.better(lo); k.onBeforeCompile = lo.onBeforeCompile; } if (x) { let t = await tex(x[1], hi).catch(() => null); if (!t) t = await tex(x[1], false); if (late()) return; k.map = t[x[2]]; k.normalMap = t[x[2] + 'N'] || null; if (k.map) k.color.set('#fff'); if (k.normalMap) k.normalScale.set(.9, .9); k.roughness = {head: .56, body: .86, hair: .5}[x[2]]; if (x[2] === 'hair') { k.transparent = true; k.alphaTest = .22; k.depthWrite = true; } k.needsUpdate = true; } m.material = k; }
+}
+export const redress = () => { for (const n in actors) dress(actors[n].o).catch(() => {}); };
+const HEAD = ['beanie', 'cuff', 'skin_head', 'cap', 'brim', 'patch', 'button', 'eyelet', 'hair', 'eyes', 'gums', 'teeth', 'lashes', 'brows'];
 export const actors = {};
 function rig(n, o) {                                // lets a frozen model nod, lean and wobble, bent in the shader by height
   const root = new THREE.Group(); root.name = n; if (n === 'bean') o.scale.multiplyScalar(.1); root.add(o); root.updateMatrixWorld(true);
@@ -42,7 +51,7 @@ function rig(n, o) {                                // lets a frozen model nod, 
       rp.y *= 1. + uS; rp.xz *= 1. - uS * .5;
       vec4 mvPosition = viewMatrix * uMat * rp; gl_Position = projectionMatrix * mvPosition;`); }; } });
   const head = []; o.traverse(m => { if (HEAD.some(h => m.name.startsWith(h))) head.push(m); });
-  const a = actors[n] = {n, o: root, u, H, box, nod: 0, lean: 0, sway: 0, turn: 0, squash: 0, mood: 'idle', ph: Math.random() * 9, hop: 0, base: V(0, 0, 0), talk: 0, hide: h => head.forEach(m => m.visible = !h)};
+  let mouth = null; o.traverse(m => { if (m.userData.mouth) mouth = m.userData.mouth; }); const a = actors[n] = {n, mouth, o: root, u, H, box, nod: 0, lean: 0, sway: 0, turn: 0, squash: 0, mood: 'idle', ph: Math.random() * 9, hop: 0, base: V(0, 0, 0), talk: 0, hide: h => head.forEach(m => m.visible = !h)};
   root.userData.actor = a; return root;
 }
 export async function put(n, st, x, z, ry = 0, y = 0, mood = 'idle') { await model(n); const a = actors[n]; S[st].add(a.o); a.o.visible = true; a.base.set(x, y, z); a.o.position.set(x, y, z); a.o.rotation.set(0, ry, 0); a.ry = ry; a.mood = mood; a.spin = 0; a.tilt = 0; return a; }
@@ -149,7 +158,7 @@ addEventListener('resize', size);
 export const live = {i: 0, on: false, bend: 0, jig: 0, drunk: [0, 0], spin: 0, reel: 0, reveal: 0};
 let T = 0, slow = 0; export const ticks = new Set();
 export function frame(dt) {
-  T += dt; for (const f of ticks) f(dt, T);
+  T += dt; for (const f of ticks) f(dt, T); if (gfx.g.level > 2) gfx.det?.tick(dt, T, stage);
   for (const n in actors) { const a = actors[n]; if (!a.o.visible || !a.o.parent) continue; let r = a.o; while (r.parent) r = r.parent; if (r !== S[stage]) continue; animate(a, T, dt, n === 'sit1' || n === 'stand1' ? live.drunk[0] : n === 'sit2' || n === 'stand2' ? live.drunk[1] : 0); a.o.updateMatrixWorld(true); a.u.uMat.value.copy(a.o.matrixWorld); a.u.uInv.value.copy(a.o.matrixWorld).invert(); }
   if (stage === 'shack' && G.rods) shackTick(dt);
   if (hero) { const u = hero.userData; u.t += dt; const k = Math.min(1, u.t * 2.2), e = 1 - (1 - k) ** 3; hero.position.y = -(1 - e) * .6; hero.rotation.set(.25 * Math.sin(u.t * 1.3), u.t < 1.4 ? .35 * Math.sin(u.t * 19) * (1.4 - u.t) : .5 * Math.sin((u.t - 1.4) * .9), .12 * Math.sin(u.t * 2.1)); }
@@ -160,7 +169,7 @@ export function frame(dt) {
   const f = C.fov * (1 + (C.eye != null ? .05 * live.drunk[C.eye] * Math.sin(T * .9) : 0)); if (Math.abs(cam.fov - f) > .01) { cam.fov = f; cam.updateProjectionMatrix(); }
   cam.up.set(0, 1, 0); cam.lookAt(v2); cam.rotateZ(C.roll + (C.eye != null ? .09 * live.drunk[C.eye] * Math.sin(T * .8) : 0)); if (cam.parent !== S[stage]) S[stage].add(cam); cam.updateMatrixWorld(true);
   if (split.on && stage === 'shack') drawSplit(); else if (gfx.g.level > 1) gfx.fancy(S[stage], cam); else R.render(S[stage], cam);
-  if (dt > .045 && dt < .2) { if (++slow > 50 && gfx.g.level > 1 && ratio <= 1.05) { slow = 0; gfx.g.level = 1; gfx.apply(S); } else if (slow > 50 && ratio > .8) { slow = 0; ratio = Math.max(.75, ratio * .82); size(); } } else slow = Math.max(0, slow - .5);
+  if (dt > .045 && dt < .2) { if (++slow > 50 && gfx.g.level > 1 && ratio <= 1.05) { slow = 0; gfx.g.level--; gfx.apply(S); redress(); } else if (slow > 50 && ratio > .8) { slow = 0; ratio = Math.max(.75, ratio * .82); size(); } } else slow = Math.max(0, slow - .5);
 }
 // a wobbly stream of something wet between two points; call what it gives back to stop it
 export function stream(st, a, b, color, w = .009) { const n = 22, geo = new THREE.SphereGeometry(w, 7, 6), m = new THREE.MeshStandardMaterial({color, roughness: .15, emissive: color, emissiveIntensity: .25}), I = new THREE.InstancedMesh(geo, m, n), M4 = new THREE.Matrix4(), A = V(...a), B = V(...b), p = V(0, 0, 0); I.frustumCulled = false; (st.isObject3D ? st : S[st]).add(I); const f = (dt, t) => { for (let i = 0; i < n; i++) { const k = (i / n + T * 1.9) % 1; p.lerpVectors(A, B, k); p.y = A.y + (B.y - A.y) * (k * .35 + k * k * .65); p.x += .006 * Math.sin(k * 25 + T * 9); M4.makeScale(1, 1.9, 1).setPosition(p); I.setMatrixAt(i, M4); } I.instanceMatrix.needsUpdate = true; }; ticks.add(f); const stop = () => { ticks.delete(f); I.removeFromParent(); }; stop.to = (x, y, z) => B.set(x, y, z); return stop; }
@@ -185,6 +194,9 @@ export function buildOut() {
   const t = G.truck = makeTruck(THREE); t.position.set(3.4, 0, -3); t.rotation.y = .5; bake(t, ['steering_wheel']); sc.add(t);
   const s = G.sled = makeSled(THREE); bake(s); s.position.set(1, 0, .8); s.rotation.y = .9; sc.add(s); s.visible = false;
   envDim(sc); snowfall(sc);
+  // black paint is only as good as what it reflects: a night sky, a line of town lights, and a whole lot of snow
+  const rs = new THREE.Scene(), cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const cx = cv.getContext('2d'), gr = cx.createLinearGradient(0, 0, 0, 256); for (const [k, c] of [[0, '#24365f'], [.3, '#3d5688'], [.47, '#8fa6cf'], [.495, '#ffd9a0'], [.515, '#5a6786'], [.56, '#8d9cb8'], [.72, '#4a566e'], [1, '#2b3448']]) gr.addColorStop(k, c); cx.fillStyle = gr; cx.fillRect(0, 0, 512, 256); cx.fillStyle = '#0d1622'; for (let i = 0; i < 90; i++) { const x = i * 5.8, h = 6 + (i * 37 % 17); cx.beginPath(); cx.moveTo(x - 4, 131); cx.lineTo(x, 131 - h); cx.lineTo(x + 4, 131); cx.fill(); } cx.fillStyle = '#fff'; for (const x of [60, 190, 330, 450]) cx.fillRect(x, 22, 46, 12); const ct = new THREE.CanvasTexture(cv); ct.colorSpace = THREE.SRGBColorSpace; rs.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 20), new THREE.MeshBasicMaterial({map: ct, side: 1, color: new THREE.Color(1.5, 1.5, 1.5)})));
+  const re = new THREE.PMREMGenerator(R).fromScene(rs, 0).texture; t.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.clearcoat > 0 || m.metalness > .6 || m.transparent && m.roughness < .1) { m.envMap = re; m.envMapIntensity = m.metalness > .6 ? 1 : .62; m.needsUpdate = true; } });
 }
 export function snowfall(sc, n = 500, w = 16) { const P = new Float32Array(n * 3); for (let i = 0; i < n; i++) P.set([(Math.random() - .5) * w, Math.random() * 7, (Math.random() - .5) * w], i * 3); const p = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(P, 3)), new THREE.PointsMaterial({color: '#fff', size: .035, transparent: true, opacity: .8})); p.frustumCulled = false; sc.add(p); ticks.add(dt => { if (S[stage] !== sc) return; for (let i = 0; i < n; i++) { P[i * 3 + 1] -= dt * (.7 + (i % 7) * .08); P[i * 3] += dt * .25 * Math.sin(T + i); if (P[i * 3 + 1] < 0) P[i * 3 + 1] = 7; } p.geometry.attributes.position.needsUpdate = true; p.position.set(cam.position.x, 0, cam.position.z - 5); }); return p; }
 export function buildHome() {
