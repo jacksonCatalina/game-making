@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Game models</title>
-<meta name="claude:search" content="A 3D model viewer for ice fishing game assets: Bean the beagle, a blue Clam C-560 pop-up ice shack with everything inside it, a Vexilar FL-8 flasher fish finder in its blue soft pack, and cans of Busch Light, Coors Banquet and Four Loko. Pick a model, drag to turn it and zoom in, or go inside the shack. An asset gallery or turntable.">
+<meta name="claude:search" content="A 3D model viewer for ice fishing game assets: Bean the beagle, two seated guys (one bearded in a beanie and gray bibs, one grinning in a trucker cap and tan jacket), a blue Clam C-560 pop-up ice shack with everything inside it, a Vexilar FL-8 flasher fish finder in its blue soft pack, and Busch Light, Coors Banquet, Four Loko and a 40 oz bottle of Crappy Beer. Pick a model, drag to turn it and zoom in, or go inside the shack. An asset gallery or turntable.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}
@@ -26,7 +26,7 @@ button:focus-visible{outline:3px solid #1c5fd0;outline-offset:2px}
 <body>
 <canvas id="view" aria-label="3D model viewer"></canvas>
 <header>
-<div class="row" id="models"><button id="bean">Bean</button><button id="shack">Shack</button><button id="finder">Fish finder</button><button id="beer">Beer</button></div>
+<div class="row" id="models"><button id="bean">Bean</button><button id="guy1">Guy 1</button><button id="guy2">Guy 2</button><button id="shack">Shack</button><button id="finder">Fish finder</button><button id="beer">Beer</button></div>
 <h1 id="name">Bean</h1><p id="msg" role="status">Loading…</p>
 </header>
 <nav class="row" id="views"></nav>
@@ -47,13 +47,17 @@ const cam = new THREE.PerspectiveCamera(32, 1, .01, 200), ctl = new OrbitControl
 Object.assign(ctl, {enableDamping: true, enablePan: false, autoRotateSpeed: 2});
 
 // view: [camera, target, narrowest shape that fits, look]
+const glb = (url, scale = .1) => new Promise((ok, no) => new GLTFLoader().load(url, g => { g.scene.scale.setScalar(scale); g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.envMapIntensity = .5; } }); ok(g.scene); }, null, no));
+const guy = n => ({name: 'Guy ' + n, size: 1.5, zoom: [.4, 6], make: async () => { const g = new THREE.Group(); g.add(await glb(`guys/guy${n}.glb`, 1), makeChair(THREE)); return g; },
+  views: {Whole: [[1.5, 1.35, 3.25], [0, .56, .1], .85], Face: [[.24, 1.2, .82], [0, 1.185, -.06], .7], Front: [[0, 1.0, 3.7], [0, .56, 0], .85], Side: [[3.7, .95, .1], [0, .56, .05], .95]}});
 const M = {
-  bean: {name: 'Bean', size: .8, zoom: [.3, 3.2], make: () => new Promise((ok, no) => new GLTFLoader().load('bean/bean.glb', g => { g.scene.scale.setScalar(.1); g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.envMapIntensity = .5; } }); ok(g.scene); }, null, no)),
+  bean: {name: 'Bean', size: .8, zoom: [.3, 3.2], make: () => glb('bean/bean.glb'),
     views: {Whole: [[.7, .46, 1.2], [0, .26, .03], .8], Face: [[.12, .53, .84], [0, .41, .24], .7], Left: [[1.4, .4, .03], [0, .25, .03], 1.05], Right: [[-1.4, .4, .03], [0, .25, .03], 1.05], Back: [[-.35, 1.0, -1.05], [0, .26, 0], .8]}},
+  guy1: guy(1), guy2: guy(2),
   shack: {name: 'Clam C-560', size: 3, make: () => makeShack(THREE),
     views: {Inside: [[-.42, 1.18, .98], [.02, .5, -.45], 0, 'night'], Outside: [[3.6, 1.9, 5.2], [0, .95, 0], 1, 'day'], 'Open side': [[-2.2, 2.6, 4.2], [0, .6, 0], 1, 'open']}},
   beer: {name: 'Beer', size: .32, zoom: [.1, 1.8], make: () => makeBeers(THREE),
-    views: {All: [[.03, .24, .82], [-.01, .085, 0], 1.1], Busch: [[-.15, .13, .36], [-.165, .064, .03], .6], Coors: [[-.05, .13, .36], [-.055, .064, .03], .6], 'Four Loko': [[.12, .2, .55], [.108, .095, 0], .75], Top: [[0, .62, .3], [-.01, .1, 0], 1.1]}},
+    views: {All: [[.06, .3, 1.05], [.045, .12, 0], 1.15], Busch: [[-.15, .13, .36], [-.165, .064, .03], .6], Coors: [[-.05, .13, .36], [-.055, .064, .03], .6], 'Four Loko': [[.12, .2, .55], [.108, .095, 0], .75], 'The 40': [[.3, .22, .68], [.26, .145, 0], .6]}},
   finder: {name: 'Vexilar FL-8 SLT', size: .4, zoom: [.12, 1.6], make: () => makeFishFinder(THREE),
     views: {Whole: [[.15, .38, .78], [0, .165, 0], .75], Dial: [[-.01, .17, .46], [0, .128, .07], .95], Side: [[.76, .3, .25], [0, .165, 0], .8], Back: [[-.38, .4, -.7], [0, .165, 0], .8]}}};
 let cur, busy = 0, view;

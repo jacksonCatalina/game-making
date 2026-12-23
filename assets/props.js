@@ -1,9 +1,10 @@
 /* Models built in code, real-world size in metres (Y up).
    makeFishFinder(THREE)  Vexilar FL-8 SLT in its blue soft pack, faces +Z
    makeShack(THREE)       Clam C-560 with everything inside; each item is a named child
-   makeBeer(THREE, kind)  one can: busch_light, coors_banquet, loko_red, loko_blue, loko_green
+   makeBeer(THREE, kind)  one drink: busch_light, coors_stubby, coors_banquet (can), loko_red, loko_blue, loko_green, crappy_40
    makeBeers(THREE)       a line-up of them
-   Bean's file is in units of 10 cm: scale him by 0.1 to match. */
+   makeChair(THREE)       the Otter chair on its own
+   Bean's and the guys' files are in units of 10 cm: scale them by 0.1 to match. */
 {
 let T;
 const cache = {};
@@ -332,10 +333,59 @@ function can(kind) {
   put(g, new T.CylinderGeometry(.0024, .0026, .0012, 16), alu, [0, top + .0024, 0]);
   return g;
 }
-globalThis.makeBeer = (three, kind) => { T = three; return can(kind); };
+globalThis.makeChair = three => { T = three; return chair(); };
+// ---------- glass bottles ----------
+const pines = (x, x0, x1, y, h, col, seed) => { const g = rnd(seed); x.fillStyle = col; for (let X = x0; X < x1; X += 16) { const k = h * (.6 + g() * .6); x.beginPath(); x.moveTo(X, y); x.lineTo(X + 14, y - k); x.lineTo(X + 28, y); x.fill(); } };
+function stubbyArt(x, W, H) {              // pale yellow label, creek scene
+  x.fillStyle = '#f0dc9c'; x.fillRect(0, 0, W, H); x.lineWidth = 8; x.strokeStyle = '#1d2a4f'; x.strokeRect(16, 16, W - 32, H - 32); x.lineWidth = 3; x.strokeStyle = '#a92b2b'; x.strokeRect(30, 30, W - 60, H - 60);
+  const c = W / 2, y = H * .60, b = H - 34;
+  x.save(); x.beginPath(); x.rect(34, y - 40, W - 68, b - y + 40); x.clip();
+  x.fillStyle = '#d9b965'; x.beginPath(); x.moveTo(0, b); x.lineTo(0, y + 70); for (const [a, h] of [[.12, 10], [.22, 60], [.36, -26], [.47, 50], [.6, -10], [.74, 62], [.88, 8], [1, 66]]) x.lineTo(a * W, y + h); x.lineTo(W, b); x.fill();
+  pines(x, 20, c - 90, b - 40, 90, '#2d4a3a', 3); pines(x, c + 70, W, b - 40, 90, '#2d4a3a', 8); x.fillStyle = '#8a6a35'; x.fillRect(0, b - 48, W, 60);
+  x.fillStyle = '#f7f5ea'; x.beginPath(); x.moveTo(c - 22, y + 52); x.lineTo(c + 20, y + 52); x.quadraticCurveTo(c + 14, b - 70, c + 90, b); x.lineTo(c - 110, b); x.quadraticCurveTo(c - 12, b - 70, c - 22, y + 52); x.fill();
+  x.strokeStyle = '#6f9bb5'; x.lineWidth = 4; for (let i = -2; i <= 2; i++) { x.beginPath(); x.moveTo(c + i * 8, y + 60); x.quadraticCurveTo(c + i * 9, b - 60, c + i * 36 - 8, b); x.stroke(); } x.restore();
+  text(x, 'THE ORIGINAL', c, 66, 30, '#1d2a4f', {wide: 1.4}); serif(x, 'Coors', c, H * .27, 158, '#1d2a4f', '#fbf1cc', 12, -.05); text(x, 'BANQUET', c, H * .475, 88, '#a92b2b', {weight: 900, wide: 1.1});
+}
+function crappyArt(x, W, H) {              // yes, that is a crappie
+  x.fillStyle = '#f4efe0'; x.fillRect(0, 0, W, H); x.fillStyle = '#b3261e'; x.fillRect(0, 0, W, 60); x.fillRect(0, H - 90, W, 90); x.fillStyle = '#d9a52c'; x.fillRect(0, 60, W, 12); x.fillRect(0, H - 102, W, 12);
+  const c = W / 2; text(x, 'CRAPPY', c, H * .24, 150, '#1a1a1a', {weight: 900}); text(x, 'BEER', c, H * .43, 160, '#b3261e', {weight: 900});
+  x.save(); x.translate(c, H * .68); x.fillStyle = '#5f6b52'; x.beginPath(); x.moveTo(150, 0); x.lineTo(235, -62); x.lineTo(218, 0); x.lineTo(235, 62); x.fill(); x.beginPath(); x.moveTo(-60, -70); x.quadraticCurveTo(30, -150, 100, -62); x.lineTo(80, 0); x.lineTo(-60, 0); x.fill(); x.beginPath(); x.moveTo(-20, 70); x.quadraticCurveTo(60, 140, 110, 52); x.lineTo(60, 0); x.fill();
+  const q = x.createLinearGradient(0, -95, 0, 95); q.addColorStop(0, '#4f5c44'); q.addColorStop(.6, '#c9cdb4'); q.addColorStop(1, '#eeeedd'); x.fillStyle = q; x.beginPath(); x.moveTo(-215, 6); x.quadraticCurveTo(-90, -120, 60, -78); x.quadraticCurveTo(130, -44, 165, -26); x.lineTo(165, 26); x.quadraticCurveTo(100, 88, -30, 92); x.quadraticCurveTo(-150, 80, -215, 6); x.fill();
+  const g = rnd(6); x.fillStyle = '#2f3829'; for (let i = 0; i < 130; i++) { const X = g() * 270 - 120, Y = g() * 120 - 68; if (Y > -70 + Math.abs(X - 20) * .25) { x.beginPath(); x.arc(X, Y, 3 + g() * 6, 0, 7); x.fill(); } }
+  x.fillStyle = '#f2e7b0'; x.beginPath(); x.arc(-140, -14, 19, 0, 7); x.fill(); x.fillStyle = '#111'; x.beginPath(); x.arc(-140, -14, 11, 0, 7); x.fill(); x.strokeStyle = '#2f3829'; x.lineWidth = 6; x.beginPath(); x.moveTo(-212, 8); x.lineTo(-165, 26); x.stroke(); x.beginPath(); x.arc(-125, 0, 62, -.9, 1.0); x.stroke(); x.restore();
+  text(x, '40 FL OZ', c, H - 45, 58, '#fff', {weight: 900, wide: 1.2});
+}
+function wrap(g, r, y0, y1, arc, art, key, px) {   // paper label facing +Z
+  const tex = cache['lab' + key] ??= canvas(px, Math.round(px * (y1 - y0) / (arc * r)), art);
+  put(g, new T.CylinderGeometry(r, r, y1 - y0, 48, 1, true, -arc / 2, arc), new T.MeshStandardMaterial({map: tex, roughness: .6, side: 2}), [0, (y0 + y1) / 2, 0], [0, 0, 0], 'label');
+}
+const spin = (a, n = 56) => new T.LatheGeometry(new T.SplineCurve(a.map(p => new T.Vector2(...p))).getPoints(90), n);
+function bottle(kind) {
+  const g = group(kind);
+  if (kind === 'coors_stubby') {           // 12 oz: short neck, wide body
+    const glass = new T.MeshPhysicalMaterial({color: '#4a1f08', roughness: .08, clearcoat: 1, clearcoatRoughness: .05, transparent: true, opacity: .93});
+    put(g, spin([[0, .004], [.022, .003], [.029, .0015], [.0325, .006], [.033, .014], [.033, .05], [.033, .09], [.0322, .102], [.027, .118], [.0185, .132], [.0148, .142], [.0138, .152], [.0134, .161]]), glass, [0, 0, 0], [0, 0, 0], 'glass');
+    put(g, new T.TorusGeometry(.0132, .0021, 12, 40), glass, [0, .1615, 0], [Math.PI / 2, 0, 0]);
+    wrap(g, .0333, .022, .092, 3.5, stubbyArt, kind, 1024);
+    wrap(g, .0156, .1395, .150, 6.28, (x, W, H) => { x.fillStyle = '#f0dc9c'; x.fillRect(0, 0, W, H); x.fillStyle = '#1d2a4f'; x.fillRect(0, 0, W, 8); x.fillRect(0, H - 8, W, 8); text(x, 'BANQUET', W / 2, H / 2, H * .5, '#a92b2b', {weight: 900}); text(x, 'BANQUET', 0, H / 2, H * .5, '#a92b2b', {weight: 900}); }, kind + 'n', 1024);
+    const s = new T.Shape(), N = 21; for (let i = 0; i <= N * 8; i++) { const a = i / (N * 8) * Math.PI * 2, r = .0152 + .0009 * Math.cos(a * N); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+    const gold = mat('#c79a3a', .32, {metalness: .8}); put(g, new T.ExtrudeGeometry(s, {depth: .0035, bevelSize: .0012, bevelThickness: .0016, bevelSegments: 3}), gold, [0, .1625, 0], [-Math.PI / 2, 0, 0], 'cap');
+    put(g, new T.CylinderGeometry(.0128, .0142, .0012, 40), gold, [0, .1682, 0]);
+  } else {                                 // 40 oz: tall, clear glass, gold beer, screw cap
+    const P = [[0, .006], [.034, .004], [.042, .002], [.0465, .009], [.0475, .022], [.0475, .09], [.0475, .155], [.046, .175], [.039, .200], [.028, .225], [.0195, .245], [.0168, .262], [.0162, .278]];
+    put(g, spin(P.slice(0, 11).map(([r, y]) => [Math.max(r - .0028, 0), y + .003])), mat('#b06a0c', .25, {emissive: '#5a3200', emissiveIntensity: .25}), [0, 0, 0], [0, 0, 0], 'beer');
+    put(g, new T.CylinderGeometry(.0172, .0172, .003, 32), mat('#f3e6c0', .7), [0, .2485, 0], [0, 0, 0], 'foam');
+    put(g, spin(P), new T.MeshPhysicalMaterial({color: '#fff', transparent: true, opacity: .2, roughness: .04, clearcoat: 1, depthWrite: false}), [0, 0, 0], [0, 0, 0], 'glass');
+    wrap(g, .0479, .038, .152, 3.7, crappyArt, kind, 1024);
+    const m = mat('#b3261e', .4, {metalness: .3}); put(g, new T.CylinderGeometry(.0182, .0186, .017, 40), m, [0, .283, 0], [0, 0, 0], 'cap');
+    for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; put(g, new T.BoxGeometry(.0009, .013, .0012), m, [Math.sin(a) * .0186, .282, Math.cos(a) * .0186], [0, a, 0]); }
+  }
+  return g;
+}
+globalThis.makeBeer = (three, kind) => { T = three; return CANS[kind] ? can(kind) : bottle(kind); };
 globalThis.makeBeers = three => {
   T = three; const g = group('beers');
-  for (const [k, x, z, ry] of [['busch_light', -.17, .03, .1], ['busch_light', -.115, -.045, -.5], ['coors_banquet', -.055, .035, 0], ['coors_banquet', 0, -.045, .4], ['loko_red', .065, .0, .05], ['loko_blue', .15, .02, -.05], ['loko_green', .115, -.075, .1]]) { const c = can(k); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c); }
+  for (const [k, x, z, ry] of [['busch_light', -.17, .03, .1], ['busch_light', -.115, -.045, -.5], ['coors_stubby', -.055, .035, 0], ['coors_stubby', 0, -.045, .4], ['loko_red', .065, .0, .05], ['loko_blue', .15, .02, -.05], ['loko_green', .115, -.075, .1], ['crappy_40', .26, .0, -.1]]) { const c = makeBeer(three, k); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c); }
   return g;
 };
 
