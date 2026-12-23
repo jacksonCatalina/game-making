@@ -57,7 +57,7 @@ function rig(n, o) {                                // lets a frozen model nod, 
 export async function put(n, st, x, z, ry = 0, y = 0, mood = 'idle') { await model(n); const a = actors[n]; S[st].add(a.o); a.o.visible = true; a.base.set(x, y, z); a.o.position.set(x, y, z); a.o.rotation.set(0, ry, 0); a.ry = ry; a.mood = mood; a.spin = 0; a.tilt = 0; return a; }
 // swap who plays the two leads. null = the guys. Same seats, same rods, different people.
 export async function recast(keys) {
-  const to = keys ? 'gals' : 'guys', names = ['sit1', 'sit2', 'stand1', 'stand2', 'cheer1', 'cheer2', 'hold1', 'hold2', 'gun1', 'gun2', 'fall1', 'fall2']; if (to === castN) return; const was = {};
+  const to = keys ? 'gals' : 'guys', names = ['sit1', 'sit2', 'stand1', 'stand2', 'cheer1', 'cheer2', 'hold1', 'hold2', 'gun1', 'gun2', 'fall1', 'fall2', 'aug1', 'aug2']; if (to === castN) return; const was = {};
   for (const n of names) { if (!cache[n]) continue; await cache[n]; const a = was[n] = actors[n]; CASTS[castN][n] = [cache[n], a]; delete cache[n]; delete actors[n]; if (!n.startsWith('sit')) a.o.removeFromParent(); }
   cast = keys; castN = to; for (const n in CASTS[to]) [cache[n], actors[n]] = CASTS[to][n];
   for (const n of ['sit1', 'sit2']) { await model(n); const a = actors[n], b = was[n]; if (!b) continue; const p = b.o.parent, h = b.o.getObjectByName('grip'); a.base.copy(b.base); a.ry = b.ry; a.mood = 'idle'; a.o.visible = true; if (h) a.o.add(h); p.add(a.o); b.o.removeFromParent(); }
@@ -74,6 +74,7 @@ function animate(a, t, dt, drunk = 0) {
   if (a.mood === 'cry') { nod += -.2 + .05 * s(p * 14); hop = .02 * Math.abs(s(p * 9)); spin = .1 * s(p * 9); }
   if (a.mood === 'laugh') { nod += -.18 + .08 * s(p * 21); lean += -.1 + .05 * s(p * 21); }
   if (a.mood === 'run') { hop = .11 * Math.abs(s(p * 9)); sway += .2 * s(p * 9); lean += .22; spin = .16 * s(p * 9); }
+  if (a.mood === 'crank') { sway *= .25; turn *= .6; hop = 0; lean = (a.push || 0) + .004 * s(p * 3); nod -= (a.push || 0) * .5; }
   if (a.mood === 'sad') { nod += .4; lean += .12; }
   if (a.mood === 'drink') { nod += -.5; lean += -.12; }
   if (a.mood === 'sick') { nod += .35 + .05 * s(p * 5); lean += .3; sway += .08 * s(p * 3); }
