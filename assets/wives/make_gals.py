@@ -32,6 +32,7 @@ def gal_skin(n, v, N=2048):
     if o['freckles']:
         r = np.random.default_rng(4); s = ndi.gaussian_filter(r.standard_normal((N,N)),1.7); s /= s.std(); f = ok*sm(2.1,2.7,s)*(z>.2)*np.maximum(sm(.75,.2,np.hypot(x-.45,(y-.55)*1.2)),.5*sm(1.2,.4,np.hypot(x,(y-1.6)))); im = mix(.7*f,[.52,.30,.20])
     return Image.fromarray((np.clip(im*np.array(o['skin']),0,1)*255).astype('u1')), (my,u)
+TWEAK = [None]                                         # optional pose change: f(W, H, i), world turn per bone
 def stand(rig, sole, arms=.27, thumb=False):
     H,i = rig.head,rig.i; W = {'head':turn((0,0,1),-3)@turn((1,0,0),2)}
     def world(root):
@@ -52,6 +53,7 @@ def stand(rig, sole, arms=.27, thumb=False):
             for j,a in ((1,75),(2,95),(3,60)): W[f'{f}_0{j}_l'] = turn(ax,sum((75,95,60)[:j]))@W['hand_l']
         t0 = H[i['thumb_03_l']]-H[i['thumb_01_l']]; R = aim(W['hand_l']@t0,V(-.05,1,.1))@W['hand_l']
         for j in (1,2,3): W[f'thumb_0{j}_l'] = R
+    if TWEAK[0]: TWEAK[0](W,H,i)
     M = world(V(0,0,0)); f = (M[i['foot_l']]@np.r_[H[i['foot_l']],1])[1]-(H[i['foot_l']][1]-sole); return world(V(0,-f,0))
 def strands(col, tip, N=512, seed=2):                  # one lock: fine strands, ragged at the end, lighter toward the tip
     r = np.random.default_rng(seed); h = ndi.gaussian_filter1d(r.standard_normal((N,N)),38,axis=0); h = ndi.gaussian_filter1d(h,1.0,axis=1); h /= h.std(); b = ndi.gaussian_filter1d(ndi.gaussian_filter1d(r.standard_normal((N,N)),90,axis=0),11,axis=1); b /= b.std()
