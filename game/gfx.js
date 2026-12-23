@@ -5,7 +5,7 @@ let R, C = null, busy = false, rt, rtA, qs, qc, aoM, comp, W_ = 0, H_ = 0, P_ = 
 export const init = r => { R = r; };
 export const maxRatio = small => [small ? 1 : 1, small ? 1.5 : 2, 2][g.level];
 export const setLevel = n => { g.level = n; try { localStorage.setItem('hoiw_gfx', n); } catch (e) {} };
-const GRADE = {uniforms: {tDiffuse: {value: null}}, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 v;void main(){vec4 c=texture2D(tDiffuse,v);vec2 d=v-.5;float l=dot(c.rgb,vec3(.3,.6,.1));c.rgb=mix(vec3(l),c.rgb,1.1);c.rgb+=vec3(-.012,0.,.022)*(1.-smoothstep(0.,.45,l))+vec3(.02,.008,-.012)*smoothstep(.55,1.,l);c.rgb*=1.-.42*dot(d,d)*1.5;gl_FragColor=c;}'};
+const GRADE = {uniforms: {tDiffuse: {value: null}}, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 v;void main(){vec4 c=texture2D(tDiffuse,v);vec2 d=v-.5;float l=dot(c.rgb,vec3(.3,.6,.1));c.rgb=mix(vec3(l),c.rgb,1.1);c.rgb+=vec3(-.012,0.,.022)*(1.-smoothstep(0.,.45,l))+vec3(.02,.008,-.012)*smoothstep(.55,1.,l);c.rgb*=1.-.36*dot(d,d);gl_FragColor=c;}'};
 const VS = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', AO = `uniform sampler2D d;uniform mat4 ip;uniform vec2 px;uniform float pr;varying vec2 v;
 vec3 P(vec2 u){vec4 q=ip*vec4(vec3(u,texture2D(d,u).r)*2.-1.,1.);return q.xyz/q.w;}
 void main(){vec3 p=P(v);if(p.z<-45.){gl_FragColor=vec4(1.);return;}vec3 r=P(v+vec2(px.x,0.))-p,l=p-P(v-vec2(px.x,0.)),t=P(v+vec2(0.,px.y))-p,b=p-P(v-vec2(0.,px.y));vec3 n=normalize(cross(abs(r.z)<abs(l.z)?r:l,abs(t.z)<abs(b.z)?t:b));
