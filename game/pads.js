@@ -16,12 +16,15 @@ export function sony(g) {   // -> {h: buttons held, ry: right stick up/down}
 }
 const dz = v => Math.abs(v || 0) < .22 ? 0 : v, gps = () => { try { return [...(navigator.getGamepads?.() || [])].filter(Boolean); } catch (e) { blocked = true; return []; } };
 const ps = {}, watchers = new Set(); export const onBtn = f => { watchers.add(f); return () => watchers.delete(f); };
-export const live = {f: null};                       // what to do when a controller in use goes away
+export const live = {f: null, back: null};           // what to do when a controller in use goes away, and when he gets one again
+// Some computers report one controller twice (Steam, DS4Windows). Its double always presses A at the same moment as somebody who's already in.
+const lastA = {}; export const twin = n => n[0] === 'p' && slot.some(m => m && m !== n && m[0] === 'p' && Math.abs(lastA[m] - lastA[n]) < 80);
 export function poll() {
-  const seen = new Set(), put = (n, x, y, ry, held) => { const s = src[n] ??= idle(); seen.add(n); s.hit = {}; for (const b in held) if (held[b] && !s.held[b]) s.hit[b] = 1; s.held = held; s.x = x; s.y = y; s.ry = ry; };
+  const seen = new Set(), put = (n, x, y, ry, held) => { const s = src[n] ??= idle(); seen.add(n); s.hit = {}; for (const b in held) if (held[b] && !s.held[b]) s.hit[b] = 1; if (s.hit.a) lastA[n] = performance.now(); s.held = held; s.x = x; s.y = y; s.ry = ry; };
   for (const g of gps()) { const n = 'p' + g.index; let h = {}, ry = g.axes[3]; if (!g.connected) continue; ps[n] = SONY.test(g.id); if (ps[n] && g.mapping !== 'standard') ({h, ry} = sony(g)); else g.buttons.forEach((b, i) => { if (BTN[i]) h[BTN[i]] = b.pressed || b.value > .45; }); put(n, dz(g.axes[0]) || (h.right ? 1 : 0) - (h.left ? 1 : 0), dz(g.axes[1]) || (h.down ? 1 : 0) - (h.up ? 1 : 0), dz(ry), h); }
   for (const n in KB) { const h = {}; for (const b in KB[n]) h[b] = down.has(KB[n][b]) || tapped.has(KB[n][b]); put(n, (h.right ? 1 : 0) - (h.left ? 1 : 0), (h.down ? 1 : 0) - (h.up ? 1 : 0), 0, h); } tapped.clear();
   for (const n in src) if (!seen.has(n)) { delete src[n]; if (slot.includes(n)) live.f?.(slot.indexOf(n)); }
+  for (let i = 0; i < 2; i++) if (slot[i] && !src[slot[i]]) for (const n in src) if (src[n].hit.a && !slot.includes(n) && !twin(n)) { slot[i] = n; src[n].hit = {}; live.back?.(i); break; }   // it can come back under a new number
   for (let i = 0; i < 2; i++) for (const b in P[i].hit) for (const f of [...watchers]) f(i, b); menus();
 }
 export const rumble = (i, ms = 120, k = .6) => { const n = slot[i]; if (n?.[0] !== 'p') return; try { gps().find(g => g.index === +n.slice(1))?.vibrationActuator?.playEffect?.('dual-rumble', {duration: ms, strongMagnitude: k, weakMagnitude: k})?.catch?.(() => {}); } catch (e) {} };
