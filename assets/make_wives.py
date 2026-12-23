@@ -12,8 +12,29 @@ import make_guys as g, make_gals as w
 from make_guys import V, aim, turn, both
 A,B = 'female-young-averagemuscle-averageweight','female-old-averagemuscle-averageweight'
 X = 'expression/units/caucasian/'
-w.GAL[5] = dict(shape={'macrodetails/caucasian-female-young':.22,'macrodetails/caucasian-female-old':.78,'macrodetails/universal-'+A:.4,'macrodetails/universal-'+B:.6,**both({'head/head-round':.4,'cheek/*-cheek-volume-incr':.3,'nose/nose-scale-vert-decr':.1,'nose/nose-point-width-incr':.3,'eyes/*-eye-scale-incr':.3,'mouth/mouth-angles-up':.5,X+'mouth-corner-puller':.6,X+'mouth-elevation':.2})},
-    smile=0, eyes='eyes_blue.png', brow='eyebrow001', browc='a39c93', hair=('8f8a85','d9d5cf'), length=1.7, halfup=0, skin=(1.03,.95,.91), freckles=0, lip=(.76,.36,.38), lash=.4, top='7d4a78', legs='4a5166', loose=1, neck=1, shoe='c98aa0')
+def print_blouse():                                    # tan print: loose brush lines, maroon leaves, white flowers with red middles
+    from PIL import Image, ImageDraw; r = np.random.default_rng(11); N = 768; im = Image.new('RGB',(N,N),(192,140,102)); D = ImageDraw.Draw(im)
+    def wrap(fn):
+        for ox in (-N,0,N):
+            for oy in (-N,0,N): fn(ox,oy)
+    for k in range(38):
+        x,y,a,R = *r.uniform(0,N,2),r.uniform(0,360),r.uniform(50,130); c = [(38,26,30),(238,205,128),(38,26,30),(120,34,36)][k%4]; n = 16 if k%4==3 else 7
+        wrap(lambda ox,oy: (D.arc((x-R+ox,y-R+oy,x+R+ox,y+R+oy),a,a+130,(238,205,128),n+10),D.arc((x-R+ox,y-R+oy,x+R+ox,y+R+oy),a,a+130,c,n)))
+    for k in range(9):
+        x,y = (k%3+.5+r.uniform(-.2,.2))*N/3,(k//3+.5+r.uniform(-.2,.2))*N/3; t0 = r.uniform(0,6)
+        def fl(ox,oy):
+            for p in range(6): t = t0+p*1.047; px,py = x+ox+34*np.cos(t),y+oy+34*np.sin(t); D.ellipse((px-22,py-22,px+22,py+22),(246,238,226),(45,30,35),4)
+            D.ellipse((x+ox-17,y+oy-17,x+ox+17,y+oy+17),(190,40,44),(60,20,24),3)
+        wrap(fl)
+    return np.asarray(im,float)/255
+def paint(c,q,hipy):                                   # worn open over a navy top
+    t = print_blouse(); N = len(t); x,y,z = q[...,0],q[...,1],q[...,2]; u = ((x+z*.8)/2.6*N).astype(int)%N; v = ((y+z*.35)/2.6*N).astype(int)%N; o = t[v,u]*(c/c.mean((0,1)))
+    k = (z>0)&(np.abs(x)<.30+.05*np.sin(y*3)); e = (z>0)&(np.abs(np.abs(x)-.34-.05*np.sin(y*3))<.035); o[k] = np.array([.16,.21,.31]); o[e] = np.array([.93,.80,.52]); return o
+def streak(i):                                         # gray coming in
+    from PIL import Image; a = np.asarray(i,float).copy(); N = a.shape[1]; r = np.random.default_rng(4); m = np.repeat(r.random(N//6+1),6)[:N]; m = np.clip((np.convolve(m,np.ones(5)/5,'same')-.60)*5,0,1)*.6; g = a[...,:3].mean(2,keepdims=True)*1.5+14; a[...,:3] = a[...,:3]*(1-m[None,:,None])+g*np.array([1.,.98,.95])*m[None,:,None]; return Image.fromarray(np.clip(a,0,255).astype('u1'))
+import numpy as np
+w.GAL[5] = dict(shape={'macrodetails/caucasian-female-young':.62,'macrodetails/caucasian-female-old':.38,'macrodetails/universal-'+A:.7,'macrodetails/universal-'+B:.3,**both({'head/head-oval':.4,'cheek/*-cheek-volume-incr':.2,'cheek/*-cheek-bones-incr':.3,'chin/chin-width-decr':.1,'eyes/*-eye-scale-incr':.1,'mouth/mouth-scale-horiz-incr':.35,'mouth/mouth-angles-up':.6,X+'mouth-corner-puller':.9,X+'mouth-elevation':.4,X+'mouth-open':.12})},
+    smile=0, eyes='eyes_blue.png', brow='eyebrow001', browc='5b4636', hair=('5e3f28','a07848'), length=3.3, halfup=1, skin=(1.04,.95,.89), freckles=.4, lip=(.78,.38,.38), lash=.8, top='cda07a', legs='38435c', loose=0, neck=0, shoe='c98aa0', paint=paint, streak=streak)
 def hand(W,H,i,c,up,lo,s):
     W['upperarm_'+c] = aim(H[i['lowerarm_'+c]]-H[i['upperarm_'+c]],V(s*up[0],up[1],up[2])); R = aim(H[i['hand_'+c]]-H[i['lowerarm_'+c]],V(s*lo[0],lo[1],lo[2])); W['lowerarm_'+c] = R
     for f in ('hand','index','middle','ring','pinky','thumb'):
@@ -41,14 +62,20 @@ if name[:3] in ('gun','fal'):                          # same can-to-mouth pose 
         if q: a = G.acc[G.meshes[q['mesh']]['primitives'][0]['attributes']['POSITION']]; t = (np.array(a['min'])+np.array(a['max']))/2; sh = t*10-(INFO['m']-INFO['f']*.14); sh[0] = sh[2] = 0
         print('CAN',name,((INFO['c']+sh)/10).round(4).tolist(),INFO['A'].round(3).tolist(),((INFO['m']+sh)/10).round(4).tolist(),'shift',sh.round(3).tolist()); save0(G,path)
     g.GLB.save = s3
-if name.startswith('grandma'):                         # older skin, and glasses sitting on the nose
-    import numpy as np; op = w.Image.open; old = g.T+'skin_old_caucasian_female.jpg'
-    if os.path.exists(old): w.Image.open = lambda f,*a: op(old if str(f).endswith('skin_young_caucasian_female.jpg') else f,*a)
+if name.startswith('grandma'):                         # a little older skin, sunglasses pushed up in her hair, gold hoops
+    op = w.Image.open; old = g.T+'skin_old_caucasian_female.jpg'
+    if os.path.exists(old): w.Image.open = lambda f,*a: w.Image.blend(op(f).convert('RGB'),op(old).convert('RGB').resize(op(f).size),.4) if str(f).endswith('skin_young_caucasian_female.jpg') else op(f,*a)
     save = g.GLB.save
     def s2(G,path):
-        q = next(z for z in G.nodes if z.get('name')=='eyes'); a = G.acc[G.meshes[q['mesh']]['primitives'][0]['attributes']['POSITION']]; lo,hi = np.array(a['min'])*10,np.array(a['max'])*10; y = (lo[1]+hi[1])/2-.03; z = hi[2]+.16; r = .20; x = hi[0]-(hi[1]-lo[1])/2; t = np.linspace(0,2*np.pi,33); m = G.material('frames',.35,color=(.45,.05,.10,1))
-        P = [np.stack([s*x+r*1.15*np.cos(t),y+r*.92*np.sin(t),z+0*t],-1) for s in (1,-1)]+[np.stack([np.linspace(-(x-r*1.1),x-r*1.1,8),np.full(8,y+.05),np.full(8,z+.02)],-1)]+[np.stack([np.linspace(s*(x+r*1.12),s*(x+r*1.12+.17),10),np.full(10,y+.04),np.linspace(z,z-1.0,10)],-1) for s in (1,-1)]
-        for k,p in enumerate(P): p = g.tube(p,.026,10); G.part('brows_glasses%d'%k,p,m,p.v*.1)
+        q = next(z for z in G.nodes if z.get('name')=='eyes'); a = G.acc[G.meshes[q['mesh']]['primitives'][0]['attributes']['POSITION']]; lo,hi = np.array(a['min'])*10,np.array(a['max'])*10; E = np.array([0,(lo[1]+hi[1])/2,hi[2]]); x = hi[0]-(hi[1]-lo[1])/2; t = np.linspace(0,2*np.pi,33); m = G.material('frames',.3,color=(.10,.05,.04,1)); gold = G.material('gold',.25,color=(.80,.52,.16,1))
+        C = E+np.array([0,1.08,-.18]); th = np.radians(52); R = np.array([[1,0,0],[0,np.cos(th),np.sin(th)],[0,-np.sin(th),np.cos(th)]]); at = lambda p: np.asarray(p)@R.T+C   # leaned back on top of the head
+        rx,ry,cx = .29,.23,.36; P = [np.stack([s*cx+rx*np.cos(t),ry*np.sin(t),0*t],-1) for s in (1,-1)]+[np.stack([np.linspace(-.08,.08,8),np.full(8,.06),np.full(8,.02)],-1)]
+        for k,p in enumerate(P): p = g.tube(at(p),.032,10); G.part('brows_glasses%d'%k,p,m,p.v*.1)
+        lens = G.material('lens',.12,color=(.035,.022,.02,1),two=True)
+        for k,s in enumerate((1,-1)):
+            rr = np.linspace(.02,1,6); p = g.grid(np.array([at(np.stack([s*cx+rx*f*np.cos(t),ry*f*np.sin(t),.03*(1-f*f)+0*t],-1)) for f in rr]),1,1); G.part('brows_lens%d'%k,p,lens,p.v*.1)
+            a0,a1 = at([[s*(cx+rx),.08,0]])[0],E+np.array([s*.80,.05,-1.05]); u = np.linspace(0,1,14)[:,None]; p = g.tube(a0*(1-u)+a1*u+np.sin(np.pi*u)*np.array([s*.10,.10,0]),.028,8); G.part('brows_arm%d'%k,p,m,p.v*.1)
+            h = E+np.array([s*.93,-.78,-.62]); p = g.tube(np.stack([h[0]+s*.14*np.cos(t),h[1]+.27*np.sin(t),h[2]+.17*np.cos(t)],-1),.026,8); G.part('brows_hoop%d'%k,p,gold,p.v*.1)
         save(G,path)
     g.GLB.save = s2
 w.build(5 if name.startswith('grandma') else int(name[-1]),os.path.join(OUT,name+'.glb'))

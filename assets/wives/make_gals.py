@@ -77,6 +77,7 @@ def build(n, path):
     w = fitf('outfits','male_casualsuit02'); l = comps(w); hide.append(w.dele); top = only(w,l==l[np.argmax(w.v[:,0])]); hipy = top.v[np.unique(top.f)][:,1].min()
     relax(top,9); N = normals(top.v,tris(top.f)); arm = sm(1.5*q0,2.3*q0,np.abs(top.v[:,0])); top.v = top.v+N*((.05 if kid else .10)-.03*arm)[:,None]; relax(top,3); ends = np.maximum(sm(hipy+.55,hipy+.1,top.v[:,1])*(np.abs(top.v[:,0])<2*q0),0); top.v = top.v-normals(top.v,tris(top.f))*(.06*ends)[:,None]
     P = texmap(top,1024); q = np.nan_to_num(P); ay = np.linalg.norm(q-rig.head[rig.i['hand_l']]*np.stack([np.sign(q[...,0]),1+0*q[...,0],1+0*q[...,0]],-1),axis=-1); c = np.ones((1024,1024,3))*hexc(o['top'])*(1+.05*np.random.default_rng(5).standard_normal((1024,1024,1)))
+    if o.get('paint'): c = o['paint'](c,q,hipy)
     rib = ((q[...,1]<hipy+.42)&(np.abs(q[...,0])<2*q0))|(ay<.75*q0); ang = np.arctan2(q[...,0],q[...,2])*np.where(ay<.75*q0,0,1)+np.where(ay<.75*q0,q[...,2]*4,0); c = np.where(rib[...,None],c*(.86+.10*np.sin(ang*70))[...,None],c)
     put('sweatshirt',top,G.material('sweatshirt',.95,map=Image.fromarray((np.clip(c,0,1)*255).astype('u1')),normal=cn,nscale=.5,two=True),8,1,dict(amp=.05,f=1.3))
     if o['loose']: legs = only(w,l==l[np.argmin(w.v[:,1])])
@@ -138,7 +139,7 @@ def build(n, path):
         for j in range(0 if kid else 12): lock((s*.02,s*(1.12+.045*j)),.70+.04*j,.05,.10+.012*j,.20,Lh*(.7+.25*r.random()),.22,1.0,.55)
         if o['halfup']:
             for j in range(3): lock((s*.55,s*(1.02+.05*j)),.95,.15,.16,.055,1.7+.5*j,.12,.5)
-    hm = G.material('hair',.48,map=strands(*o['hair']),alpha='MASK',two=True,cutoff=.42,size=512); p = locks(paths,wid,fac,go(hat.c[None])[0]); G.part('hair',p,hm,p.v*.1)
+    hm = G.material('hair',.48,map=o.get('streak',lambda i:i)(strands(*o['hair'])),alpha='MASK',two=True,cutoff=.42,size=512); p = locks(paths,wid,fac,go(hat.c[None])[0]); G.part('hair',p,hm,p.v*.1)
     a = np.linspace(0,2*np.pi,72,endpoint=False); rim = lambda a: .97*sm(-.05,.72,np.cos(a))-.10+.08*sm(.93,1,np.cos(a)); hat2 = Hat(v,eye,rim,True); ph = hat2.phi0(a); rows = [hat2.at(a,ph+(np.pi/2-ph)*t,.06*sm(0,.12,t)+.015) for t in np.linspace(0,1,22)]; cap = grid(np.array(rows),16,1); cap.v = go(cap.v); ca = np.asarray(strands(o['hair'][0],o['hair'][0],512,5)).copy(); ca[...,3] = 255; G.part('hair_cap',cap,G.material('hair_cap',.85,map=Image.fromarray(ca[...,:3]),two=True,size=512),cap.v*.1)
     if o['halfup']:                                    # upper hair swept back into a loose twist
         for s in (-1,1):
