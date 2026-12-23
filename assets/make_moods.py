@@ -48,6 +48,8 @@ else:
     n = int(name[-1]); cheer = name.startswith('cheer'); o = g.GUY[n]; b = lambda k,x: o['shape'].__setitem__(X+k,x)
     if cheer:
         w.TWEAK[0] = arms((.55,1,.12),(.12,1,.18)); b('mouth-open',1.); b('mouth-corner-puller',.8); b('mouth-elevation',.4); b('mouth-depression',.5); b('eyebrows-left-up',.8); b('eyebrows-right-up',.8)
+    if name.startswith('hold'):                          # grip and grin: both forearms out, fish across the hands
+        w.TWEAK[0] = arms((.42,-1,.30),(-.02,.12,1.)); b('mouth-corner-puller',1.); b('mouth-open',.35); b('mouth-elevation',.5); b('eyebrows-left-up',.5); b('eyebrows-right-up',.5)
     g.seated = lambda rig,spec: (w.stand(rig,spec['sole'],.38 if n==1 else .32),None,None)
     save = g.GLB.save
     def s2(G,path): G.nodes[:] = [q for q in G.nodes if q.get('name')!='grip']; save(G,path)

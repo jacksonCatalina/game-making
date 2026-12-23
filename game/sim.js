@@ -1,6 +1,6 @@
 /* The fishing itself: no drawing, no sound. main.js and the balance test (tools/balance.mjs) both run this.
    Depths are feet below the ice. Input each step: {want: depth your hand asks for, reel: holding, set: flicked} */
-export const BOTTOM = 24;
+export let BOTTOM = 19; export const setBottom = d => { BOTTOM = d; };
 export const SPECIES = {
   bluegill: {n: 'Bluegill', pts: [1, 4], len: [4, 10.5], lb: [.1, 1.1], pull: [.22, .5], like: [.7, 4.5], scare: 9.5, at: [.45, .85], see: 4.5, big: 0},
   perch: {n: 'Perch', pts: [1, 5], len: [5, 14], lb: [.1, 1.6], pull: [.22, .6], like: [.7, 5], scare: 10.5, at: [.84, .985], see: 4.5, big: 0},
@@ -28,8 +28,8 @@ export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imu
 const mix = (r, k) => r[0] + (r[1] - r[0]) * k, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
 export class Fishing {
-  constructor({bait = 'spike', rod = 'reliable', drunk = 0, fun = 0, halluc = 0, rand = Math.random, secs = 90} = {}) {
-    Object.assign(this, {bait, rod, drunk, fun, halluc, r: rand, left: secs, t: 0, lure: 0, v: 0, act: 0, recent: 0, fish: [], fight: null, bite: null, busy: 0, busyWhy: '', ev: [], next: .6, ghost: 3, jerk: 0, wob: rand() * 99, odd: 0, tease: 5});
+  constructor({bait = 'spike', rod = 'reliable', drunk = 0, fun = 0, halluc = 0, spot = {}, buff = null, rand = Math.random, secs = 90} = {}) {
+    Object.assign(this, {spot, buff: buff || {}, bait, rod, drunk, fun, halluc, r: rand, left: secs, t: 0, lure: 0, v: 0, act: 0, recent: 0, fish: [], fight: null, bite: null, busy: 0, busyWhy: '', ev: [], next: .6, ghost: 3, jerk: 0, wob: rand() * 99, odd: 0, tease: 5});
     this.hot = .2 + rand() * .6;
   }
   emit(k, o = {}) { this.ev.push({k, ...o}); }
@@ -37,7 +37,7 @@ export class Fishing {
   // ---- choosing what swims by ----
   pick() {
     const m = BAIT[this.bait].mix, rod = RODS[this.rod], w = {}; let sum = 0;
-    for (const k in m) sum += w[k] = m[k] * (SPECIES[k].big ? rod.big * (1 + this.fun * (SPECIES[k].big > 1 ? .9 : .7)) : rod.small);
+    for (const k in m) sum += w[k] = m[k] * (this.spot.mix?.[k] ?? 1) * (this.spot.rate ?? 1) * (this.buff.mix?.[k] ?? 1) * (this.buff.rate ?? 1) * (SPECIES[k].big ? rod.big * (1 + this.fun * (SPECIES[k].big > 1 ? .9 : .7)) : rod.small);
     return {w, sum};
   }
   spawn() {
@@ -45,7 +45,7 @@ export class Fishing {
     this.add(k); if (!SPECIES[k].big && this.r() < .4) this.add(k);          // panfish like company
   }
   add(k, o = {}) {
-    const s = SPECIES[k], size = clamp(this.r() ** (1.55 - .5 * this.fun) + BAIT[this.bait].size * this.r() * 1.6), y = BOTTOM * clamp(mix(s.at, this.r()), .1, .985);
+    const s = SPECIES[k], size = clamp(this.r() ** (1.55 - .5 * this.fun) + (BAIT[this.bait].size + (this.spot.size ?? 0)) * this.r() * 1.6), y = BOTTOM * clamp(mix(s.at, this.r()), .1, .985);
     const f = {k, size, y, home: y, i: .12 + .15 * this.r(), x: 1, side: this.r() < .5 ? -1 : 1, life: 13 + this.r() * 13 + s.big * 5, ph: this.r() * 9, age: 0, ...o}; this.fish.push(f); return f;
   }
   distract(sec, why) { this.busy = Math.max(this.busy, sec); this.busyWhy = why; this.bite = null; if (!this.fight) this.lure = 0; for (const f of this.fish) f.i *= .4; }
@@ -53,7 +53,7 @@ export class Fishing {
   step(dt, inp) {
     this.t += dt; if (!this.fight || this.left > 0) this.left = Math.max(0, this.left - dt);
     const D = this.drunk, B = BAIT[this.bait];
-    this.jerk = Math.max(0, this.jerk - dt * 1.6);
+    this.jerk = Math.max(this.buff.shake && !this.fight ? .1 : 0, this.jerk - dt * 1.6);
     if (this.busy > 0 && !this.fight) { this.busy -= dt; this.lure = 0; this.v = 0; this.act *= .9; if (this.busy <= 0) this.emit('ready', {why: this.busyWhy}); }
     // ---- your hand: a little late and a little wobbly when you have had a few ----
     if (!this.fight && this.busy <= 0) {
@@ -83,7 +83,7 @@ export class Fishing {
     // ---- bites ----
     if (!this.fight && !this.bite && this.busy <= 0) {
       for (const f of this.fish) if (!f.fake && !f.shy && f.i > .97 && Math.abs(this.lure - f.y) < 1.1 && this.r() < dt * 2.4) {
-        let k = f.k; if (this.odd < 2 && this.r() < .034) { k = ['eelpout', 'eelpout', 'bass', 'bass', 'boot', 'rod', 'tangle'][this.r() * 7 | 0]; this.odd++; f.k = k; }
+        let k = f.k; if (this.odd < 2 && this.r() < .034 * (this.spot.odd ?? 1)) { k = ['eelpout', 'eelpout', 'bass', 'bass', 'boot', 'rod', 'tangle'][this.r() * 7 | 0]; this.odd++; f.k = k; }
         this.bite = {f, t: 0, nib: this.r() < .55 ? .35 + this.r() * .55 : .12, win: 1.25 - .45 * D, hot: false}; this.emit('nibble'); break;
       }
     }
@@ -97,8 +97,8 @@ export class Fishing {
   }
   hook(f) {
     const s = SPECIES[f.k], rod = RODS[this.rod]; this.fish = this.fish.filter(g => g !== f); this.bite = null; for (const g of this.fish) g.i *= .5;
-    this.fight = {k: f.k, size: f.size, d: Math.max(3, this.lure), max: this.lure, F: mix(s.pull, f.size), stam: 1, ten: .3, over: 0, slack: 0, run: 0, calm: .7 + this.r(), runs: 0, last: false, t: 0, hold: rod.hold, s};
-    this.emit('hook', {fish: f.k, size: f.size, big: s.big, pull: this.fight.F / rod.hold});
+    this.fight = {k: f.k, size: f.size, d: Math.max(3, this.lure), max: this.lure, F: mix(s.pull, f.size), stam: 1, ten: .3, over: 0, slack: 0, run: 0, calm: .7 + this.r(), runs: 0, last: false, t: 0, hold: rod.hold * (this.buff.hold ?? 1), s};
+    this.emit('hook', {fish: f.k, size: f.size, big: s.big, pull: this.fight.F / this.fight.hold});
   }
   pull(dt, inp) {
     const q = this.fight, big = q.s.big, D = this.drunk; q.t += dt;

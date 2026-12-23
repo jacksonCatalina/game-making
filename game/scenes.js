@@ -6,6 +6,9 @@ import {fx, play, speak, music, mumble} from './audio.js';
 import {$, el, run, wait, ask, screen, bubble, say, slam, toast, rnd, clamp, scene} from './ui.js';
 import * as T from './data.js';
 import {game, addHappy, dumb} from './main.js';
+import {beerRun} from './store.js';
+import {fillCart} from './cart.js';
+import {drinkModel, WILD} from './drinks.js';
 import {sip} from './fishing.js';
 export const ME = i => 'stand' + (i + 1);
 const mood = (n, m) => { if (actors[n]) actors[n].mood = m; };
@@ -14,17 +17,20 @@ const both = (o = {}) => { shot([0, 1.42, -1.03], [0, .98, .62], 56, {st: 'shack
 // ---- opening ----
 export async function opening() {
   W.setStage('out'); music('mus_country'); clear('out'); G.sled.visible = false;
+  await scene(() => beerRun(0)); await fillCart(); refill();
   await scene(async () => {
-    shot([4.2, 1.5, 6.5], [-1.6, 1.1, -1.5], 44, {st: 'out', drift: [-.35, .02, -.35]}); slam('SOMEWHERE<br>COLD', '4:52 a.m. Nobody told their wives how long.', 2600); await wait(2700);
+    await beerRun(1); W.setStage('out'); clear('out'); G.sled.visible = false;
+    shot([4.2, 1.5, 6.5], [-1.6, 1.1, -1.5], 44, {st: 'out', drift: [-.35, .02, -.35]}); slam('SOMEWHERE<br>COLD', '4:52 a.m. Nobody told their wives how long.', 2600); await wait(2700); actors.sit1.o.visible = actors.sit2.o.visible = true;
     both({drift: [0, 0, .04]}); await say('jackson', 'Alright. Poles. Let’s fish.', {ms: 1900}); actors.sit1.mood = 'run'; await wait(250); actors.sit1.mood = 'idle';
     front(1, {glide: 9}); fx.whoosh(); mood('sit2', 'idle'); await say('sam', 'Stop. You’re forgetting the most important part.', {v: 'v_stop'});
     front(0); await say('jackson', '...beer?', {v: 'v_beer_whisper'}); shot([-.42, 1.17, -.02], [-.58, 1.14, .6], 38, {st: 'shack'}); await wait(500);
     music(''); await Promise.all([put('cheer1', 'shack', -.36, .5, Math.PI - .15, -.36, 'yell'), put('cheer2', 'shack', .36, .5, Math.PI + .15, -.36, 'yell')]); actors.sit1.o.visible = actors.sit2.o.visible = false; shot([0, 1.5, -1.05], [0, 1.22, .5], 56, {st: 'shack', fit: 1.55, max: 88}); music('mus_80s'); W.quake(2); speak('v_beer_sam'); setTimeout(() => play('v_beer_jack', {vol: 1.2}), 260); await slam('BEEEER!', '', 2100, {q: 2});
-    clear('shack'); actors.sit1.o.visible = actors.sit2.o.visible = true; await lid(true); shot([0, 1.25, 1.0], [0, .22, .12], 46, {st: 'shack', drift: [0, -.12, -.07]}); await say('jackson', 'I brought... options.', {ms: 1500, at: {x: innerWidth / 2, y: innerHeight * .3}}); await slam('THE COOLER', '26 bad decisions, ice cold', 1500);
+    clear('shack'); actors.sit1.o.visible = actors.sit2.o.visible = true; await lid(true); shot([0, 1.25, 1.0], [0, .22, .12], 46, {st: 'shack', drift: [0, -.12, -.07]}); await say('jackson', 'I brought... options.', {ms: 1500, at: {x: innerWidth / 2, y: innerHeight * .3}}); await slam('THE COOLER', `${Object.values(game.stock).reduce((a, b) => a + b, 0)} bad decisions, ice cold`, 1500);
   });
   clear('shack'); actors.sit1.o.visible = actors.sit2.o.visible = true; mood('sit1', 'idle'); mood('sit2', 'idle'); music('mus_country');
 }
-export const lid = open => { G.cooler.getObjectByName('lid').rotation.x = open ? -1.75 : 0; for (const o of G.cooler.children) if (o.name.startsWith('drink_')) o.visible = open; const c = G.cooler; if (open) { c.position.set(0, .02, .1); c.rotation.y = 0; } else { c.position.set(-.83, .005, -.86); c.rotation.y = .12; } actors.bean.o.visible = !open; W.reshadow(); return wait(50); };
+const refill = () => { const c = G.cooler; Object.keys(WILD).forEach((k, j) => { if (c.getObjectByName('drink_' + k)) return; const q = new THREE.Group(), b = drinkModel(THREE, k); b.scale.multiplyScalar(.9); b.position.y = -.08; q.add(b); q.name = 'drink_' + k; q.position.set(-.17 + j * .085, .3, .05 - (j % 2) * .07); q.rotation.set(1.15, .3 - j * .15, 0, 'YXZ'); q.visible = false; c.add(q); }); };
+export const lid = open => { G.cooler.getObjectByName('lid').rotation.x = open ? -1.75 : 0; for (const o of G.cooler.children) if (o.name.startsWith('drink_')) o.visible = open && (game?.stock?.[o.name.slice(6)] ?? 0) > 0; if (open) refill(); const c = G.cooler; if (open) { c.position.set(0, .02, .1); c.rotation.y = 0; } else { c.position.set(-.83, .005, -.86); c.rotation.y = .12; } actors.bean.o.visible = !open; W.reshadow(); return wait(50); };
 // ---- chug race: both on one screen ----
 export async function chug() {
   both(); await ask('<div class="sign" style="text-align:center"><h2>Chug race</h2><p>One Busch Light each. <b>Tap your side as fast as you can.</b> Winner picks who fishes first. Loser has to hear about it.</p><p style="font-size:16px">On a computer: Jackson mashes <b>A</b>, Sam mashes <b>L</b>.</p><button class="btn" style="margin-top:14px" data-v="1">Crack ’em</button></div>', 'mid dim');
@@ -35,13 +41,13 @@ export async function chug() {
   const v = await ask(`<div class="sign" style="text-align:center"><h2>${T.NAME[win]}, you earned this</h2><p>Go first and hog the good fish, or go second and know what you have to beat?</p><div class="two" style="margin-top:16px"><button class="btn" data-v="${win}">I’m first</button><button class="btn k" data-v="${1 - win}">I’ll wait</button></div></div>`, 'mid dim'); return +v;
 }
 // ---- drinking ----
-const HOLD = {gun1: [[0, 1.6848, .188], [0, .933, .361]], gun2: [[0, 1.6751, .1882], [0, .933, .361]], fall1: [[-.045, 1.9228, .1656], [.3, -.8, -.52], [0, 1.6928, .0906]], fall2: [[-.045, 1.9141, .1663], [.3, -.8, -.52], [0, 1.6841, .0913]]}, WET = {busch_light: '#f0c437', coors_banquet: '#eeb52a', crappy_40: '#e0a51f', loko_red: '#e8313a', loko_blue: '#2f7df0', loko_green: '#59d64a'}, HIGH = {busch_light: .122, coors_banquet: .122, crappy_40: .27};
+const HOLD = {gun1: [[0, 1.6848, .188], [0, .933, .361]], gun2: [[0, 1.6751, .1882], [0, .933, .361]], fall1: [[-.045, 1.9228, .1656], [.3, -.8, -.52], [0, 1.6928, .0906]], fall2: [[-.045, 1.9141, .1663], [.3, -.8, -.52], [0, 1.6841, .0913]]}, WET = {busch_light: '#f0c437', coors_banquet: '#eeb52a', crappy_40: '#e0a51f', loko_red: '#e8313a', loko_blue: '#2f7df0', loko_green: '#59d64a', shine: '#e8f3f5', milk: '#fbf8ee', worm: '#9be03a', thunder: '#ffe11f', mystery: '#8a5a34'}, HIGH = {busch_light: .122, coors_banquet: .122, crappy_40: .27};
 let styleN = 0; export async function drinkAct(i, kind, snack) {
   const n = 'sit' + (i + 1), s = i ? 1 : -1; if (snack) { front(i); fx.zip(); mood(n, 'idle'); await wait(700); fx.zip(); mood(n, 'yell'); await say(T.WHO[i], T.SNACKS[snack].line, {ms: 1500}); mood(n, 'idle'); return; }
-  const gun = kind === 'busch_light' || kind === 'coors_banquet' ? styleN++ % 2 === 0 : false, m = (gun ? 'gun' : 'fall') + (i + 1), [c, ax, mouth] = HOLD[m]; W.heads(-1); const a = await put(m, 'shack', s * .3, .42, Math.PI - s * .12, -.3, 'gulp'), can = makeBeer(THREE, kind.replace('coors_banquet', 'coors_stubby')); actors.sit1.o.visible = actors.sit2.o.visible = false; const bx = new THREE.Box3().setFromObject(can), top = bx.max.y, A = V3(ax), C = V3(c); can.quaternion.setFromUnitVectors(V3([0, 1, 0]), A); const seat = () => can.position.copy(C).addScaledVector(A, -(top - .061)); seat(); a.o.add(can);
-  shot([s * .3 - s * .3, 1.5, -.62], [s * .29, 1.42, .34], 44, {st: 'shack', fit: .72, drift: [s * .03, 0, .05]}); play('beer_open'); toast(gun ? 'SHOTGUN!' : 'WATERFALL!', 1300); await wait(500);
+  const gun = kind === 'busch_light' || kind === 'coors_banquet' ? styleN++ % 2 === 0 : false, m = (gun ? 'gun' : 'fall') + (i + 1), [c, ax, mouth] = HOLD[m]; W.heads(-1); const a = await put(m, 'shack', s * .3, .42, Math.PI - s * .12, -.3, 'gulp'), can = drinkModel(THREE, kind.replace('coors_banquet', 'coors_stubby')); actors.sit1.o.visible = actors.sit2.o.visible = false; const bx = new THREE.Box3().setFromObject(can), top = bx.max.y, A = V3(ax), C = V3(c); can.quaternion.setFromUnitVectors(V3([0, 1, 0]), A); const seat = () => can.position.copy(C).addScaledVector(A, -(top - .061)); seat(); a.o.add(can);
+  shot([s * .3 - s * .3, 1.5, -.62], [s * .29, 1.38, .34], 44, {st: 'shack', fit: .72, drift: [s * .03, 0, .05]}); play('beer_open'); toast(gun ? 'SHOTGUN!' : 'WATERFALL!', 1300); await wait(500);
   const stop = gun ? W.stream(a.o, [.012, c[1] - .03, c[2] - .02], [.03, 1.38, c[2] + .02], '#fff6d8', .005) : W.stream(a.o, C.clone().addScaledVector(A, .064).toArray(), mouth, WET[kind]); let t = 0; const f = dt => { t += dt; seat(); can.position.x += .002 * Math.sin(t * 40); can.position.y += .003 * Math.sin(t * 23); if (!gun) can.rotateX(.0008); }; W.ticks.add(f); const g = setInterval(() => run.paused || fx.pop(), 260);
-  await wait(kind === 'crappy_40' ? 3000 : gun ? 1700 : 2200); clearInterval(g); stop(); W.ticks.delete(f); if (kind !== 'crappy_40') { fx.whap(); can.scale.y = .42; can.position.copy(C).addScaledVector(A, -.03); W.quake(.7); await wait(320); } let vy = 1.6; const fl = dt => { vy -= 7 * dt; can.position.y += vy * dt; can.position.x -= dt * 1.1; can.rotation.x += dt * 13; }; W.ticks.add(fl); await wait(420); fx.clink(); W.ticks.delete(fl); can.removeFromParent(); a.o.visible = false; actors.sit1.o.visible = actors.sit2.o.visible = true; W.empty(kind.replace('coors_banquet', 'coors_stubby'));
+  await wait(kind === 'crappy_40' || WILD[kind] ? 3000 : gun ? 1700 : 2200); clearInterval(g); stop(); W.ticks.delete(f); const glass = kind === 'crappy_40' || WILD[kind] && !WILD[kind].can; if (!glass) { fx.whap(); can.scale.y = .42; can.position.copy(C).addScaledVector(A, -.03); W.quake(.7); await wait(320); } let vy = 1.6; const fl = dt => { vy -= 7 * dt; can.position.y += vy * dt; can.position.x -= dt * 1.1; can.rotation.x += dt * 13; }; W.ticks.add(fl); await wait(420); fx.clink(); W.ticks.delete(fl); can.removeFromParent(); a.o.visible = false; actors.sit1.o.visible = actors.sit2.o.visible = true; if (!WILD[kind]) W.empty(kind.replace('coors_banquet', 'coors_stubby'));
   front(i); mood(n, 'yell'); if (kind !== 'busch_light' || Math.random() < .5) play('burp', {vol: .9}); await say(T.WHO[i], rnd(T.DRINKS[kind].drink), {ms: 1400}); mood(n, 'idle'); }
 const V3 = a => new THREE.Vector3(...a);
 // ---- home ----

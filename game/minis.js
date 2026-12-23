@@ -2,7 +2,7 @@
 import * as W from './world.js'; import * as T from './data.js';
 import {$, el, wait, rnd, clamp, run, screen, say, slam, toast, float, scene, bubble, ask} from './ui.js';
 import {fx, music, mumble, play} from './audio.js';
-import {game, addHappy, dumb} from './main.js';
+import {game, addHappy, dumb, savePic} from './main.js';
 const {THREE, S, actors} = W, ME = i => 'stand' + (i + 1), OUTFIT = i => T.WHO[i];
 
 // ---- pissing match ----
@@ -52,4 +52,16 @@ export async function temuDig(i) {
   if (done === 'open') { W.ticks.add(g); fx.good(); addHappy(8, 1); game.p[i].pts += 5; await scene(() => slam('DOOR!', `+5 for ${T.NAME[i]}. Quiet as a drunk mouse.`, 1700)); }
   else { porch.win.material.color.set('#ffdf9a'); porch.l.intensity = 24; addHappy(-10, 1); play('yap', {vol: .7}); dumb(game.p[i], done === 'loud' ? 'woke up grandma with a singing fish' : 'got beat by a pile of Temu packages'); W.ticks.add(g); await scene(async () => { await slam(done === 'loud' ? 'GRANDMA’S<br>UP!' : 'TOO SLOW!', 'and she told the wives', 1700); await say('nar', done === 'loud' ? 'Is that my AIR FRYER?! Who’s throwing my air fryer?!' : 'You boys been out here a half hour. Get in here before you freeze to death.', {name: 'Grandma', ms: 2300, at: {x: innerWidth / 2, y: innerHeight * .3}}); }); }
   W.ticks.delete(g); W.ticks.delete(f); pk.clear(); return done;
+}
+
+// ---- trophy shot: grip and grin, a flash, and a photo for the wall ----
+export async function trophy(i, e, name) {
+  const who = T.WHO[i], o = 1 - i, n = 'hold' + (i + 1), L = Math.max(.34, e.len * .0254 * 1.22), F = W.makeFish(e.fish); W.clear('out'); W.G.truck.visible = true; W.G.sled.visible = game.sled; await Promise.all([W.put(n, 'out', .1, 1.75, .06), W.put(ME(o), 'out', .98, 1.45, -.3, 0, 'laugh')]);
+  const H = new THREE.Group(); H.position.set(.1, 0, 1.75); H.rotation.y = .06; S.out.add(H); F.scale.setScalar(L); F.position.set(0, i ? 1.2 : 1.21, .52); F.rotation.set(.22, -.12, .05); H.add(F); const key = new THREE.PointLight('#fff2dc', 7, 6); key.position.set(.2, 2.3, 4.2); S.out.add(key); let t = 0; const f = dt => { t += dt; F.rotation.z = .05 + (Math.sin(t * 2.2) > .72 ? .09 * Math.sin(t * 38) : .02 * Math.sin(t * 3)); }; W.ticks.add(f);
+  const wide = Math.max(1.5, L + .35); W.shot([.5, 1.35, 4.9], [.42, 1.24, 1.9], 40, {st: 'out', fit: wide, drift: [-.05, 0, -.12]}); let pic = '';
+  await scene(async () => { await say(T.WHO[o], rnd(['Hold him closer to the camera. CLOSER.', 'Arms out! Make him look bigger!', 'Say “divorce”!', 'Tongue out! No, the FISH.']), {ms: 1500}); for (const c of ['3', '2', '1']) { toast(c, 520); fx.tick(); await wait(430); } });
+  W.shot([.42, 1.3, 4.3], [.4, 1.24, 1.9], 38, {st: 'out', fit: wide}); await wait(run.test ? 0 : 60);
+  const fl = el('<div class="flash"></div>', $('fx')); fx.click(); fx.whoosh(); key.intensity = 26; W.frame(0); try { const v = W.R.domElement, sz = Math.min(v.width, v.height), c = document.createElement('canvas'); c.width = c.height = 420; W.R.render(S.out, W.cam); c.getContext('2d').drawImage(v, (v.width - sz) / 2, (v.height - sz) / 2, sz, sz, 0, 0, 420, 420); pic = c.toDataURL('image/jpeg', .78); } catch (q) { } key.intensity = 7; setTimeout(() => fl.remove(), 700); navigator.vibrate?.(40);
+  const cap = `${T.NAME[i]}, ${e.len}″ ${name.toLowerCase()}`; if (pic) savePic(e.fish, e.lb, pic, cap); W.ticks.delete(f);
+  return {html: pic ? `<figure class="pola"><img alt="" src="${pic}"><figcaption>${cap}</figcaption></figure>` : '', done: () => { H.removeFromParent(); key.removeFromParent(); actors[n].o.visible = actors[ME(o)].o.visible = false; }};
 }

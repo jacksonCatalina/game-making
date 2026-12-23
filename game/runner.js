@@ -1,4 +1,5 @@
 // One runner, three bad ideas: sprinting to puke, driving the Black Pearl home, and Randy's snowmobile.
+import {rideK} from './map.js';
 import * as THREE from 'three';
 import {S, G, R, cam, actors, model, put, follow, quake, setStage, ticks, nightLights, envDim, pineGeo, snowfall, live} from './world.js';
 import {fx, play} from './audio.js';
@@ -45,7 +46,7 @@ const CFG = {
   sled: {len: 520, v: 17.5, half: 5.4, hp: 3, gap: 14, first: 40, things: ['shanty', 'crack', 'stump', 'crack', 'snowman', 'shanty'], me: .55, lag: 2.1, title: "RANDY SAID SHE 'PULLS A LITTLE LEFT'"}};
 export const runInput = {x: 0, down: false, key: 0, mash: 0};
 export async function run(kind, who, drunk, hud) {
-  buildRun(); const c = CFG[kind], sc = S.run, set = sets[kind], P = new THREE.Group(); sc.add(P); for (const k in sets) sets[k].visible = k === kind; let back = null, rider = [];
+  buildRun(); const c = {...CFG[kind], len: CFG[kind].len * (kind === 'puke' ? 1 : rideK())}, sc = S.run, set = sets[kind], P = new THREE.Group(); sc.add(P); for (const k in sets) sets[k].visible = k === kind; let back = null, rider = [];
   const name = 'stand' + (who + 1);
   if (kind === 'puke') { const a = await put(name, 'run', 0, 0, Math.PI, 0, 'run'); a.o.visible = true; P.userData.a = a; }
   else if (kind === 'drive') { const t = G.truck; back = {o: t, p: t.parent, pos: t.position.clone(), r: t.rotation.clone()}; t.position.set(0, 0, 0); t.rotation.set(0, Math.PI, 0); P.add(t); t.visible = true; }
@@ -71,7 +72,7 @@ export async function run(kind, who, drunk, hud) {
     if (D + 60 > next && next < endD - (kind === 'puke' ? 5 : 26) && !(copAt[0] && Math.abs(next - copAt[0]) < 25)) { let k = c.things[Math.random() * c.things.length | 0]; if (k === 'bean' && (!bean || obs.some(o => o.k === 'bean'))) k = 'cans'; const o = {k, d: next, x: 0, t: Math.random() * 6}; lastSide = Math.random() < .72 ? -lastSide : lastSide; o.x = lastSide * c.half * (.15 + Math.random() * .75); if (Math.random() < .35) o.x = Math.max(-c.half, Math.min(c.half, x + Math.random() - .5)); if (k === 'mailbox') o.x = Math.sign(o.x) * c.half * .98; if (k === 'plow') o.x = -c.half * .55; if (k === 'bean') { o.o = bean.a.o; o.r = .34; sc.add(o.o); bean.a.ry = Math.PI / 2; o.bean = 1; } else { o.o = thing(k); o.r = o.o.userData.r; sc.add(o.o); if (kind === 'puke') o.o.rotation.y = Math.random() - .5; } if (k === 'deer') { o.dir = Math.sign(-o.x) || 1; o.x = -o.dir * c.half * 1.5; o.o.rotation.y = o.dir > 0 ? 0 : Math.PI; } obs.push(o); next += c.gap * (.75 + Math.random() * .5) * (1 - .22 * D / c.len); }
     else if (D + 60 > next) next += 6;
     for (const o of obs) { o.t += dt; const z = -(o.d - D); if (o.k === 'deer' && z > -34) o.x += o.dir * dt * 3.1; if (o.k === 'plow') o.d -= dt * 5; if (o.bean) { o.x = c.half * .75 * Math.sin(o.t * 1.5); bean.a.base.set(o.x, 0, z); bean.a.ry = Math.cos(o.t * 1.5) > 0 ? Math.PI / 2 : -Math.PI / 2; } else o.o.position.set(o.x, o.k === 'deer' ? .3 * Math.abs(Math.sin(o.t * 6)) : 0, z); if (!o.hit && z > -(kind === 'puke' ? .25 : 1.5) - o.r * .5 && z < (kind === 'puke' ? .3 : 1.6) && Math.abs(o.x - x) < o.r * .86 + c.me) { o.hit = 1; hit(o.k); if (!o.bean) { o.fly = 1; } } if (o.fly) { o.o.position.y += o.fly * 2; o.fly += dt * 3; o.o.rotation.x += dt * 9; } if (z > 7) { o.gone = 1; if (o.bean) { bean.a.o.visible = false; } else sc.remove(o.o); } }
-    obs = obs.filter(o => !o.gone);
+    obs = obs.filter(o => !o.gone); runInput.obs = obs; runInput.px = x; runInput.D = D; runInput.half = c.half; runInput.v = v;
     if (copAt[0] && !cop && D > copAt[0] - 62) { cop = {d: copAt.shift(), on: 0}; copCar.position.x = 5.1; sc.add(copCar); sus = 0; hud.cop(0); hud.say('COP! ACT NORMAL! DRIVE STRAIGHT!'); fx.siren(); }
     if (cop) { copCar.position.z = -(cop.d - D); const b = Math.sin(t * 14) > 0; copCar.userData.l[0].material.color.set(b ? '#ff3030' : '#400'); copCar.userData.l[1].material.color.set(b ? '#003' : '#3a6bff'); sus = Math.max(0, sus + dt * (Math.max(0, Math.abs(lat) - 1.1) * 16 - 5)); hud.cop(Math.min(1, sus / 38)); if (sus > 38) done = {ok: false, why: 'cop'}; if (cop.d - D < -5) { cop = null; sc.remove(copCar); hud.cop(null); hud.say(['HE BOUGHT IT!', 'SMOOTH AS HELL.'][copAt.length]); fx.good(); } }
     if (stallAt[0] && D > stallAt[0] && !stall) { stallAt.shift(); stall = {n: 0, need: 9, t: 8.5}; hud.say("SHE DIED! MASH IT!"); fx.bad(); }

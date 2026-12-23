@@ -7,7 +7,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {makeTruck} from './lib/truck.js';
 import {makeCooler, makeSled} from './lib/sled.js';
 import {makeFish} from './fishmodels.js';
-import {tvCanvas} from './tv.js';
+import {tvCanvas, tv} from './tv.js';
 export {THREE, makeFish};
 window.createImageBitmap = undefined;               // textures load as plain images, which pages in a sandbox allow
 const V = (x, y, z) => new THREE.Vector3(x, y, z), $ = id => document.getElementById(id);
@@ -17,7 +17,7 @@ R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMap
 export let ratio = Math.min(devicePixelRatio || 1, small ? 1.5 : 2);
 export const cam = new THREE.PerspectiveCamera(60, 1, .05, 400);
 const env = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(R), .04).texture;
-export const S = {}; for (const k of ['shack', 'out', 'home', 'run', 'porch']) { S[k] = new THREE.Scene(); S[k].name = k; }
+export const S = {}; for (const k of ['shack', 'out', 'home', 'run', 'porch', 'store']) { S[k] = new THREE.Scene(); S[k].name = k; }
 export let stage = 'shack'; export const setStage = k => { stage = k; };
 export const G = {};                                // named things other files need
 
@@ -109,6 +109,8 @@ export function empty(kind) { const n = G.empties.children.length; if (n > 21) r
 const ROD = {noodle: ['#7fd4e8', .55, 1.12, .9], reliable: ['#8c1f22', 1, 1, 1], meat: ['#2b2b30', 1.9, .96, 1.25]};
 export function setRod(i, kind) { const r = G.rods[i]; if (r.userData.kind === kind) return; r.userData.kind = kind; const [c, thick, len, fat] = ROD[kind]; r.scale.set(thick < 1 ? .8 : fat * 1.05, thick < 1 ? .8 : fat * 1.05, len); r.traverse(m => { if (m.isMesh && (m.material.userData.blank || m.material.color.getHexString() === '8c1f22')) { m.material = m.material.clone(); m.material.userData.blank = 1; m.material.color.set(c); } }); }
 export function splash(i, big = 0) { const s = G.splash, P = s.geometry.attributes.position, h = G.holes[i]; s.visible = true; s.userData.t = 1; for (let k = 0; k < 60; k++) { P.setXYZ(k, h.x, 0, h.z); s.userData.v[k].set((Math.random() - .5) * (.5 + big * .4), .7 + Math.random() * (1.1 + big), (Math.random() - .5) * (.5 + big * .4)); } }
+// flat picture of a 3D fish, for the fish cam
+const sprites = {}; tv.sprite = kind => { if (sprites[kind]) return sprites[kind]; const w = 320, h = 200, f = makeFish(kind), s = new THREE.Scene(), l = new THREE.DirectionalLight('#dff', 2.2), c = new THREE.OrthographicCamera(-.56, .56, .35, -.35, .1, 9), rt = new THREE.WebGLRenderTarget(w, h, {samples: 4}), px = new Uint8Array(w * h * 4), o = document.createElement('canvas'), old = R.getRenderTarget(), al = R.getClearAlpha(), cl = R.getClearColor(new THREE.Color()); l.position.set(.4, 2, 2); c.position.z = 3; s.add(f, l, new THREE.HemisphereLight('#cfe', '#244', 1.6)); R.setRenderTarget(rt); R.setClearColor('#000', 0); R.clear(); R.render(s, c); R.readRenderTargetPixels(rt, 0, 0, w, h, px); R.setRenderTarget(old); R.setClearColor(cl, al); rt.dispose(); o.width = w; o.height = h; const x = o.getContext('2d'), d = x.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = (j * w + i) * 4, b = ((h - 1 - j) * w + i) * 4; for (let k = 0; k < 3; k++) d.data[b + k] = 255 * Math.pow(px[a + k] / 255, 1 / 2.2); d.data[b + 3] = px[a + 3]; } x.putImageData(d, 0, 0); return sprites[kind] = o; };
 let hero = null; export function showFish(kind, len = 10) { hideFish(); hero = makeFish(kind); const k = Math.min(1, .34 + len / 60) * (cam.aspect < 1 ? .33 : .5); hero.scale.setScalar(k); G.hero.position.set(0, cam.aspect < 1 ? .1 : .07, -.62); hero.userData.t = 0; G.hero.add(hero); G.heroLight.intensity = .75; }
 export function hideFish() { if (hero) { G.hero.remove(hero); hero = null; } if (G.heroLight) G.heroLight.intensity = 0; }
 
