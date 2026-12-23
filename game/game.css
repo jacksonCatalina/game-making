@@ -95,3 +95,7 @@ kbd{display:inline-block;font:900 .78em/1 var(--txt);min-width:1.7em;padding:.36
 .sign .btn.r{color:#fff}
 .shelf .opt strong{white-space:nowrap}
 @media (max-width:600px){.shelf{gap:5px}.shelf .opt{padding:5px 6px}.shelf .opt b{font-size:12px;line-height:1}.shelf .opt span{font-size:12px}#cart{padding:14px 14px 12px}#cart h2{font-size:21px!important}#cart .cf .btn{font-size:15px;padding:10px}}
+
+.ttl h1.rev{color:#ffe3f1;text-shadow:0 4px 0 #6d1642,0 8px 0 rgba(0,0,0,.45)}.ttl h1.rev b{color:#ff5fa8;text-shadow:0 4px 0 #5a0d34,0 8px 0 rgba(0,0,0,.45)}.ttl h1.rev i{display:block;font:400 .4em/1.05 var(--scr,"Kaushan Script",cursive);text-transform:none;color:#ffd23a;margin-top:.22em;text-shadow:0 3px 0 #5a2b00,0 5px 10px rgba(0,0,0,.6);white-space:nowrap}
+.lens{position:fixed;inset:0;pointer-events:none;overflow:hidden}.lens i{position:absolute;width:var(--w);height:calc(var(--w)*.86);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55) 0 6%,transparent 14%),var(--c);border-radius:58% 42% 55% 45%/48% 60% 40% 52%;opacity:.93;box-shadow:inset 0 -1vmin 2vmin rgba(70,60,0,.45);animation:lens 3.5s ease-in both}@keyframes lens{0%{transform:scale(.1)}5%{transform:scale(1.15)}9%{transform:scale(1)}45%{transform:none;opacity:.93}100%{transform:translateY(60vh) scale(.8,1.8);opacity:.2}}
+@media(min-width:900px) and (min-height:561px){.ttl{gap:22px}.ttl h1{font-size:clamp(52px,min(7.6vw,13.2vh),150px)}.ttl h1.rev{font-size:clamp(48px,min(7.2vw,11.6vh),140px)}.ttl .tag{margin-top:10px}.ttl .menu{gap:10px}}

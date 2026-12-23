@@ -6,12 +6,20 @@ const idle = () => ({x: 0, y: 0, ry: 0, held: {}, hit: {}}), down = new Set(), t
 export const slot = [null, null]; export const nav = {on: true, owner: -1, live: false}; export let blocked = false; export const joined = () => slot[0] && slot[1];
 export const P = [0, 1].map(i => ({get x() { return src[slot[i]]?.x || 0; }, get y() { return src[slot[i]]?.y || 0; }, get ry() { return src[slot[i]]?.ry || 0; }, get held() { return src[slot[i]]?.held || {}; }, get hit() { return src[slot[i]]?.hit || {}; }}));
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (!e.repeat) { down.add(k); tapped.add(k); } if (joined() && k.startsWith('arrow')) e.preventDefault(); }); addEventListener('keyup', e => down.delete(e.key.toLowerCase())); addEventListener('blur', () => down.clear());
+// PS4 and PS5 pads over Bluetooth. Most browsers hand them over already sorted; when one doesn't, sort them here.
+const SONY = /054c|playstation|dualsh|dualse|^wireless controller/i, HID = ['x', 'a', 'b', 'y', 'lb', 'rb', 'lt', 'rt', 'back', 'start', 'ls', 'rs'], EV = ['a', 'b', 'y', 'x', 'lb', 'rb', 'lt', 'rt', 'back', 'start', 'ps', 'ls', 'rs'];
+const HAT = ['up', 'up right', 'right', 'down right', 'down', 'down left', 'left', 'up left'];
+export function sony(g) {   // -> {h: buttons held, ry: right stick up/down}
+  const h = {}, ev = g.axes.length === 8, on = b => b.pressed || b.value > .45; g.buttons.forEach((b, i) => { const k = (ev ? EV : HID)[i]; if (k) h[k] = on(b); }); let d = '';
+  if (ev) { const x = g.axes[6] || 0, y = g.axes[7] || 0; d = (y < -.5 ? 'up ' : y > .5 ? 'down ' : '') + (x < -.5 ? 'left' : x > .5 ? 'right' : ''); } else if (g.axes.length > 9 && g.axes[9]) d = HAT[Math.round((g.axes[9] + 1) * 3.5)] || ''; else if (g.buttons.length > 17) ['up', 'down', 'left', 'right'].forEach((k, i) => { if (g.buttons[14 + i] && on(g.buttons[14 + i])) d += k + ' '; });
+  for (const k of ['up', 'down', 'left', 'right']) h[k] = d.includes(k); return {h, ry: g.axes[ev ? 4 : g.axes.length > 5 ? 5 : 3]};
+}
 const dz = v => Math.abs(v || 0) < .22 ? 0 : v, gps = () => { try { return [...(navigator.getGamepads?.() || [])].filter(Boolean); } catch (e) { blocked = true; return []; } };
 const ps = {}, watchers = new Set(); export const onBtn = f => { watchers.add(f); return () => watchers.delete(f); };
 export const live = {f: null};                       // what to do when a controller in use goes away
 export function poll() {
   const seen = new Set(), put = (n, x, y, ry, held) => { const s = src[n] ??= idle(); seen.add(n); s.hit = {}; for (const b in held) if (held[b] && !s.held[b]) s.hit[b] = 1; s.held = held; s.x = x; s.y = y; s.ry = ry; };
-  for (const g of gps()) { const n = 'p' + g.index, h = {}; if (!g.connected) continue; g.buttons.forEach((b, i) => { if (BTN[i]) h[BTN[i]] = b.pressed || b.value > .45; }); ps[n] = /054c|playstation|dualsh|dualse/i.test(g.id); put(n, dz(g.axes[0]) || (h.right ? 1 : 0) - (h.left ? 1 : 0), dz(g.axes[1]) || (h.down ? 1 : 0) - (h.up ? 1 : 0), dz(g.axes[3]), h); }
+  for (const g of gps()) { const n = 'p' + g.index; let h = {}, ry = g.axes[3]; if (!g.connected) continue; ps[n] = SONY.test(g.id); if (ps[n] && g.mapping !== 'standard') ({h, ry} = sony(g)); else g.buttons.forEach((b, i) => { if (BTN[i]) h[BTN[i]] = b.pressed || b.value > .45; }); put(n, dz(g.axes[0]) || (h.right ? 1 : 0) - (h.left ? 1 : 0), dz(g.axes[1]) || (h.down ? 1 : 0) - (h.up ? 1 : 0), dz(ry), h); }
   for (const n in KB) { const h = {}; for (const b in KB[n]) h[b] = down.has(KB[n][b]) || tapped.has(KB[n][b]); put(n, (h.right ? 1 : 0) - (h.left ? 1 : 0), (h.down ? 1 : 0) - (h.up ? 1 : 0), 0, h); } tapped.clear();
   for (const n in src) if (!seen.has(n)) { delete src[n]; if (slot.includes(n)) live.f?.(slot.indexOf(n)); }
   for (let i = 0; i < 2; i++) for (const b in P[i].hit) for (const f of [...watchers]) f(i, b); menus();

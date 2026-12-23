@@ -68,6 +68,7 @@ function animate(a, t, dt, drunk = 0) {
   if (a.mood === 'sad') { nod += .4; lean += .12; }
   if (a.mood === 'drink') { nod += -.5; lean += -.12; }
   if (a.mood === 'sick') { nod += .35 + .05 * s(p * 5); lean += .3; sway += .08 * s(p * 3); }
+  if (a.mood === 'out') { nod += .85; lean += .32 + .02 * s(p * 1.6); sway = .16; turn = .1; }
   if (a.mood === 'swing') { turn += .7 * s(p * 8); lean += .1; hop = .03 * Math.abs(s(p * 8)); }
   if (a.talk > 0) { a.talk -= dt; nod += .06 * s(p * 17); }
   const k = 1 - Math.exp(-dt * 14), B = a.u.uB.value; a.nod += (nod - a.nod) * k; a.lean += (lean - a.lean) * k; a.sway += (sway - a.sway) * k; a.turn += (turn - a.turn) * k; B.set(a.nod, a.lean, a.sway, a.turn); a.u.uS.value += (sq + a.squash - a.u.uS.value) * k;
