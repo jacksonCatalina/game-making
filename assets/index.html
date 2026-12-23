@@ -27,7 +27,7 @@ button:focus-visible{outline:3px solid #1c5fd0;outline-offset:2px}
 <body>
 <canvas id="view" aria-label="3D model viewer"></canvas>
 <header>
-<div class="row" id="models"><button id="bean">Bean</button><button id="guy1">Guy 1</button><button id="guy2">Guy 2</button><button id="wife1">Nikki</button><button id="wife2">Kieran</button><button id="girl1">Indy</button><button id="girl2">Ivy</button><button id="truck">Black Pearl</button><button id="shack">Shack</button><button id="finder">Fish finder</button><button id="beer">Beer</button></div>
+<div class="row" id="models"><button id="bean">Bean</button><button id="guy1">Guy 1</button><button id="guy2">Guy 2</button><button id="wife1">Nikki</button><button id="wife2">Kieran</button><button id="girl1">Indy</button><button id="girl2">Ivy</button><button id="truck">Black Pearl</button><button id="randy">Randy</button><button id="sled">Snowmobile</button><button id="cooler">Cooler</button><button id="shack">Shack</button><button id="finder">Fish finder</button><button id="beer">Beer</button></div>
 <h1 id="name">Bean</h1><p id="msg" role="status">Loading…</p>
 </header>
 <nav class="row" id="views"></nav>
@@ -35,6 +35,7 @@ button:focus-visible{outline:3px solid #1c5fd0;outline-offset:2px}
 <script type="module">
 import * as THREE from 'three';
 import {makeTruck} from './truck.js';
+import {makeCooler, makeSled} from './sled.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -53,17 +54,17 @@ Object.assign(ctl, {enableDamping: true, enablePan: false, autoRotateSpeed: 2});
 const glb = (url, scale = .1) => new Promise((ok, no) => new GLTFLoader().load(url, g => { g.scene.scale.setScalar(scale); g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.envMapIntensity = .5; } }); ok(g.scene); }, null, no));
 const guy = n => ({name: 'Guy ' + n, size: 1.5, zoom: [.4, 6], make: async () => { const g = new THREE.Group(); g.add(await glb(`guys/guy${n}.glb`, 1), makeChair(THREE)); g.getObjectByName('grip').add(makeRod(THREE)); return g; },
   views: {Whole: [[1.5, 1.35, 3.25], [0, .56, .1], .85], Face: [[.24, 1.2, .82], [0, 1.185, -.06], .7], Front: [[0, 1.0, 3.7], [0, .56, 0], .85], Side: [[3.7, .95, .1], [0, .56, .05], .95]}});
-const stand = async file => { const g = new THREE.Group(), w = await glb(`wives/${file}.glb`, 1); g.add(w); w.position.y -= new THREE.Box3().setFromObject(w).min.y; return g; };
-const girl = n => ({name: n === 1 ? 'Indy, 1½' : 'Ivy, 2½', size: .9, zoom: [.25, 4], make: () => stand('girl' + n), views: (h => ({Whole: [[.36 * h * 1.9, h * .8, 2.25 * h], [0, .53 * h, 0], .7], Face: [[.16, h * .92, .85], [0, h * .84, 0], .7], Front: [[0, .6 * h, 2.45 * h], [0, .53 * h, 0], .7], Back: [[-.8 * h, .8 * h, -2.2 * h], [0, .53 * h, 0], .7, 'back']}))(n === 1 ? .84 : .95)});
-const wife = n => ({name: n === 1 ? 'Nikki' : 'Kieran', size: 1.7, zoom: [.4, 6], make: () => stand('wife' + n),
+const stand = async file => { const g = new THREE.Group(), w = await glb(`${file}.glb`, 1); g.add(w); w.position.y -= new THREE.Box3().setFromObject(w).min.y; return g; };
+const girl = n => ({name: n === 1 ? 'Indy, 1½' : 'Ivy, 2½', size: .9, zoom: [.25, 4], make: () => stand('wives/girl' + n), views: (h => ({Whole: [[.36 * h * 1.9, h * .8, 2.25 * h], [0, .53 * h, 0], .7], Face: [[.16, h * .92, .85], [0, h * .84, 0], .7], Front: [[0, .6 * h, 2.45 * h], [0, .53 * h, 0], .7], Back: [[-.8 * h, .8 * h, -2.2 * h], [0, .53 * h, 0], .7, 'back']}))(n === 1 ? .84 : .95)});
+const wife = n => ({name: n === 1 ? 'Nikki' : 'Kieran', size: 1.7, zoom: [.4, 6], make: () => stand('wives/wife' + n),
   views: {Whole: [[1.3, 1.25, 3.6], [0, .83, 0], .62], Face: [[.24, 1.5, 1.2], [0, 1.44, 0], .7], Front: [[0, 1.0, 4.0], [0, .83, 0], .62], Back: [[-1.3, 1.25, -3.6], [0, .83, 0], .62, 'back']}});
 const M = {
   bean: {name: 'Bean', size: .8, zoom: [.3, 3.2], make: () => glb('bean/bean.glb'),
     views: {Whole: [[.7, .46, 1.2], [0, .26, .03], .8], Face: [[.12, .53, .84], [0, .41, .24], .7], Left: [[1.4, .4, .03], [0, .25, .03], 1.05], Right: [[-1.4, .4, .03], [0, .25, .03], 1.05], Back: [[-.35, 1.0, -1.05], [0, .26, 0], .8]}},
   guy1: guy(1), guy2: guy(2), wife1: wife(1), wife2: wife(2), girl1: girl(1), girl2: girl(2),
-  shack: {name: 'Clam C-560 for two', size: 3, make: async () => { const [g1, g2, bean] = await Promise.all([guy(1).make(), guy(2).make(), glb('bean/bean.glb')]); return makeShack(THREE, {guy1: g1, guy2: g2, bean}); },
+  shack: {name: 'Clam C-560 for two', size: 3, make: async () => { const [g1, g2, bean] = await Promise.all([guy(1).make(), guy(2).make(), glb('bean/bean.glb')]); const s = makeShack(THREE, {guy1: g1, guy2: g2, bean}), c = makeCooler(THREE, makeBeer); c.position.set(-.83, .005, -.86); c.rotation.y = .12; c.getObjectByName('handle').rotation.x = 1.35; s.add(c); return s; },
     // extra settings: hide = parts taken away, eye = seen through that guy's eyes, in = camera stays inside
-    views: {'Both guys': [[0, 1.75, -2.75], [0, .56, .25], .95, 'night', {hide: ['wall_back', 'roof', 'table', 'tv', 'red_battery_light', 'gear_bag', 'water_jug', 'table_drink'], fov: 38}],
+    views: {'Both guys': [[0, 1.75, -2.75], [0, .56, .25], .95, 'night', {hide: ['wall_back', 'roof', 'table', 'tv', 'red_battery_light', 'gear_bag', 'water_jug', 'table_drink', 'cooler'], fov: 38}],
       "Guy 1's eyes": [0, 0, 0, 'night', {eye: 0}], "Guy 2's eyes": [0, 0, 0, 'night', {eye: 1}],
       Behind: [[0, 1.5, 1.12], [0, .55, -.55], 0, 'night', {in: 1}],
       Side: [[3.3, 1.35, .1], [0, .72, .05], 1, 'night', {hide: ['wall_right', 'roof', 'support_pole'], fov: 38}],
@@ -74,6 +75,9 @@ const M = {
   truck: {name: 'The Black Pearl', size: 3.4, zoom: [1.5, 12], make: () => makeTruck(THREE),
     views: {Whole: [[4.9, 2.2, 6.8], [0, .8, .1], 1.15], Front: [[0, 1.2, 8.2], [0, .9, 0], .75], Side: [[10.6, 1.6, 0], [0, .9, 0], 1.3], Back: [[-3.4, 2.3, -7.3], [0, .8, 0], 1.0, 'back'],
       Inside: [[.41, 1.52, .02], [.36, 1.42, .3], 0, 'back', {fov: 72, eye: 'driver'}]}},
+  randy: {name: 'Randy from Marketplace', size: 1.8, zoom: [.4, 6], make: () => stand('randy/randy'), views: {Whole: [[1.5, 1.45, 4.5], [.05, 1.0, 0], .7], Face: [[.3, 1.7, 1.3], [0, 1.6, 0], .7], Front: [[0, 1.2, 4.9], [.05, 1.0, 0], .7], Back: [[-1.6, 1.5, -4.5], [0, 1.0, 0], .7, 'back']}},
+  sled: {name: "Randy's snowmobile", size: 2.1, zoom: [1, 8], make: () => makeSled(THREE), views: {Whole: [[3.0, 1.7, 4.3], [0, .5, .1], 1.05], Front: [[0, 1.1, 5.2], [0, .52, .3], .8], Side: [[5.9, 1.0, .05], [0, .5, .1], 1.25], Back: [[-2.4, 1.7, -4.4], [0, .5, 0], 1.0, 'back'], Riding: [[0, 1.52, -.62], [0, 1.0, .5], 0, null, {fov: 62}]}},
+  cooler: {name: 'The cooler', size: .55, zoom: [.3, 3], make: () => makeCooler(THREE, makeBeer), views: {Open: [[.34, .92, 1.2], [0, .22, -.04], .85, null, {lid: 1}], 'Look in': [[0, 1.06, .56], [0, .16, 0], .85, null, {lid: 1}], Closed: [[.45, .55, 1.15], [0, .16, 0], .8, null, {lid: 0}], Side: [[1.3, .35, .1], [0, .16, 0], .7, null, {lid: 0}]}},
   finder: {name: 'Vexilar FL-8 SLT', size: .4, zoom: [.12, 1.6], make: () => makeFishFinder(THREE),
     views: {Whole: [[.15, .38, .78], [0, .165, 0], .75], Dial: [[-.01, .17, .46], [0, .128, .07], .95], Side: [[.76, .3, .25], [0, .165, 0], .8], Back: [[-.38, .4, -.7], [0, .165, 0], .8]}}};
 let cur, busy = 0, view;
@@ -83,6 +87,7 @@ function look(mode, x = {}) {
   scene.background.set(night ? 0x05070b : open ? 0x20303f : day ? 0xc3d6e6 : 0xc9b79c); document.body.classList.toggle('night', night);
   scene.environment = night ? null : env; const o = cur.obj; r.toneMappingExposure = night ? 1.25 : 1;
   fill.intensity = night && x.hide ? .9 : night ? .25 : mode === 'back' ? 2.2 : 0; sun.intensity = night ? 0 : open ? .7 : 2; floor.visible = cur !== M.shack;
+  if ('lid' in x) { o.getObjectByName('lid').rotation.x = x.lid ? o.userData.open : 0; o.getObjectByName('handle').rotation.x = x.lid ? 1.35 : 0; }
   if (cur === M.shack) {
     o.traverse(m => { if (m.isMesh) m.material.envMapIntensity = open ? .3 : .6; });
     for (const c of [...o.children, ...o.getObjectByName('shelter').children]) c.visible = !x.hide?.includes(c.name);

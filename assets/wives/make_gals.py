@@ -1,5 +1,5 @@
 """Builds the two wives (1, 2) and the two little girls (3, 4), standing, from the same CC0 data as make_guys.py.  python make_gals.py [1|2|3|4]"""
-import sys, os; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE,"..","guys"))
+import sys, os; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE,"..",d) for d in ("guys","wives")]
 import make_guys as g
 from human import *
 sm, V, T, X, both, has, comps, only, relax, texmap, posed, tint, near, hexc = g.sm, g.V, g.T, g.X, g.both, g.has, g.comps, g.only, g.relax, g.texmap, g.posed, g.tint, g.near, g.hexc
@@ -32,7 +32,7 @@ def gal_skin(n, v, N=2048):
     if o['freckles']:
         r = np.random.default_rng(4); s = ndi.gaussian_filter(r.standard_normal((N,N)),1.7); s /= s.std(); f = ok*sm(2.1,2.7,s)*(z>.2)*np.maximum(sm(.75,.2,np.hypot(x-.45,(y-.55)*1.2)),.5*sm(1.2,.4,np.hypot(x,(y-1.6)))); im = mix(.7*f,[.52,.30,.20])
     return Image.fromarray((np.clip(im*np.array(o['skin']),0,1)*255).astype('u1')), (my,u)
-def stand(rig, sole, arms=.27):
+def stand(rig, sole, arms=.27, thumb=False):
     H,i = rig.head,rig.i; W = {'head':turn((0,0,1),-3)@turn((1,0,0),2)}
     def world(root):
         L = {}; done = {}
@@ -45,6 +45,13 @@ def stand(rig, sole, arms=.27):
         ax = np.cross(V(0,-1,.16),V(-s*1.,0,-.35))
         for f,a in zip(('index','middle','ring','pinky'),(14,19,23,26)):
             for j in (1,2,3): W[f'{f}_0{j}_{c}'] = turn(ax,a*j*.8)@W['hand_'+c]
+    if thumb:                                          # his left forearm up, thumbs up
+        c = 'l'; W['upperarm_l'] = aim(H[i['lowerarm_l']]-H[i['upperarm_l']],V(.38,-1,.25)); W['lowerarm_l'] = aim(H[i['hand_l']]-H[i['lowerarm_l']],V(-.05,.55,1)); d0 = H[i['middle_01_l']]-H[i['hand_l']]; n0 = np.cross(H[i['index_01_l']]-H[i['hand_l']],H[i['pinky_01_l']]-H[i['hand_l']]); n0 = n0 if n0[1]>0 else -n0
+        d1 = norm(V(-.45,.35,1)); n1 = norm(np.cross(np.cross(d1,V(1,0,.45)),d1)); W['hand_l'] = frame(d1,n1)@frame(d0,n0).T; ax = np.cross(d1,-n1)
+        for f in ('index','middle','ring','pinky'):
+            for j,a in ((1,75),(2,95),(3,60)): W[f'{f}_0{j}_l'] = turn(ax,sum((75,95,60)[:j]))@W['hand_l']
+        t0 = H[i['thumb_03_l']]-H[i['thumb_01_l']]; R = aim(W['hand_l']@t0,V(-.05,1,.1))@W['hand_l']
+        for j in (1,2,3): W[f'thumb_0{j}_l'] = R
     M = world(V(0,0,0)); f = (M[i['foot_l']]@np.r_[H[i['foot_l']],1])[1]-(H[i['foot_l']][1]-sole); return world(V(0,-f,0))
 def strands(col, tip, N=512, seed=2):                  # one lock: fine strands, ragged at the end, lighter toward the tip
     r = np.random.default_rng(seed); h = ndi.gaussian_filter1d(r.standard_normal((N,N)),38,axis=0); h = ndi.gaussian_filter1d(h,1.0,axis=1); h /= h.std(); b = ndi.gaussian_filter1d(ndi.gaussian_filter1d(r.standard_normal((N,N)),90,axis=0),11,axis=1); b /= b.std()

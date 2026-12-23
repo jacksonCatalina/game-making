@@ -49,7 +49,7 @@ def beard_mask(q):                                     # q: face units, mouth at
     soul = 1-.45*sm(1.2,.6,np.hypot((x-.17)/.09,(y+.27)/.09))
     return m*(1-lips)*soul*sm(-.55,-.2,z+.35*(y>-.1))
 def skin_texture(n, v, N=2048):
-    g = GUY[n]; im = np.asarray(Image.open(T+'skin_young_caucasian_male.jpg').convert('RGB').resize((N,N)),float)/255
+    g = GUY[n]; im = np.asarray(Image.open(T+g.get('skinfile','skin_young_caucasian_male.jpg')).convert('RGB').resize((N,N)),float)/255
     ey, my = face_marks(v); u = ey-my; sel = (BG=='body')&(v[BF].mean(1)[:,1]>my-1.6*u)&(np.abs(v[BF].mean(1)[:,0])<1.2)
     P = position_map(v,N,0,sel); ok = ~np.isnan(P[...,0]); q = (np.nan_to_num(P)-[0,my,0])/u; r = np.random.default_rng(n)
     q[...,2] -= .3/u
@@ -228,12 +228,12 @@ def build(n, path):
     else:
         w = fitf('outfits','male_casualsuit05'); l = comps(w); hide.append(w.dele); jl = l[np.argmax(w.v[:,0])]; jeans = only(w,l==l[np.argmin(w.v[:,1])]); jac = only(w,l==jl); N = normals(jac.v,tris(jac.f)); jac.v = jac.v+N*.10
         d = lambda: np.asarray(I('outfit_male_casualsuit05_dye.jpg').resize((2048,2048)),float)[...,:3].mean(-1)/255; t = d(); src = np.asarray(I('outfit_male_casualsuit05.jpg'),float)[...,:3]/255; ls = src@[.3,.59,.11]
-        o = hexc('9a6f3d')*np.clip(t/.80,.80,1.15)[...,None]**1.2
+        o = hexc(g.get('coat','9a6f3d'))*np.clip(t/.80,.80,1.15)[...,None]**1.2
         yy,xx = np.mgrid[0:2048,0:2048]/2048; jr = (yy>.55)&(xx<.6); o[jr] = (hexc('9fb4c4')*np.clip(.50+1.05*ls,.45,1.35)[...,None])[jr]
         tx = Image.fromarray((np.clip(o,0,1)*255).astype('u1')); nm = T+'outfit_male_casualsuit05_normal.jpg'; m = G.material('jacket',.75,map=tx,normal=nm,two=True,nscale=1.2); put('jacket',jac,m,8,1,dict(amp=.03,f=1.4)); put('jeans',jeans,m,6,1,dict(amp=.05,f=1.6))
         tee = fitf('outfits','male_casualsuit04'); l = comps(tee); tee = only(tee,l==l[np.argmax(tee.v[:,0])]); hide.append(tee.dele); N = normals(tee.v,tris(tee.f)); dj,_ = cKDTree(jac.v[np.unique(jac.f)]).query(tee.v); tee.v = tee.v+N*(-.06*sm(.45,.2,dj))[:,None]; tee = only(tee,np.abs(tee.v[:,0])<2.3)
-        put('tee',tee,G.material('tee',.9,color=(.10,.22,.18,1),normal=cloth_normal(),nscale=.4,two=True),4,1)
-        cn = cloth_normal(); hd_p = hood(jac,.60,.62,gap=.52); C = np.where((np.arange(len(hd_p.v))//72<11)[:,None],hexc('3a3944')**2.2,hexc('9a6f3d')**2.2); hd_p.v += V(0,.02,0); put('hood',hd_p,G.material('hood',.8,normal=cn,nscale=.22,two=True),bump=dict(col=C))
+        put('tee',tee,G.material('tee',.9,color=g.get('tee',(.10,.22,.18,1)),normal=cloth_normal(),nscale=.4,two=True),4,1)
+        cn = cloth_normal(); hd_p = hood(jac,.60,.62,gap=.52); C = np.where((np.arange(len(hd_p.v))//72<11)[:,None],hexc('3a3944')**2.2,hexc(g.get('coat','9a6f3d'))**2.2); hd_p.v += V(0,.02,0); put('hood',hd_p,G.material('hood',.8,normal=cn,nscale=.22,two=True),bump=dict(col=C))
     put('shoes',shoes,G.material('shoes',.65,map=T+item('shoes',g['shoes'])['material']['diffuse'],color=g['shoec']),0,1)
     # ---- hat and hair ----
     a = np.linspace(0,2*np.pi,96,endpoint=False); fr = lambda a: sm(-.1,1,np.cos(a)); bk = lambda a: sm(0,1,-np.cos(a))
@@ -246,7 +246,7 @@ def build(n, path):
         prof = [(-.02,.03),(-.05,.10),(-.03,.17),(.06,.215),(.20,.235),(.34,.235),(.42,.20),(.45,.14),(.43,.08)]; put('cuff',head(grid(np.array([hat.at(a,ph+h/1.0,o+over(a)) for h,o in prof]),110,4)),m)
     else:
         # black flat-brim cap with the red M&J patch, traced from the photo
-        hat = Hat(v,eye,lambda a: .03+.40*sm(.1,.85,np.cos(a))-.10*bk(a)); ph = hat.phi0(a); felt = (.017,.019,.025,1)
+        hat = Hat(v,eye,lambda a: .03+.40*sm(.1,.85,np.cos(a))-.10*bk(a)); ph = hat.phi0(a); felt = g.get('felt',(.017,.019,.025,1))
         off = lambda a,t: .085+.12*sm(.05,.55,t)*(.35+.65*fr(a))-.05*sm(.6,1,t)*fr(a)+.03*np.sin(np.pi*t)
         crown = lambda a,t,o=0: hat.at(a,hat.phi0(a)+(np.pi/2-hat.phi0(a))*t,off(a,t)+o)
         c = Image.new('RGB',(2048,512),(255,255,255)); D = ImageDraw.Draw(c); w = np.asarray(c)*(1-.10*np.random.default_rng(2).random((512,2048,1))); c = Image.fromarray(w.astype('u1')); D = ImageDraw.Draw(c)
@@ -262,6 +262,7 @@ def build(n, path):
         D.polygon(m2([(1537,322),(1590,320),(1592,500),(1586,535),(1570,562),(1545,581),(1510,592),(1432,592),(1430,552),(1490,550),(1520,543),(1534,525),(1538,498)]),fill=cream)
         ax,ay = m2([(1578,258)])[0]; D.text((ax,ay),'&',font=font(185,('DejaVuSerif-Bold.ttf','DejaVuSans-Bold.ttf')),fill=cream,anchor='mm')
         px = np.asarray(c,float); yy,xx = np.mgrid[0:ph2,0:pw]; c = Image.fromarray(np.clip(px*(.93+.10*np.sin((xx*.35+yy)*.9))[...,None],0,255).astype('u1'))   # stitching
+        if 'art' in g: c = g['art'](pw,ph2)
         PW,PH = .80,.66; xs = np.linspace(-PW/2,PW/2,25); ts = np.linspace(.0,.75,200); lin = crown(np.zeros(200),ts); arc = np.r_[0,np.cumsum(np.linalg.norm(np.diff(lin,axis=0),axis=1))]
         rows = []
         for y in np.linspace(.035,.035+PH,22): t = np.interp(y,arc,ts); r0 = np.hypot(*(crown(np.zeros(1),np.full(1,t))[0]-hat.c)[[0,2]]); aa = xs/max(r0,.6); rows.append(crown(aa,np.full_like(aa,t),.016))
@@ -290,6 +291,7 @@ def build(n, path):
     t.v = tv; put('teeth',only(t,keep),G.material('teeth',.22,color=(.80,.76,.66,1)),0,1)
     put('lashes',fitf('eyelashes','eyelashes02'),G.material('lash',.8,map=I('eyelashes_eyelashes02.png'),color=(1,1,1,.45),alpha='BLEND',two=True,size=512)); put('brows',fitf('eyebrows',g['brow']),G.material('brow',.8,map=tint('eyebrows_'+g['brow']+'.png',g['browc']),alpha='BLEND',two=True,size=512))
     ax = norm(ROD[1]-ROD[0]); a = np.cross(V(0,0,1),ax); G.nodes.append({'name':'grip','translation':(ROD[0]*.1).tolist(),'rotation':norm(np.r_[a,1+ax[2]]).tolist()})   # rod goes here, pointing along +z
+    if 'extra' in g: g['extra'](G,rig,M,hat,eye,my,eye-my,put)
     G.save(path); tri = sum(G.acc[m['primitives'][0]['indices']]['count'] for m in G.meshes)//3; print('guy',n,round(os.path.getsize(path)/1e6,1),'MB',tri,'triangles')
 def cy_(v,p): return v[p.f].mean(1)
 def CubicPts(p, n):
