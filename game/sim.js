@@ -19,9 +19,9 @@ export const BAIT = {
   waxy: {n: 'Waxy', rate: 15.5, sink: 7.8, size: .06, mix: {bluegill: .38, perch: .31, crappie: .276, walleye: .021, pike: .011, muskie: .002}},
   small: {n: 'Small minnow', rate: 7.4, sink: 8.5, size: .06, mix: {bluegill: .11, perch: .35, crappie: .366, walleye: .115, pike: .052, muskie: .0067}},
   medium: {n: 'Medium minnow', rate: 3.7, sink: 9.5, size: .02, mix: {bluegill: .02, perch: .245, crappie: .21, walleye: .30, pike: .20, muskie: .025}},
-  big: {n: 'Big minnow', rate: 2.15, sink: 10.5, size: .16, mix: {bluegill: .005, perch: .065, crappie: .03, walleye: .36, pike: .44, muskie: .10}}};
+  big: {n: 'Big minnow', rate: 2.0, sink: 10.5, size: .16, mix: {bluegill: .005, perch: .065, crappie: .03, walleye: .36, pike: .44, muskie: .10}}};
 export const RODS = {
-  noodle: {n: 'The Noodle', line: '2 lb', hold: 2.3, small: 1.3, big: 1.05, keen: 1.35, reel: 1.05},
+  noodle: {n: 'The Noodle', line: '2 lb', hold: 2.3, small: 1.42, big: 1.05, keen: 1.35, reel: 1.05},
   reliable: {n: 'Old Reliable', line: '6 lb', hold: 5.4, small: 1, big: 1, keen: 1, reel: 1},
   meat: {n: 'The Meat Stick', line: '15 lb', hold: 14, small: .5, big: .95, keen: .6, reel: 1.05}};
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -37,7 +37,7 @@ export class Fishing {
   // ---- choosing what swims by ----
   pick() {
     const m = BAIT[this.bait].mix, rod = RODS[this.rod], w = {}; let sum = 0;
-    for (const k in m) sum += w[k] = m[k] * (this.spot.mix?.[k] ?? 1) * (this.spot.rate ?? 1) * (this.buff.mix?.[k] ?? 1) * (this.buff.rate ?? 1) * (SPECIES[k].big ? rod.big * (1 + this.fun * (SPECIES[k].big > 1 ? .9 : .7)) : rod.small);
+    for (const k in m) sum += w[k] = m[k] * (this.spot.mix?.[k] ?? 1) * (this.spot.rate ?? 1) * (this.buff.mix?.[k] ?? 1) * (this.buff.rate ?? 1) * (SPECIES[k].big ? rod.big * (1 + this.fun * (SPECIES[k].big > 1 ? .75 : .55)) : rod.small);
     return {w, sum};
   }
   spawn() {
@@ -57,7 +57,7 @@ export class Fishing {
     if (this.busy > 0 && !this.fight) { this.busy -= dt; this.lure = 0; this.v = 0; this.act *= .9; if (this.busy <= 0) this.emit('ready', {why: this.busyWhy}); }
     // ---- your hand: a little late and a little wobbly when you have had a few ----
     if (!this.fight && this.busy <= 0) {
-      this.wob += dt; const w = this.wob, sway = D * D * (1.5 * Math.sin(w * 1.7) + .9 * Math.sin(w * 2.9 + 1)) + this.jerk * 2.4 * Math.sin(w * 31), goal = clamp(inp.want + sway, 0, BOTTOM);
+      this.wob += dt; const w = this.wob, sway = D * D * (1 + 1.6 * D) * (1.5 * Math.sin(w * 1.7) + .9 * Math.sin(w * 2.9 + 1)) + this.jerk * 2.4 * Math.sin(w * 31), goal = clamp(inp.want + sway, 0, BOTTOM);
       const old = this.lure, k = 1 - Math.exp(-dt / (.05 + .16 * D)); let d = (goal - old) * k; d = clamp(d, -26 * dt, B.sink * 1.55 * dt); this.lure = clamp(old + d, 0, BOTTOM - .15);
       this.v = (this.lure - old) / dt; this.act += (Math.abs(this.v) - this.act) * (1 - Math.exp(-dt / .38)); this.recent += (this.act - this.recent) * (1 - Math.exp(-dt / 1.5));
     }
@@ -84,7 +84,7 @@ export class Fishing {
     if (!this.fight && !this.bite && this.busy <= 0) {
       for (const f of this.fish) if (!f.fake && !f.shy && f.i > .97 && Math.abs(this.lure - f.y) < 1.1 && this.r() < dt * 2.4) {
         let k = f.k; if (this.odd < 2 && this.r() < .034 * (this.spot.odd ?? 1)) { k = ['eelpout', 'eelpout', 'bass', 'bass', 'boot', 'rod', 'tangle'][this.r() * 7 | 0]; this.odd++; f.k = k; }
-        this.bite = {f, t: 0, nib: this.r() < .55 ? .35 + this.r() * .55 : .12, win: 1.25 - .45 * D, hot: false}; this.emit('nibble'); break;
+        this.bite = {f, t: 0, nib: this.r() < .55 ? .35 + this.r() * .55 : .12, win: 1.25 - .3 * D - .5 * D * D, hot: false}; this.emit('nibble'); break;
       }
     }
     if (this.bite) {
@@ -107,7 +107,7 @@ export class Fishing {
     else if ((q.calm -= dt) <= 0) { q.run = big > 1 ? 1.1 + this.r() * 1.3 : big ? .75 + this.r() * .8 : .25 + this.r() * .3; q.runs++; this.emit('run', {big}); }
     if (big && !q.last && q.d < 4.5 && q.stam > .2) { q.last = true; q.run = big > 1 ? 1.7 : 1; this.emit('run', {big, last: 1}); }     // sees the light and goes nuts
     const st = .32 + .68 * q.stam, F = q.F * st, load = F / q.hold, run = q.run > 0;
-    const goal = (inp.reel ? .16 + load * (run ? 2.9 : .95) : run ? Math.min(.8, .2 + load * .5) : .07) + this.jerk * .5 + D * .1 * Math.sin(this.t * 5) * (inp.reel ? 1 : 0);
+    const goal = (inp.reel ? .16 + load * (run ? 2.9 : .95) : run ? Math.min(.8, .2 + load * .5) : .07) + this.jerk * .5 + (.08 * D + .3 * D * D * D) * Math.sin(this.t * 5) * (inp.reel ? 1 : 0);
     q.ten += (goal - q.ten) * (1 - Math.exp(-dt / (goal > q.ten ? .34 : .24)));
     if (inp.reel) q.d -= dt * (run ? 1.2 : 7.6 / (1 + 1.5 * F ** .75)) * RODS[this.rod].reel; else if (run) q.d = Math.min(BOTTOM, q.d + dt * (1.4 + 1.5 * big)); else q.d += dt * .25;
     q.stam = Math.max(0, q.stam - dt * ((run ? .1 : .03) + .1 * Math.min(1, q.ten)) / (big > 1 ? 1.5 : big ? .85 : .4));

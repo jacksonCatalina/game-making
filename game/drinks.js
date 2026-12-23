@@ -4,7 +4,9 @@ export const WILD = {
   milk: {jug: 1, c: '#f4f2ea', lid: '#2f6fc0', bg: '#ffffff', fg: '#1d4a8c', a: 'MUSKIE', b: 'MILK', s: 'do not refrigerate'},
   worm: {can: 1, c: '#5a2a68', lid: '#c9ced3', bg: '#5a2a68', fg: '#b6ff3a', a: 'LIQUID', b: 'CRAWLER', s: 'now with real dirt'},
   thunder: {can: 1, c: '#15171b', lid: '#c9ced3', bg: '#15171b', fg: '#ffe11f', a: 'THUNDER', b: 'JUICE', s: 'banned in 14 states'},
-  mystery: {jug: 1, c: '#7a4a2a', lid: '#222', bg: '#d9c39a', fg: '#5b1a12', a: 'MYSTERY', b: 'JUG', s: '???'}};
+  mystery: {jug: 1, c: '#7a4a2a', lid: '#222', bg: '#d9c39a', fg: '#5b1a12', a: 'MYSTERY', b: 'JUG', s: '???'},
+  wine: {jug: 1, c: '#5a1228', lid: '#d9b14c', bg: '#f6ecd8', fg: '#6b1230', a: 'CHÂTEAU', b: 'TEMU', s: '5 liters of red-ish'},
+  jungle: {jug: 1, c: '#ff5a2a', lid: '#1f8a3b', bg: '#ffe14a', fg: '#0f6a2c', a: 'JUNGLE', b: 'JUICE', s: 'do not light on fire'}};
 const cache = {};
 export function drinkModel(T, kind) {
   const w = WILD[kind]; if (!w) return globalThis.makeBeer(T, kind); if (cache[kind]) return cache[kind].clone();

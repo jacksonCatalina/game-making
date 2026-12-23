@@ -24,7 +24,8 @@ export const G = {};                                // named things other files 
 // ---- models ----
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); const cache = {};
 const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer;
-export const model = n => cache[n] ??= import(`./models/${n}.js`).then(m => new Promise((ok, no) => loader.parse(bytes(m.default), '', g => ok(rig(n, g.scene)), no)));
+let cast = null, castN = 'guys'; const FILE = {grandma: 'w_grandma', grandma_mad: 'w_grandma_mad', homeJ: 'stand1', homeS: 'stand2'}, CASTS = {guys: {}, gals: {}};
+export const model = n => cache[n] ??= import(`./models/${cast?.[n] || FILE[n] || n}.js`).then(m => new Promise((ok, no) => loader.parse(bytes(m.default), '', g => ok(rig(n, g.scene)), no)));
 const HEAD = ['beanie', 'cuff', 'cap', 'brim', 'patch', 'button', 'eyelet', 'hair', 'eyes', 'gums', 'teeth', 'lashes', 'brows'];
 export const actors = {};
 function rig(n, o) {                                // lets a frozen model nod, lean and wobble, bent in the shader by height
@@ -45,6 +46,14 @@ function rig(n, o) {                                // lets a frozen model nod, 
   root.userData.actor = a; return root;
 }
 export async function put(n, st, x, z, ry = 0, y = 0, mood = 'idle') { await model(n); const a = actors[n]; S[st].add(a.o); a.o.visible = true; a.base.set(x, y, z); a.o.position.set(x, y, z); a.o.rotation.set(0, ry, 0); a.ry = ry; a.mood = mood; a.spin = 0; a.tilt = 0; return a; }
+// swap who plays the two leads. null = the guys. Same seats, same rods, different people.
+export async function recast(keys) {
+  const to = keys ? 'gals' : 'guys', names = ['sit1', 'sit2', 'stand1', 'stand2', 'cheer1', 'cheer2', 'hold1', 'hold2', 'gun1', 'gun2', 'fall1', 'fall2']; if (to === castN) return; const was = {};
+  for (const n of names) { if (!cache[n]) continue; await cache[n]; const a = was[n] = actors[n]; CASTS[castN][n] = [cache[n], a]; delete cache[n]; delete actors[n]; if (!n.startsWith('sit')) a.o.removeFromParent(); }
+  cast = keys; castN = to; for (const n in CASTS[to]) [cache[n], actors[n]] = CASTS[to][n];
+  for (const n of ['sit1', 'sit2']) { await model(n); const a = actors[n], b = was[n]; if (!b) continue; const p = b.o.parent, h = b.o.getObjectByName('grip'); a.base.copy(b.base); a.ry = b.ry; a.mood = 'idle'; a.o.visible = true; if (h) a.o.add(h); p.add(a.o); b.o.removeFromParent(); }
+  reshadow();
+}
 export const clear = st => { for (const n in actors) if (!/^(sit|gun|fall)/.test(n) && n !== 'bean' && actors[n].o.parent === S[st]) actors[n].o.visible = false; };
 function animate(a, t, dt, drunk = 0) {
   const s = Math.sin, p = t + a.ph; let nod = .03 * s(p * 1.3), lean = .012 * s(p * .9), sway = .012 * s(p * .7) + drunk * .1 * s(p * 1.1), turn = .1 * s(p * .37), hop = 0, sq = .004 * s(p * 1.6), spin = 0;
@@ -183,7 +192,7 @@ export function buildHome() {
   const wall = std('#c9a98a'), wood = std('#7a4e2f', .6), sofa = std('#54707a', .95), rug = std('#9c3b34', 1), white = std('#f1ebe0', .7);
   mesh(g, boxG(8, .1, 7), std('#9a6b42', .6), [0, -.05, 0]); mesh(g, boxG(8, 6, .1), wall, [0, 3, -2.2]); mesh(g, boxG(.1, 6, 7), wall, [-3.6, 3, 0]); mesh(g, boxG(.1, 6, 7), wall, [3.6, 3, 0]); mesh(g, boxG(8, .14, .06), white, [0, .07, -2.12]); mesh(g, new THREE.CylinderGeometry(1.5, 1.5, .02, 40), rug, [0, .01, .2]);
   for (const [w, h, d, x, y, z] of [[2, .42, .8, -1.6, .25, -1.6], [2, .5, .22, -1.6, .65, -1.92], [.24, .62, .8, -2.7, .32, -1.6], [.24, .62, .8, -.5, .32, -1.6]]) mesh(g, boxG(w, h, d), sofa, [x, y, z]); for (const x of [-2.1, -1.15]) mesh(g, boxG(.42, .4, .14), std('#e0a63b', 1), [x, .65, -1.72], [-.2, .1, .1]);
-  const door = mesh(g, boxG(.95, 2.1, .06), std('#5b3a24', .5), [2.2, 1.05, -2.12]); mesh(g, new THREE.SphereGeometry(.04), std('#d8b04a', .3, {metalness: .8}), [1.85, 1, -2.05]); mesh(g, boxG(1.1, .95, .05), white, [.75, 1.55, -2.13]); mesh(g, boxG(.98, .83, .06), new THREE.MeshBasicMaterial({color: '#16233f'}), [.75, 1.55, -2.125]); mesh(g, boxG(.04, .83, .08), white, [.75, 1.55, -2.12]); mesh(g, boxG(.98, .04, .08), white, [.75, 1.55, -2.12]);
+  const door = mesh(g, boxG(.95, 2.1, .06), std('#5b3a24', .5), [2.2, 1.05, -2.075]); mesh(g, new THREE.SphereGeometry(.04), std('#d8b04a', .3, {metalness: .8}), [1.85, 1, -2.02]); mesh(g, boxG(1.1, .95, .05), white, [.75, 1.55, -2.13]); mesh(g, boxG(.98, .83, .06), new THREE.MeshBasicMaterial({color: '#16233f'}), [.75, 1.55, -2.125]); mesh(g, boxG(.04, .83, .08), white, [.75, 1.55, -2.12]); mesh(g, boxG(.98, .04, .08), white, [.75, 1.55, -2.12]);
   const clock = mesh(g, new THREE.CylinderGeometry(.2, .2, .04, 30), white, [-1.6, 1.95, -2.12], [Math.PI / 2, 0, 0]); mesh(g, boxG(.015, .13, .02), std('#111'), [-1.6, 2.0, -2.08], [0, 0, 0]); mesh(g, boxG(.015, .1, .02), std('#111'), [-1.56, 1.93, -2.08], [0, 0, 2.2]);
   mesh(g, new THREE.CylinderGeometry(.02, .02, 1.4, 10), std('#333'), [-3.1, .7, -1.7]); mesh(g, new THREE.ConeGeometry(.26, .34, 24, 1, true), new THREE.MeshBasicMaterial({color: '#ffd99a', side: 2}), [-3.1, 1.5, -1.7]);
   const toy = ['#e0483a', '#3b82c4', '#f2b632', '#57a65b', '#b05cc0']; for (let i = 0; i < 16; i++) { const a = i * 2.4, r = .8 + .09 * i; mesh(g, i % 3 ? boxG(.09, .09, .09) : new THREE.SphereGeometry(.06, 14, 10), std(toy[i % 5], .5), [Math.cos(a) * r, .05, .4 + Math.sin(a) * r * .8], [0, a, 0]); }
