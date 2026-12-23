@@ -91,3 +91,7 @@ kbd{display:inline-block;font:900 .78em/1 var(--txt);min-width:1.7em;padding:.36
 .galb{background:#c2377e;box-shadow:0 5px 0 #6d1642,0 8px 18px rgba(0,0,0,.45)}.galb small{display:block;font:700 15px var(--txt);text-transform:none;opacity:.92}
 .tk{height:min(300px,34vh);border-radius:12px;position:relative;overflow:hidden;background:linear-gradient(180deg,var(--h),#0b0b10 95%);color:#fff;text-align:left;font-family:var(--txt)}.tk i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:min(110px,16vh);animation:tkb .5s infinite alternate ease-in-out}.tk b{position:absolute;left:12px;right:50px;bottom:12px;font-size:18px;line-height:1.1;text-shadow:0 2px 4px #000}.tk span{position:absolute;right:10px;bottom:14px;font-weight:800;font-size:14px;text-shadow:0 2px 4px #000}@keyframes tkb{to{transform:translateY(-14px) rotate(7deg)}}
 .tik{left:auto;right:8px;top:calc(60px + env(safe-area-inset-top,0px));width:min(290px,78vw);background:#0b0b10}.tik .a{margin-top:7px;min-height:54px;font-size:19px}.mk .tk{height:min(190px,26vh);width:min(230px,20vw)}
+
+.sign .btn.r{color:#fff}
+.shelf .opt strong{white-space:nowrap}
+@media (max-width:600px){.shelf{gap:5px}.shelf .opt{padding:5px 6px}.shelf .opt b{font-size:12px;line-height:1}.shelf .opt span{font-size:12px}#cart{padding:14px 14px 12px}#cart h2{font-size:21px!important}#cart .cf .btn{font-size:15px;padding:10px}}
