@@ -25,24 +25,30 @@ export const G = {};                                // named things other files 
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); const cache = {};
 const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer;
 let cast = null, castN = 'guys'; const FILE = {grandma: 'w_grandma', grandma_mad: 'w_grandma_mad', homeJ: 'stand1', homeS: 'stand2'}, CASTS = {guys: {}, gals: {}};
-export const model = n => cache[n] ??= (async () => { const f = cast?.[n] || FILE[n] || n, m = await import(`./models/${f}.js`), g = await new Promise((ok, no) => loader.parse(bytes(m.default), '', ok, no)); await dress(g.scene); return rig(n, g.scene); })();
-// the people keep their skin and clothes in one file each, shared by all their poses. Bigger ones for the top graphics setting.
+// Everybody on the first three graphics settings is the original crew. Only the top one gets the detailed heads (models/real).
+const fine = () => gfx.g.level > 2, grab = async n => { const f = cast?.[n] || FILE[n] || n, hi = fine() && n !== 'bean'; let m = null; if (hi) m = await import(`./models/real/${f}.js`).catch(() => null); m ??= await import(`./models/${f}.js`); const g = await new Promise((ok, no) => loader.parse(bytes(m.default), '', ok, no)); await dress(g.scene); g.scene.userData.hi = hi; return g.scene; };
+export const model = n => cache[n] ??= grab(n).then(o => rig(n, o));
+// each detailed person's face and hair live in one file, shared by all their poses
 const TX = {}, img = (u, c) => new Promise((ok, no) => new THREE.TextureLoader().load(u, t => { t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (c) t.colorSpace = THREE.SRGBColorSpace; ok(t); }, undefined, no));
-const tex = (who, hd) => TX[who + hd] ??= import(`./models/${hd ? 'hd' : 'tx'}/${who}.js`).then(async m => { const o = {}; await Promise.all(Object.entries(m.default).map(async ([k, u]) => { o[k] = await img(u, !k.endsWith('N')); })); return o; });
+const tex = who => TX[who] ??= import(`./models/hd/${who}.js`).then(async m => { const o = {}; await Promise.all(Object.entries(m.default).map(async ([k, u]) => { o[k] = await img(u, !k.endsWith('N')); })); return o; });
 async function dress(o) {
-  const hi = gfx.g.level > 2, up = hi ? await import('./details.js').catch(() => null) : null, l = []; o.traverse(m => { if (m.isMesh && !Array.isArray(m.material)) l.push(m); });
-  const late = () => gfx.g.level > 2 !== hi;   // somebody changed the setting while this was loading
-  for (const m of l) { if (late()) return; const lo = m.userData.lo ??= m.material, x = /^tx_([a-z]+)_([a-z]+)/.exec(lo.name); let k = lo; if (up) { k = lo.userData.hi ??= up.better(lo); k.onBeforeCompile = lo.onBeforeCompile; } if (x) { let t = await tex(x[1], hi).catch(() => null); if (!t) t = await tex(x[1], false); if (late()) return; k.map = t[x[2]]; k.normalMap = t[x[2] + 'N'] || null; if (k.map) k.color.set('#fff'); if (k.normalMap) k.normalScale.set(.9, .9); k.roughness = {head: .56, body: .86, hair: .5}[x[2]]; if (x[2] === 'hair') { k.transparent = true; k.alphaTest = .22; k.depthWrite = true; } k.needsUpdate = true; } m.material = k; }
+  const hi = fine(), up = hi ? await import('./details.js').catch(() => null) : null, l = []; o.traverse(m => { if (m.isMesh && !Array.isArray(m.material)) l.push(m); });
+  for (const m of l) { if (fine() !== hi) return; const lo = m.userData.lo ??= m.material, x = /^tx_([a-z]+)_([a-z]+)/.exec(lo.name); let k = lo; if (up) { k = lo.userData.hi ??= up.better(lo); k.onBeforeCompile = lo.onBeforeCompile; } if (x) { const t = await tex(x[1]); k.map = t[x[2]]; k.normalMap = t[x[2] + 'N'] || null; if (k.map) k.color.set('#fff'); if (k.normalMap) k.normalScale.set(.45, .45); k.roughness = x[2] === 'hair' ? .55 : .66; if (x[2] === 'hair') { k.transparent = true; k.alphaTest = .22; k.depthWrite = true; } k.needsUpdate = true; } m.material = k; }
 }
-export const redress = () => { for (const n in actors) dress(actors[n].o).catch(() => {}); };
+// somebody changed the setting: swap the people where they stand
+const fix = async a => { const hi = fine(); if (a.n === 'bean') return dress(a.body); if (a.hi === hi || a.busy) return; a.busy = 1; try { const f = cast, o = await grab(a.n); if (f === cast) a.swap(o); } finally { a.busy = 0; } if (a.hi !== fine()) return fix(a); };
+export const redress = () => Promise.all(Object.values(actors).map(a => fix(a).catch(() => {})));
 const HEAD = ['beanie', 'cuff', 'skin_head', 'cap', 'brim', 'patch', 'button', 'eyelet', 'hair', 'eyes', 'gums', 'teeth', 'lashes', 'brows'];
 export const actors = {};
-function rig(n, o) {                                // lets a frozen model nod, lean and wobble, bent in the shader by height
+function rig(n, o0) { let o = o0;                                // lets a frozen model nod, lean and wobble, bent in the shader by height
   const root = new THREE.Group(); root.name = n; if (n === 'bean') o.scale.multiplyScalar(.1); root.add(o); root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(root), H = box.max.y, sit = n.startsWith('sit'), kid = n === 'indy' || n === 'ivy';
   const u = {uInv: {value: new THREE.Matrix4()}, uMat: {value: new THREE.Matrix4()}, uB: {value: new THREE.Vector4()}, uY: {value: new THREE.Vector3(sit ? .5 : H * .5, H * (sit ? .77 : kid ? .7 : .845), H)}, uS: {value: 0}};
-  o.traverse(m => { if (!m.isMesh) return; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; for (const k of [].concat(m.material)) { if (k.userData.rig) continue; k.userData.rig = 1; k.envMapIntensity = .35;
-    k.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = 'uniform mat4 uInv,uMat;uniform vec4 uB;uniform vec3 uY;uniform float uS;\n' + s.vertexShader.replace('#include <project_vertex>', `
+  const wire = () => o.traverse(m => { if (!m.isMesh) return; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; for (const k of [].concat(m.material)) { if (k.userData.rig) continue; k.userData.rig = 1; k.envMapIntensity = .35;
+    const cl = k.userData.cloth; k.customProgramCacheKey = () => cl ? 'rigcloth' : 'rig';
+    k.onBeforeCompile = s => { Object.assign(s.uniforms, u);
+      if (cl) { Object.assign(s.uniforms, {wT: {value: cl.t}, wK: {value: cl.k}, wA: {value: cl.a}}); s.fragmentShader = `uniform sampler2D wT;uniform float wK,wA;\n#ifdef USE_MAP\n#define wUv vMapUv\n#elif defined(USE_NORMALMAP)\n#define wUv vNormalMapUv\n#else\n#define wUv vBumpMapUv\n#endif\n` + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float wH = texture2D(wT, wUv * wK).r; diffuseColor.rgb *= .88 + .24 * wH;').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { vec2 q = wUv * wK; vec2 d = vec2(texture2D(wT, q + dFdx(q)).r - wH, texture2D(wT, q + dFdy(q)).r - wH) * wA; vec3 sx = normalize(dFdx(-vViewPosition)), sy = normalize(dFdy(-vViewPosition)), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1) * faceDirection; normal = normalize(abs(dt) * normal - sign(dt) * (d.x * r1 + d.y * r2)); }`); } s.vertexShader = 'uniform mat4 uInv,uMat;uniform vec4 uB;uniform vec3 uY;uniform float uS;\n' + s.vertexShader.replace('#include <project_vertex>', `
       vec4 rp = uInv * modelMatrix * vec4(transformed, 1.); float hy = smoothstep(uY.x, uY.y, rp.y), ny = smoothstep(uY.y - .05, uY.y + .06, rp.y);
       { float a = uB.x * ny, c = cos(a), s2 = sin(a); vec3 p = rp.xyz - vec3(0., uY.y, .0); rp.xyz = vec3(p.x, p.y * c - p.z * s2, p.y * s2 + p.z * c) + vec3(0., uY.y, 0.); }
       { float a = uB.w * ny, c = cos(a), s2 = sin(a); vec3 p = rp.xyz - vec3(0., uY.y, .0); rp.xyz = vec3(p.x * c + p.z * s2, p.y, -p.x * s2 + p.z * c) + vec3(0., uY.y, 0.); }
@@ -50,17 +56,17 @@ function rig(n, o) {                                // lets a frozen model nod, 
       { float a = uB.z * hy, c = cos(a), s2 = sin(a); vec3 p = rp.xyz - vec3(0., uY.x, 0.); rp.xyz = vec3(p.x * c - p.y * s2, p.x * s2 + p.y * c, p.z) + vec3(0., uY.x, 0.); }
       rp.y *= 1. + uS; rp.xz *= 1. - uS * .5;
       vec4 mvPosition = viewMatrix * uMat * rp; gl_Position = projectionMatrix * mvPosition;`); }; } });
-  const head = []; o.traverse(m => { if (HEAD.some(h => m.name.startsWith(h))) head.push(m); });
-  let mouth = null; o.traverse(m => { if (m.userData.mouth) mouth = m.userData.mouth; }); const a = actors[n] = {n, mouth, o: root, u, H, box, nod: 0, lean: 0, sway: 0, turn: 0, squash: 0, mood: 'idle', ph: Math.random() * 9, hop: 0, base: V(0, 0, 0), talk: 0, hide: h => head.forEach(m => m.visible = !h)};
+  wire(); const heads = () => { const l = []; o.traverse(m => { if (HEAD.some(h => m.name.startsWith(h))) l.push(m); }); return l; }; let head = heads(), hid = false;
+  const a = actors[n] = {n, o: root, body: o, hi: !!o.userData.hi, swap: q => { o.removeFromParent(); o = a.body = q; a.hi = !!q.userData.hi; root.add(o); wire(); head = heads(); a.hide(hid); }, u, H, box, nod: 0, lean: 0, sway: 0, turn: 0, squash: 0, mood: 'idle', ph: Math.random() * 9, hop: 0, base: V(0, 0, 0), talk: 0, hide: h => { hid = h; head.forEach(m => m.visible = !h); }};
   root.userData.actor = a; return root;
 }
-export async function put(n, st, x, z, ry = 0, y = 0, mood = 'idle') { await model(n); const a = actors[n]; S[st].add(a.o); a.o.visible = true; a.base.set(x, y, z); a.o.position.set(x, y, z); a.o.rotation.set(0, ry, 0); a.ry = ry; a.mood = mood; a.spin = 0; a.tilt = 0; return a; }
+export async function put(n, st, x, z, ry = 0, y = 0, mood = 'idle') { await model(n); const a = actors[n]; if (a.hi !== fine()) await fix(a); S[st].add(a.o); a.o.visible = true; a.base.set(x, y, z); a.o.position.set(x, y, z); a.o.rotation.set(0, ry, 0); a.ry = ry; a.mood = mood; a.spin = 0; a.tilt = 0; return a; }
 // swap who plays the two leads. null = the guys. Same seats, same rods, different people.
 export async function recast(keys) {
   const to = keys ? 'gals' : 'guys', names = ['sit1', 'sit2', 'stand1', 'stand2', 'cheer1', 'cheer2', 'hold1', 'hold2', 'gun1', 'gun2', 'fall1', 'fall2', 'aug1', 'aug2']; if (to === castN) return; const was = {};
   for (const n of names) { if (!cache[n]) continue; await cache[n]; const a = was[n] = actors[n]; CASTS[castN][n] = [cache[n], a]; delete cache[n]; delete actors[n]; if (!n.startsWith('sit')) a.o.removeFromParent(); }
   cast = keys; castN = to; for (const n in CASTS[to]) [cache[n], actors[n]] = CASTS[to][n];
-  for (const n of ['sit1', 'sit2']) { await model(n); const a = actors[n], b = was[n]; if (!b) continue; const p = b.o.parent, h = b.o.getObjectByName('grip'); a.base.copy(b.base); a.ry = b.ry; a.mood = 'idle'; a.o.visible = true; if (h) a.o.add(h); p.add(a.o); b.o.removeFromParent(); }
+  for (const n of ['sit1', 'sit2']) { await model(n); const a = actors[n], b = was[n]; await fix(a); if (!b) continue; const p = b.o.parent, h = b.o.getObjectByName('grip'); a.base.copy(b.base); a.ry = b.ry; a.mood = 'idle'; a.o.visible = true; if (h) a.o.add(h); p.add(a.o); b.o.removeFromParent(); }
   reshadow();
 }
 export const clear = st => { for (const n in actors) if (!/^(sit|gun|fall)/.test(n) && n !== 'bean' && actors[n].o.parent === S[st]) actors[n].o.visible = false; };
