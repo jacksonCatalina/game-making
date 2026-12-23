@@ -1,6 +1,8 @@
 /* Models built in code, real-world size in metres (Y up).
    makeFishFinder(THREE)  Vexilar FL-8 SLT in its blue soft pack, faces +Z
    makeShack(THREE)       Clam C-560 with everything inside; each item is a named child
+   makeBeer(THREE, kind)  one can: busch_light, coors_banquet, loko_red, loko_blue, loko_green
+   makeBeers(THREE)       a line-up of them
    Bean's file is in units of 10 cm: scale him by 0.1 to match. */
 {
 let T;
@@ -283,6 +285,59 @@ function floor() {
   const fg = new T.ExtrudeGeometry(f, {depth: .012, bevelEnabled: false}); fg.rotateX(Math.PI / 2); put(g, fg, mat('#2c2c2e', .95), [0, .014, 0], [0, 0, 0], 'foam_mats');
   return g;
 }
+
+// ---------- cans ----------
+const serif = (x, s, px, py, size, fill, edge, w = 0, turn = 0) => { x.save(); x.translate(px, py); x.rotate(turn); x.font = `italic 900 ${size}px Georgia,"Times New Roman",serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; if (w) { x.lineWidth = w; x.strokeStyle = edge; x.strokeText(s, 0, 0); } x.fillStyle = fill; x.fillText(s, 0, 0); x.restore(); };
+const peaks = (x, W, base, pts, fill) => { x.fillStyle = fill; x.beginPath(); x.moveTo(0, base); for (let k = 0; k < 2; k++) for (const [a, h] of pts) x.lineTo((k + a) * W / 2, base - h); x.lineTo(W, base); x.fill(); };
+const twice = (W, f) => { f(W * .25); f(W * .75); };
+function buschArt(x, W, H) {
+  const q = x.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#e9eef3'); q.addColorStop(.55, '#c5d2de'); q.addColorStop(1, '#8fa9c4'); x.fillStyle = q; x.fillRect(0, 0, W, H);
+  peaks(x, W, H, [[0, 190], [.1, 300], [.17, 240], [.3, 430], [.38, 340], [.5, 480], [.6, 350], [.72, 420], [.84, 260], [.92, 310], [1, 190]], '#5b86b8');
+  peaks(x, W, H, [[0, 150], [.14, 230], [.25, 170], [.4, 300], [.52, 210], [.66, 310], [.8, 180], [.9, 220], [1, 150]], '#1d4f91');
+  x.fillStyle = '#123a72'; x.fillRect(0, H - 120, W, 120); x.fillStyle = '#1d4f91'; x.fillRect(0, 0, W, 34);
+  twice(W, c => { serif(x, 'Busch', c, H * .36, 270, '#14458a', '#ffffff', 30, -.07); text(x, 'LIGHT', c + 40, H * .56, 118, '#14458a', {weight: 900, wide: 1.35});
+    text(x, 'BEER', c, H * .79, 52, '#ffffff', {wide: 1.6}); text(x, '12 FL OZ', c, H - 60, 40, '#dbe7f3'); });
+}
+function coorsArt(x, W, H) {
+  x.fillStyle = '#ead9a6'; x.fillRect(0, 0, W, H); const g = rnd(4); for (let i = 0; i < 900; i++) { x.fillStyle = '#d9c17a22'; x.fillRect(g() * W, g() * H, 40, 3); }
+  for (const [y, h, c] of [[0, 44, '#1b2c56'], [54, 12, '#b98a2c'], [H - 44, 44, '#1b2c56'], [H - 66, 12, '#b98a2c']]) { x.fillStyle = c; x.fillRect(0, y, W, h); }
+  twice(W, c => { text(x, 'THE', c, 122, 42, '#1b2c56', {wide: 1.4}); text(x, 'BANQUET', c, 196, 104, '#1b2c56', {weight: 900, wide: 1.12}); text(x, 'BEER', c, 278, 46, '#1b2c56', {wide: 1.6});
+    serif(x, 'Coors', c, H * .485, 260, '#a5202a', '#f6ecca', 22, -.05);
+    x.save(); x.beginPath(); x.ellipse(c, H * .755, 265, 120, 0, 0, 7); x.clip(); x.fillStyle = '#f3e3b0'; x.fillRect(c - 270, H * .6, 540, 300); x.fillStyle = '#b98a2c'; x.beginPath(); x.moveTo(c - 270, H * .84); x.lineTo(c - 150, H * .69); x.lineTo(c - 60, H * .77); x.lineTo(c + 50, H * .65); x.lineTo(c + 150, H * .76); x.lineTo(c + 270, H * .7); x.lineTo(c + 270, H); x.lineTo(c - 270, H); x.fill();
+    x.fillStyle = '#1b2c56'; x.fillRect(c - 270, H * .825, 540, 100); x.fillStyle = '#fff7dc'; x.fillRect(c - 14, H * .74, 28, 100); x.restore(); x.lineWidth = 9; x.strokeStyle = '#1b2c56'; x.beginPath(); x.ellipse(c, H * .755, 265, 120, 0, 0, 7); x.stroke(); });
+}
+const lokoArt = (a, b, flavor) => (x, W, H) => {
+  x.fillStyle = a; x.fillRect(0, 0, W, H); const g = rnd(11);
+  for (let i = 0; i < 90; i++) { const X = g() * W, Y = g() * H, s = 60 + g() * 130; x.fillStyle = [b, '#101014', '#ffffff22'][i % 3]; for (const o of [-W, 0, W]) { x.beginPath(); x.moveTo(X + o, Y); x.lineTo(X + o + s, Y - s * .7); x.lineTo(X + o + s * .7, Y - s * .1); x.lineTo(X + o + s * 1.5, Y - s * .5); x.lineTo(X + o + s * .3, Y + s * .5); x.lineTo(X + o + s * .45, Y + s * .05); x.fill(); } }
+  twice(W, c => { x.fillStyle = '#0c0c10'; x.beginPath(); x.roundRect(c - 370, H * .13, 740, H * .6, 50); x.fill(); x.lineWidth = 14; x.strokeStyle = b; x.stroke();
+    text(x, 'FOUR', c, H * .285, 250, '#fff', {weight: 900, wide: 1.05}); text(x, 'LOKO', c, H * .5, 250, b, {weight: 900, wide: 1.02}); text(x, flavor, c, H * .66, 58, '#fff', {weight: 800, wide: 1.1});
+    x.fillStyle = '#0c0c10'; x.fillRect(c - 300, H * .81, 600, 100); text(x, '23.5 FL OZ', c, H * .81 + 52, 52, '#fff'); });
+};
+const CANS = {                             // body radius, height, artwork
+  busch_light: [.0331, .122, buschArt], coors_banquet: [.0331, .122, coorsArt],
+  loko_red: [.0367, .19, lokoArt('#c3182b', '#ff6a3c', 'FRUIT PUNCH')], loko_blue: [.0367, .19, lokoArt('#1552c4', '#39c6f4', 'BLUE RAZZ')], loko_green: [.0367, .19, lokoArt('#1d8a3c', '#ff5d8a', 'WATERMELON')]};
+function can(kind) {
+  const [R, H, art] = CANS[kind], g = group(kind), alu = mat('#c9cdd1', .28, {metalness: .9}), y0 = .009, y1 = H - .0145, n = .0265;
+  const V = a => a.map(p => new T.Vector2(...p));
+  const tex = cache['can' + kind] ??= canvas(2048, Math.round(2048 * (y1 - y0) / (2 * Math.PI * R)), art);
+  const body = new T.CylinderGeometry(R, R, y1 - y0, 64, 1, true); body.rotateY(-Math.PI / 2);
+  put(g, body, cache['skin' + kind] ??= new T.MeshStandardMaterial({map: tex, roughness: .34, metalness: .35}), [0, (y0 + y1) / 2, 0], [0, 0, 0], 'label');
+  put(g, new T.LatheGeometry(V([[0, .006], [.019, .003], [.0235, 0], [.0255, .0006], [R - .003, .0055], [R, y0]]), 64), alu);
+  put(g, new T.LatheGeometry(V([[R, y1], [R - .0006, y1 + .002], [n + .0012, H - .0035], [n + .0002, H - .0025], [n + .0012, H - .0012], [n + .0006, H], [n - .0006, H], [n - .0014, H - .001], [n - .002, H - .0055], [n - .0035, H - .006], [n - .0045, H - .0042], [0, H - .004]]), 64), alu);
+  const top = H - .0039, dark = mat('#8d9297', .4, {metalness: .9});
+  const mouth = new T.Shape(); mouth.absellipse(0, 0, .0078, .0095, 0, Math.PI * 2); const mh = new T.Path(); mh.absellipse(0, 0, .0072, .0089, 0, Math.PI * 2); mouth.holes.push(mh);
+  put(g, new T.ExtrudeGeometry(mouth, {depth: .0004, bevelEnabled: false, curveSegments: 24}), dark, [0, top + .0005, .0115], [-Math.PI / 2, 0, 0]);
+  const tab = rrect(.0135, .023, .006), th = new T.Path(); th.absellipse(0, .0055, .0036, .0034, 0, Math.PI * 2); tab.holes.push(th);
+  put(g, new T.ExtrudeGeometry(tab, {depth: .0007, bevelSize: .0004, bevelThickness: .0004, bevelSegments: 2}), alu, [0, top + .0012, -.0055], [-Math.PI / 2 + .04, 0, 0], 'tab');
+  put(g, new T.CylinderGeometry(.0024, .0026, .0012, 16), alu, [0, top + .0024, 0]);
+  return g;
+}
+globalThis.makeBeer = (three, kind) => { T = three; return can(kind); };
+globalThis.makeBeers = three => {
+  T = three; const g = group('beers');
+  for (const [k, x, z, ry] of [['busch_light', -.17, .03, .1], ['busch_light', -.115, -.045, -.5], ['coors_banquet', -.055, .035, 0], ['coors_banquet', 0, -.045, .4], ['loko_red', .065, .0, .05], ['loko_blue', .15, .02, -.05], ['loko_green', .115, -.075, .1]]) { const c = can(k); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c); }
+  return g;
+};
 
 globalThis.makeFishFinder = three => { T = three; const g = softPack(); g.name = 'fish_finder'; return g; };
 globalThis.makeShack = three => {
