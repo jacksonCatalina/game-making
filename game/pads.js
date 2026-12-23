@@ -1,0 +1,36 @@
+// Controllers. Two of them, or one and half a keyboard, or two halves of a keyboard.
+import {$, run, hurry} from './ui.js'; import {fx, wake} from './audio.js';
+const BTN = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'back', 'start', 'ls', 'rs', 'up', 'down', 'left', 'right'];
+const KB = {k1: {up: 'w', down: 's', left: 'a', right: 'd', a: 'f', b: 'g', x: 'r', y: 't', lb: 'q', rb: 'e', start: 'escape'}, k2: {up: 'arrowup', down: 'arrowdown', left: 'arrowleft', right: 'arrowright', a: 'k', b: 'l', x: 'i', y: 'o', lb: 'u', rb: 'p'}};
+const idle = () => ({x: 0, y: 0, ry: 0, held: {}, hit: {}}), down = new Set(), tapped = new Set(); export const src = {};   // every controller that exists, by name
+export const slot = [null, null]; export const nav = {on: true, owner: -1, live: false}; export let blocked = false; export const joined = () => slot[0] && slot[1];
+export const P = [0, 1].map(i => ({get x() { return src[slot[i]]?.x || 0; }, get y() { return src[slot[i]]?.y || 0; }, get ry() { return src[slot[i]]?.ry || 0; }, get held() { return src[slot[i]]?.held || {}; }, get hit() { return src[slot[i]]?.hit || {}; }}));
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (!e.repeat) { down.add(k); tapped.add(k); } if (joined() && k.startsWith('arrow')) e.preventDefault(); }); addEventListener('keyup', e => down.delete(e.key.toLowerCase())); addEventListener('blur', () => down.clear());
+const dz = v => Math.abs(v || 0) < .22 ? 0 : v, gps = () => { try { return [...(navigator.getGamepads?.() || [])].filter(Boolean); } catch (e) { blocked = true; return []; } };
+const ps = {}, watchers = new Set(); export const onBtn = f => { watchers.add(f); return () => watchers.delete(f); };
+export const live = {f: null};                       // what to do when a controller in use goes away
+export function poll() {
+  const seen = new Set(), put = (n, x, y, ry, held) => { const s = src[n] ??= idle(); seen.add(n); s.hit = {}; for (const b in held) if (held[b] && !s.held[b]) s.hit[b] = 1; s.held = held; s.x = x; s.y = y; s.ry = ry; };
+  for (const g of gps()) { const n = 'p' + g.index, h = {}; if (!g.connected) continue; g.buttons.forEach((b, i) => { if (BTN[i]) h[BTN[i]] = b.pressed || b.value > .45; }); ps[n] = /054c|playstation|dualsh|dualse/i.test(g.id); put(n, dz(g.axes[0]) || (h.right ? 1 : 0) - (h.left ? 1 : 0), dz(g.axes[1]) || (h.down ? 1 : 0) - (h.up ? 1 : 0), dz(g.axes[3]), h); }
+  for (const n in KB) { const h = {}; for (const b in KB[n]) h[b] = down.has(KB[n][b]) || tapped.has(KB[n][b]); put(n, (h.right ? 1 : 0) - (h.left ? 1 : 0), (h.down ? 1 : 0) - (h.up ? 1 : 0), 0, h); } tapped.clear();
+  for (const n in src) if (!seen.has(n)) { delete src[n]; if (slot.includes(n)) live.f?.(slot.indexOf(n)); }
+  for (let i = 0; i < 2; i++) for (const b in P[i].hit) for (const f of [...watchers]) f(i, b); menus();
+}
+export const rumble = (i, ms = 120, k = .6) => { const n = slot[i]; if (n?.[0] !== 'p') return; try { gps().find(g => g.index === +n.slice(1))?.vibrationActuator?.playEffect?.('dual-rumble', {duration: ms, strongMagnitude: k, weakMagnitude: k})?.catch?.(() => {}); } catch (e) {} };
+// a little picture of the button to press, right for whatever that player is holding
+const PSN = {a: '✕', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', start: 'OPTIONS'};
+export const key = (i, b) => { const n = slot[i], t = n?.[0] === 'k' ? (KB[n][b] || '?').replace('escape', 'ESC') : ps[n] ? PSN[b] || b : b === 'start' ? 'START' : b; return `<kbd class="k_${b}">${t.toUpperCase()}</kbd>`; };
+export const both = b => { const a = key(0, b), c = key(1, b); return a === c ? a : `${a}/${c}`; };
+export const stick = i => slot[i] === 'k1' ? '<kbd>W/S</kbd>' : slot[i] === 'k2' ? '<kbd>↑/↓</kbd>' : '<kbd>STICK</kbd>';
+// ---- walking around menus without a mouse ----
+let cur = null, sig = '', rep = 0, lastT = 0; const sigOf = e => e.tagName + JSON.stringify(e.dataset), ok = e => !e.disabled && e.offsetParent !== null && getComputedStyle(e).pointerEvents !== 'none' && e.getBoundingClientRect().width > 4;
+const mark = e => { if (cur === e) return; cur?.classList.remove('pf'); cur = e; if (e) { sig = sigOf(e); e.classList.add('pf'); e.scrollIntoView?.({block: 'nearest'}); } };
+function menus() {
+  const now = performance.now(), dt = Math.min(.1, (now - lastT) / 1000); lastT = now; const S = joined() ? [0, 1].filter(i => nav.owner < 0 || nav.owner === i || $('over').firstChild).map(i => src[slot[i]]).filter(Boolean) : Object.entries(src).filter(([n]) => n[0] === 'p').map(q => q[1]); if (!S.length) return mark(null);
+  const hit = b => S.some(s => s.hit[b]), x = S.map(s => s.x).find(v => Math.abs(v) > .5) || 0, y = S.map(s => s.y).find(v => Math.abs(v) > .5) || 0; if (x || y || hit('a')) nav.live = true; if (!nav.live && !joined()) return;
+  if (!$('over').firstChild) { if ($('cine').firstChild) { mark(null); if (hit('y') || hit('start')) $('cine').querySelector('.skip')?.click(); else if (hit('a')) { wake(); hurry(); } return; } if (!nav.on) return mark(null); }
+  const box = $('over').lastElementChild || $('ui').lastElementChild; if (!box) return mark(null); if (cur && !(cur.isConnected && box.contains(cur) && !cur.disabled)) cur = null;
+  const list = () => [...box.querySelectorAll('button,[data-v]')].filter(ok); if (!cur) { const L = list(); mark(L.find(e => sigOf(e) === sig) || L.find(e => /\bbtn\b/.test(e.className) && !/ [kr]\b/.test(e.className)) || L[0] || null); } if (!cur) return;
+  const mv = x || y; rep = mv ? rep - dt : 0; if (mv && rep <= 0) { rep = rep < -.05 || !menus.on ? .32 : .15; menus.on = true; const r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, h = Math.abs(x) > Math.abs(y); let best = null, bs = 1e9; for (const e of list()) { if (e === cur) continue; const q = e.getBoundingClientRect(), dx = q.left + q.width / 2 - cx, dy = q.top + q.height / 2 - cy, al = h ? dx * Math.sign(x) : dy * Math.sign(y), off = h ? Math.max(0, Math.abs(dy) - (q.height + r.height) / 4) : Math.max(0, Math.abs(dx) - (q.width + r.width) / 4); if (al < 6) continue; const s = al + off * 2.5; if (s < bs) { bs = s; best = e; } } if (best) { mark(best); fx.tick?.(); } } if (!mv) menus.on = false;
+  if (hit('a')) { wake(); const c = cur; c.click(); } else if (hit('b')) [...box.querySelectorAll('[data-v=x],[data-v=no],[data-v=b]')].filter(ok)[0]?.click();
+}
