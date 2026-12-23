@@ -51,7 +51,7 @@ const weave = () => cache.weave ??= (() => { const t = canvas(64, 64, (x) => { f
 
 // ---------- FL-8 head unit: 6 x 4.4 x 2.5 in, front face at z = 0 ----------
 const PX = .000242;                       // metres per pixel of the reference photo
-function headUnit() {
+function headUnit(m18) {                  // m18: the FL-18 face, three knobs and a lit dial
   const g = group('fl8_head'), black = mat('#17181a', .62), W = .147, H = .112, D = .064;
   put(g, rbox(W, H, D, .004, .0015), black, [0, 0, -D / 2]);
   const face = canvas(1210, 930, (x) => {
@@ -72,14 +72,17 @@ function headUnit() {
     for (const n of [0, 5, 10, 15, 20, 25, 30]) text(x, n, ...at(n / 30 * full - (n === 30 ? .12 : 0), 79), 13, yel);
     [['#d8323c', 577], ['#ee7a35', 626], ['#4fd45a', 675]].forEach(([c, X]) => { x.fillStyle = c; x.fillRect(X, 877, 44, 12); });
     x.fillStyle = wht; x.beginPath(); x.moveTo(634, 822); x.quadraticCurveTo(650, 806, 656, 814); x.quadraticCurveTo(650, 822, 664, 830); x.lineTo(652, 834); x.quadraticCurveTo(656, 850, 646, 866); x.quadraticCurveTo(644, 846, 630, 838); x.lineTo(640, 830); x.fill();
-    text(x, 'vexilar', cx, 911, 30, wht, {weight: 900, wide: 1.02}); text(x, 'FL-8', cx - 14, 943, 18, wht); text(x, 'SLT', cx + 32, 946, 11, wht);
+    text(x, 'vexilar', cx, 911, 30, wht, {weight: 900, wide: 1.02}); text(x, m18 ? 'FL-18' : 'FL-8', cx - (m18 ? 0 : 14), 943, 18, wht); if (!m18) text(x, 'SLT', cx + 32, 946, 11, wht);
+    if (m18) for (const [a, b, c] of [[-.05, .07, '#ff3b2a'], [2.62, 2.72, '#3dff62'], [2.72, 2.8, '#ff9a2e'], [3.55, 3.95, '#ff3b2a'], [3.95, 4.05, '#ff9a2e'], [4.05, 4.2, '#3dff62']]) { x.strokeStyle = c; x.lineWidth = 8; x.beginPath(); x.arc(cx, cy, 88, a - Math.PI / 2, b - Math.PI / 2); x.stroke(); }
+    if (m18) { text(x, 'GAIN', 952, 684, 15, wht, {wide: 1.3}); text(x, 'RANGE', 952, 822, 15, wht, {wide: 1.3}); text(x, 'MODE', 952, 960, 15, wht, {wide: 1.3});
+      for (const [Y, n] of [[750, 10], [888, 6], [1026, 5]]) for (let i = 0; i <= n; i++) { const a = -2.2 + i * 4.4 / n; x.save(); x.translate(952 + Math.sin(a) * 47, Y - Math.cos(a) * 47); x.rotate(a); x.fillStyle = i % 2 ? yel : wht; x.fillRect(-2.5, -6, 5, 11); x.restore(); } return; }
     text(x, 'GAIN', 958, 687, 15, wht, {wide: 1.3});
     for (let i = 0; i <= 10; i += 1) { const a = -2.3 + i * .46, X = 957 + Math.sin(a) * 52, Y = 762 - Math.cos(a) * 52; if (i % 2 || i === 5) { x.save(); x.translate(X, Y); x.rotate(a); x.fillStyle = wht; x.fillRect(-4, -6, 8, 12); x.restore(); } else text(x, i, X, Y, 14, wht); }
     text(x, 'POWER', 947, 943, 14, wht, {wide: 1.3}); text(x, 'S', 913, 958, 11, wht); text(x, 'OFF', 946, 958, 11, wht); text(x, 'D', 981, 958, 11, yel);
     [['4', 899, 994, wht], ['2', 911, 979, wht], ['1', 926, 969, wht], ['1', 966, 970, yel], ['2', 982, 981, yel], ['4', 991, 996, yel]].forEach(a => text(x, a[0], a[1], a[2], 13, a[3]));
     text(x, 'RANGE', 942, 1087, 15, wht, {wide: 1.3});
   });
-  put(g, new T.PlaneGeometry(W - .003, H - .003), new T.MeshStandardMaterial({map: face, roughness: .6, emissive: '#fff', emissiveMap: face, emissiveIntensity: .12}), [0, 0, .0006]);
+  put(g, new T.PlaneGeometry(W - .003, H - .003), new T.MeshStandardMaterial({map: face, roughness: .6, emissive: '#fff', emissiveMap: face, emissiveIntensity: m18 ? .55 : .12}), [0, 0, .0006]);
   const P = (x, y, z = 0) => [(x - 732.5) * PX, (877.5 - y) * PX, z];
   // rubber bezel with grip notches
   const o = 225 * PX, s = new T.Shape(); const N = 240;
@@ -95,6 +98,7 @@ function headUnit() {
     put(k, rbox(r * .62, r * 2, .008, .002, .001), m, [0, 0, .009]);
     put(k, new T.BoxGeometry(.0011, r * .8, .0004), mat('#f2f2ee', .5), [0, r * .55, .0132]); g.add(k);
   };
+  if (m18) { knob(952, 750, .0088, .5); knob(952, 888, .0088, -.6); knob(952, 1026, .0088, .9); return g; }
   knob(957, 762, .0093, .6); knob(948, 1020, .0088, 0);
   put(g, rbox(.0135, .0105, .004, .001, .0006), mat('#e9a820', .5), P(950, 890, .001));
   label(g, .012, .009, (x, w, h) => text(x, 'I.R.', w / 2, h / 2, 74, '#1a1a1a', {weight: 900}), P(950, 890, .0033), [0, 0, 0]);
@@ -158,15 +162,23 @@ function softPack() {
 }
 
 // ---------- things in the shack ----------
-function blueBox() {                       // second flasher in a hard blue carrier, with its cable
-  const g = group('flasher_box'), b = mat('#1d3f7c', .5);
-  put(g, rbox(.25, .03, .24, .02), b, [0, .015, 0]);
-  const back = group('back', [0, .03, -.02]); back.rotation.x = -.45; g.add(back);
-  const s = rrect(.25, .3, .03), h = new T.Path(rrect(.14, .025, .012).getPoints(6).map(p => new T.Vector2(p.x, p.y + .118))); s.holes.push(h);
-  put(back, new T.ExtrudeGeometry(s, {depth: .02, bevelSize: .004, bevelThickness: .004, bevelSegments: 2}), b, [0, .145, -.02]);
-  put(back, rbox(.19, .13, .012, .01), mat('#101113', .8), [0, .11, .008]);
-  const u = headUnit(); u.position.set(0, .11, .07); back.add(u);
-  tube(g, [[.08, .05, -.08], [.17, .02, -.02], [.16, .012, .14], [.04, .012, .2], [-.02, .012, .3]], .0035, mat('#0d0e0f', .6));
+function blueBox() {                       // Vexilar FL-18 in its molded blue Genz box
+  const g = group('flasher_box'), b = mat('#1b4e9e', .42), in_ = mat('#123a78', .5), k = mat('#111214', .55), chrome = mat('#d5d9dc', .22, {metalness: .9});
+  const tub = group('tub', [0, .172, .02]); tub.rotation.x = -.36; g.add(tub);
+  const ring = (w, h, r, d, z, m, bev, holes = [[.232, .292, .03, 0]]) => { const s = rrect(w, h, r); for (const [W, H, R, y] of holes) s.holes.push(new T.Path(rrect(W, H, R).getPoints(8).map(p => new T.Vector2(p.x, p.y + y)))); return put(tub, new T.ExtrudeGeometry(s, {depth: d, bevelSize: bev, bevelThickness: bev, bevelSegments: 4, curveSegments: 10}), m, [0, 0, z]); };
+  ring(.268, .328, .04, .010, -.004, b, .006);                                   // rolled rim
+  ring(.258, .318, .036, .085, -.092, b, .002); ring(.258, .318, .036, .008, -.1, b, .006, []);   // deep walls and back
+  put(tub, new T.PlaneGeometry(.235, .295), in_, [0, 0, -.085]);
+  const shelf = rrect(.229, .078, .024); shelf.holes.push(new T.Path(rrect(.165, .032, .015).getPoints(8)));    // carry handle
+  put(tub, new T.ExtrudeGeometry(shelf, {depth: .05, bevelSize: .003, bevelThickness: .003, bevelSegments: 3, curveSegments: 10}), b, [0, .104, -.065]); put(tub, new T.PlaneGeometry(.17, .036), mat('#061226', .9), [0, .104, -.06]);
+  const u = headUnit(true); u.scale.setScalar(1.2); u.position.set(0, -.03, -.008); tub.add(u);
+  for (const s of [-1, 1]) { put(tub, rbox(.007, .085, .05, .003), k, [s * .096, -.045, -.03]); const q = put(tub, new T.CylinderGeometry(.013, .013, .012, 18), k, [s * .104, -.03, -.018], [0, 0, Math.PI / 2]); q.name = 'side_knob'; }
+  put(tub, rbox(.2, .006, .05, .003), k, [0, -.108, -.035]);
+  for (const [x, y] of [[-.112, .142], [.112, .142], [-.112, -.142], [.112, -.142]]) put(tub, new T.SphereGeometry(.0042, 14, 10), chrome, [x * 1.08, y * 1.08, .011]).scale.z = .5;
+  put(g, rbox(.225, .085, .12, .02), b, [0, .043, -.085]);                       // battery foot behind
+  tube(tub, [[-.126, -.12, .013], [-.07, -.128, .022], [-.02, -.138, .026], [.004, -.152, .025]], .0026, k); put(tub, new T.SphereGeometry(.0085, 16, 12), k, [.006, -.156, .025]); put(tub, new T.CylinderGeometry(.005, .006, .012, 14), k, [.006, -.168, .025]);
+  tube(g, [[.006, .012, .088], [.02, .006, .13], [.06, .005, .17], [.075, .005, .2]], .0024, k);
+  tube(g, [[.06, .07, -.12], [.15, .012, -.13], [.2, .006, -.04], [.215, .006, .12], [.245, .004, .225], [.262, -.03, .24], [.262, -.45, .24]], .0032, k);   // transducer cable, down the hole
   return g;
 }
 function heater() {                        // red tower heater, glowing element on the front
@@ -243,8 +255,8 @@ function shelter() {
     x.fillStyle = '#131518'; const c = outside ? 120 : 48;
     for (const [a, b, s, t] of [[0, 0, 1, 1], [W, 0, -1, 1], [0, H, 1, -1], [W, H, -1, -1]]) { x.beginPath(); x.moveTo(a, b); x.lineTo(a + s * c, b); x.lineTo(a, b + t * c); x.fill(); }
     if (outside) { x.fillRect(0, H - 46, W, 46); x.fillRect(0, 0, W, 26); }
-    if (door) { x.strokeStyle = '#0b0c0e'; x.lineWidth = 9; x.beginPath(); x.moveTo(170, H - 30); x.bezierCurveTo(150, 60, 330, 40, 430, 70); x.bezierCurveTo(480, 100, 470, 300, 470, H - 30); x.stroke(); }
-    const wx = W / 2 - 68; x.fillStyle = outside ? '#07090c' : '#0a1522'; x.beginPath(); x.roundRect(wx, 458, 136, 124, 18); x.fill(); x.strokeStyle = '#0a1d36'; x.lineWidth = 5; x.stroke();
+    if (door) { x.strokeStyle = '#0b0c0e'; x.lineWidth = 8; x.beginPath(); x.moveTo(185, H - 26); x.lineTo(185, 150); x.quadraticCurveTo(185, 70, 265, 70); x.lineTo(395, 70); x.quadraticCurveTo(475, 70, 475, 150); x.lineTo(475, H - 26); x.closePath(); x.stroke(); x.fillStyle = '#c9d2da'; x.fillRect(462, 372, 9, 46); }
+    if (!door) { x.fillStyle = outside ? '#07090c' : '#0a1522'; x.beginPath(); x.roundRect(W / 2 - 68, 458, 136, 124, 18); x.fill(); x.strokeStyle = '#0a1d36'; x.lineWidth = 5; x.stroke(); }
     if (outside) { text(x, 'CLAM', door ? 730 : 512, 150, 92, '#f4f6f8', {weight: 900, style: 'italic', wide: 1.3}); text(x, 'C-560', door ? 730 : 512, 226, 34, '#c9d6e4', {wide: 1.3}); }
   });
   const inner = [0, 1].map(d => new T.MeshStandardMaterial({map: skin(false, d), roughness: .8, side: 1, bumpMap: quilt, bumpScale: 2.2})), outer = [0, 1].map(d => new T.MeshStandardMaterial({map: skin(true, d), roughness: .75, side: 0, bumpMap: quilt, bumpScale: .8}));
@@ -253,7 +265,8 @@ function shelter() {
     return [(2 * u - 1) * h, v * S.eave, h + S.bulge * p - .035 * q + .006 * Math.sin(u * 31 + v * 17) * p + .005 * Math.sin(v * 41 - u * 23) * p]; };
   const geo = fabric(48, wall);
   ['front', 'right', 'back', 'left'].forEach((nm, i) => {
-    const w = group('wall_' + nm, [0, 0, 0], i * Math.PI / 2), d = i === 0 || i === 3 ? 1 : 0; g.add(w);
+    const w = group('wall_' + nm, [0, 0, 0], i * Math.PI / 2), d = i === 3 ? 1 : 0;   // one door, on the left wall between the table and the chairs
+    g.add(w);
     for (const m of [outer[d], inner[d]]) { const o = put(w, geo, m); o.castShadow = m === outer[d]; }
     const H = [0, S.eave / 2, h + S.bulge - .03];
     for (const [sx, y] of [[-1, .03], [1, .03], [-1, S.eave - .03], [1, S.eave - .03]]) rod(w, H, [sx * (h - .035), y, h - .035], .0065, pole);
@@ -393,28 +406,31 @@ globalThis.makeBeers = three => {
 globalThis.makeFishFinder = three => { T = three; const g = softPack(); g.name = 'fish_finder'; return g; };
 const SEATS = [[-.6, .62, Math.PI - .2], [.6, .62, Math.PI + .2]];   // x, z, turn: both face the table and lean toward the middle
 const bottleOrCan = k => CANS[k] ? can(k) : bottle(k);
-function iceRod() {                        // short ice rod in a floor holder; hole at the origin, angler toward +Z
-  const g = group('ice_rod'), blk = mat('#17181a', .5), cork = mat('#b98d58', .85), steel = mat('#b9bdc2', .3, {metalness: .85}), at = t => [0, .15 + .27 * t + .03 * Math.sin(t * Math.PI), .40 - .41 * t];
-  rod(g, at(0), at(.26), .0115, cork); rod(g, at(-.02), at(.0), .013, blk);
-  for (let i = 0; i < 12; i++) { const a = .26 + i * .74 / 12, b = a + .74 / 12; rod(g, at(a), at(b), .0034 - .0002 * i, mat('#8c1f22', .35)); }
-  for (const t of [.42, .62, .82, 1]) put(g, new T.TorusGeometry(.006, .0009, 8, 18), steel, at(t).map((v, i) => i === 1 ? v - .007 : v));
-  const q = at(.2); put(g, new T.CylinderGeometry(.021, .021, .022, 28), steel, [0, q[1] - .045, q[2]], [Math.PI / 2 - .5, 0, 0], 'spool'); put(g, rbox(.03, .034, .03, .008), blk, [0, q[1] - .038, q[2] + .024]); rod(g, [0, q[1], q[2]], [0, q[1] - .03, q[2] + .012], .004, blk);
-  rod(g, [.014, q[1] - .04, q[2] + .024], [.045, q[1] - .04, q[2] + .024], .0028, steel); rod(g, [.045, q[1] - .04, q[2] + .024], [.045, q[1] - .068, q[2] + .024], .0028, steel); put(g, new T.SphereGeometry(.0075, 14, 10), blk, [.045, q[1] - .071, q[2] + .024]);
-  const c = at(.33); for (const [x, z] of [[-.075, .05], [.075, .05], [0, -.07]]) rod(g, [0, c[1] - .012, c[2]], [x, .004, c[2] + z], .0045, blk); put(g, rbox(.022, .014, .04, .005), blk, [0, c[1] - .006, c[2]], [.5, 0, 0]);
-  const e = at(1); rod(g, [0, e[1] - .012, e[2]], [0, -.46, 0], .0009, mat('#eaf6c8', .5, {emissive: '#9fb060', emissiveIntensity: .5})).castShadow = false;
+const ROD = .485;                           // hand to rod tip
+function iceRod() {                        // short ice rod: hand at the origin, tip along +Z
+  const g = group('ice_rod'), blk = mat('#17181a', .5), cork = mat('#b98d58', .85), steel = mat('#b9bdc2', .3, {metalness: .85}), at = z => [0, -.03 * Math.max(0, z / ROD) ** 2.4, z];
+  rod(g, [0, 0, -.13], [0, 0, .075], .0105, cork); rod(g, [0, 0, -.14], [0, 0, -.13], .0125, blk); rod(g, [0, 0, .075], [0, 0, .09], .008, blk);
+  for (let i = 0; i < 14; i++) { const a = .085 + i * (ROD - .085) / 14, b = a + (ROD - .085) / 14; rod(g, at(a), at(b), .0034 - .00017 * i, mat('#8c1f22', .35)); }
+  for (const z of [.17, .28, .39, ROD]) put(g, new T.TorusGeometry(.006, .0009, 8, 18), steel, at(z).map((v, i) => i === 1 ? v - .007 : v));
+  const z = .062; rod(g, [0, 0, z], [0, -.034, z], .004, blk); put(g, new T.CylinderGeometry(.021, .021, .022, 28), steel, [0, -.05, z + .012], [Math.PI / 2 - .2, 0, 0], 'spool'); put(g, rbox(.03, .034, .026, .008), blk, [0, -.046, z - .012]);
+  rod(g, [-.014, -.05, z - .01], [-.042, -.05, z - .01], .0028, steel); rod(g, [-.042, -.05, z - .01], [-.042, -.078, z - .01], .0028, steel); put(g, new T.SphereGeometry(.0075, 14, 10), blk, [-.042, -.081, z - .01]);
+  g.userData.tip = [0, -.044, ROD];
   return g;
 }
+globalThis.makeFlasherBox = three => { T = three; return blueBox(); };
+globalThis.makeRod = three => { T = three; return iceRod(); };
 globalThis.makeShack = (three, crew = {}) => {
   T = three; const g = group('shack'), add = (o, p, ry = 0) => { o.position.set(...p); o.rotation.y = ry; g.add(o); return o; }, F = .015, top = .741;
   g.add(shelter(), floor());
   add(table(), [-.16, F, -.8]); add(tv(), [-.2, top, -.85]); add(speaker(), [-.67, top, -.68], .2); add(lunchBag(), [.23, top, -.78], -.1); add(jug(), [.37, top, -.86], -.3);
-  add(softPack(), [.79, F, -.22], -.1); add(tackle(), [0, F, -.8], .1); add(heater(), [0, F, -.36], .1); add(blueBox(), [-.8, F, -.2], .12);
+  add(softPack(), [.79, F, -.22], -.1); add(tackle(), [0, F, -.8], .1); add(heater(), [0, F, -.36], .1); add(blueBox(), [-.8, F, -.42], .2);
   const eyes = g.userData.eyes = [];
-  SEATS.forEach(([x, z, ry], i) => {       // guy, rod over his hole, drinks by his chair
+  SEATS.forEach(([x, z, ry], i) => {       // guy, his rod, drinks by his chair
     const o = crew['guy' + (i + 1)] || chair(); o.name = 'seat_' + (i + 1); add(o, [x, F, z], ry);
     const w = (a, b) => [x + a * Math.cos(ry) + b * Math.sin(ry), z - a * Math.sin(ry) + b * Math.cos(ry)], out = i ? -1 : 1, e = w(0, .06);
     eyes.push({at: [e[0], F + 1.215, e[1]], hole: [HOLES[i][0], 0, HOLES[i][1]]});
-    add(iceRod(), [HOLES[i][0], F, HOLES[i][1]], Math.atan2(x - HOLES[i][0], z - HOLES[i][1])).name = 'rod_' + (i + 1);
+const held = o.getObjectByName('grip');   // rod in his left hand, line down his hole
+    if (held) { const q = held.children[0] || iceRod(); q.name = 'rod_' + (i + 1); held.add(q); g.updateMatrixWorld(true); const t = q.localToWorld(new T.Vector3(...q.userData.tip)), l = group('line_' + (i + 1)); g.add(l); rod(l, g.worldToLocal(t).toArray(), [HOLES[i][0], -.46, HOLES[i][1]], .0009, mat('#eaf6c8', .5, {emissive: '#9fb060', emissiveIntensity: .5})).castShadow = false; }
     [['coors_stubby', 'busch_light'], ['loko_blue', 'crappy_40']][i].forEach((k, j) => { const [X, Z] = w(out * (.36 + .015 * j), .2 + .13 * j); add(bottleOrCan(k), [X, F, Z], ry + .3 * j); });
   });
   if (crew.bean) { crew.bean.name = 'bean'; add(crew.bean, [.0, F, .42], Math.PI - .12); }

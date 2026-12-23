@@ -129,7 +129,24 @@ def seated(rig, spec):
         d0 = H[i['middle_01_'+c]]-H[i['hand_'+c]]; n0 = np.cross(H[i['index_01_'+c]]-H[i['hand_'+c]],H[i['pinky_01_'+c]]-H[i['hand_'+c]])*-s
         n0 = n0 if n0[1]>0 else -n0
         W['hand_'+c] = frame(spec['hand']*m,spec['palm']*m)@frame(d0,n0).T
+    # left hand: a fist round the rod, thumb along the top
+    c, tip = ROD; ax = norm(tip-c); b = V(.80,.60,0); b = norm(b-(b@ax)*ax); d = turn(b,DROP)@ax; d = d if d[1]<0 else turn(b,-DROP)@ax; back = b
+    rest = lambda n: H[i[n]]; d0 = rest('middle_01_l')-rest('hand_l'); n0 = np.cross(rest('index_01_l')-rest('hand_l'),rest('pinky_01_l')-rest('hand_l')); n0 = n0 if n0[1]>0 else -n0
+    Wh = frame(d,back)@frame(d0,n0).T; knuckle = .5*(rest('middle_01_l')+rest('ring_01_l'))-rest('hand_l')
+    wr = c+back*PALM[0]-d*PALM[1]-Wh@knuckle; el, wr = ik(at('upperarm_l'),wr,*[np.linalg.norm(rest(q)-rest(p)) for p,q in (('upperarm_l','lowerarm_l'),('lowerarm_l','hand_l'))],V(.75,-1,-.3))
+    W['upperarm_l'] = aim(rest('lowerarm_l')-rest('upperarm_l'),el-at('upperarm_l')); fa = aim(rest('hand_l')-rest('lowerarm_l'),wr-el)
+    W['hand_l'] = Wh; f = norm(wr-el); up0 = fa@norm(n0); flat = lambda q: norm(q-(q@f)*f); w = np.degrees(np.arctan2(np.cross(flat(up0),flat(back))@f,flat(up0)@flat(back))); W['lowerarm_l'] = turn(f,w*.55)@fa
+    k = norm(np.cross(d,-back)); mix = norm(k*np.sign(k@ax)*.75+ax*.25)*np.sign(k@ax)
+    for j,fg in enumerate(('index','middle','ring','pinky')):
+        a = 0
+        for p,q in zip(('01','02','03'),CURL[j]): a += q; W[f'{fg}_{p}_l'] = turn(mix,a)@Wh
+    for p,(x,y,z) in zip(('01','02','03'),THUMB):
+        n = f'thumb_{p}_l'; e = rest(f'thumb_0{int(p)+1}_l') if p!='03' else 2*rest(n)-rest('thumb_02_l'); v0 = Wh@(e-rest(n)); W[n] = aim(v0,ax*x+d*y+back*z)@Wh
     return world(root), at, W
+ROD = V(1.85,6.95,3.9), V(0,7.05,8.37)                  # where the left hand holds the rod, and the rod tip over the hole
+DROP, PALM = 48, (.27,-.17)                             # hand hangs below the rod; rod sits this far off the knuckles
+CURL = ((56,66,34),(66,86,48),(72,86,48),(76,84,48))
+THUMB = ((.55,.75,-.45),(.82,.50,-.30),(.95,.25,.05))
 
 class Hat:                                             # surface wrapped round the head, by angle and height
     def __init__(s, v, eye, rim, noear=False):
@@ -222,11 +239,11 @@ def build(n, path):
     a = np.linspace(0,2*np.pi,96,endpoint=False); fr = lambda a: sm(-.1,1,np.cos(a)); bk = lambda a: sm(0,1,-np.cos(a))
     head = lambda p: setattr(p,'W',np.eye(len(rig.names))[[rig.i['head']]].repeat(len(p.v),0)) or p
     if n==1:
-        hat = Hat(v,eye,lambda a: .18+.14*np.cos(a)+.07*fr(a),True); ph = hat.phi0(a); rn = rib_normal(); m = G.material('beanie',.95,color=(.013,.013,.015,1),normal=rn,nscale=1.0,two=True)
+        hat = Hat(v,eye,lambda a: -.50+.78*sm(.10,.98,np.cos(a))+.08*bk(a),True); over = lambda a: .06*np.exp(-((np.abs(np.arctan2(np.sin(a),np.cos(a)))-1.62)/.42)**2); ph = hat.phi0(a); rn = rib_normal(); m = G.material('beanie',.95,color=(.013,.013,.015,1),normal=rn,nscale=1.0,two=True)
         rows = []
-        for t in np.linspace(0,1,34): p = ph+(np.pi/2-ph)*t; rows.append(hat.at(a,p,.10+.05*sm(.05,.5,t)+.06*np.sin(np.pi*t)*bk(a)+.09*np.sin(np.pi*np.clip(t,0,1))**1.2*sm(0,.5,t)+.03*sm(.4,.9,t)))
+        for t in np.linspace(0,1,34): p = ph+(np.pi/2-ph)*t; rows.append(hat.at(a,p,over(a)*(1-sm(.2,.6,t))+.10+.05*sm(.05,.5,t)+.06*np.sin(np.pi*t)*bk(a)+.09*np.sin(np.pi*np.clip(t,0,1))**1.2*sm(0,.5,t)+.03*sm(.4,.9,t)))
         P = np.array(rows); P += (.02*noise3(P.reshape(-1,3)*2.2,7).reshape(P.shape[:2])*sm(1,.7,np.linspace(0,1,34))[:,None])[...,None]*norm(P-hat.c); put('beanie',head(grid(P,110,6)),m)
-        prof = [(-.02,.03),(-.05,.10),(-.03,.17),(.06,.215),(.20,.235),(.34,.235),(.42,.20),(.45,.14),(.43,.08)]; put('cuff',head(grid(np.array([hat.at(a,ph+h/1.0,o*np.ones_like(a)) for h,o in prof]),110,4)),m)
+        prof = [(-.02,.03),(-.05,.10),(-.03,.17),(.06,.215),(.20,.235),(.34,.235),(.42,.20),(.45,.14),(.43,.08)]; put('cuff',head(grid(np.array([hat.at(a,ph+h/1.0,o+over(a)) for h,o in prof]),110,4)),m)
     else:
         # black flat-brim cap with the red M&J patch, traced from the photo
         hat = Hat(v,eye,lambda a: .03+.40*sm(.1,.85,np.cos(a))-.10*bk(a)); ph = hat.phi0(a); felt = (.017,.019,.025,1)
@@ -261,7 +278,7 @@ def build(n, path):
         put('hair',hr,G.material('hair',.6,map=tint('hair_'+g['hair']+'.png',g['hairc']),alpha='MASK',two=True,cutoff=.4))
     # ---- skin, eyes, teeth ----
     if n==1:                                           # ears tuck under the beanie
-        k = np.unique(BF[BG=='body']); k = k[v[k,1]>eye-.7]; q = v[k]-hat.c; rr = np.linalg.norm(q,axis=1); up = hat.above(v[k],-.04); v[k] = hat.c+q*np.where(up,np.minimum(rr,hat.r(q/rr[:,None])+.03)/rr,1)[:,None]
+        k = np.unique(BF[BG=='body']); k = k[v[k,1]>eye-1.0]; q = v[k]-hat.c; rr = np.linalg.norm(q,axis=1); up = hat.above(v[k],-.04); v[k] = hat.c+q*np.where(up,np.minimum(rr,hat.r(q/rr[:,None])+.03)/rr,1)[:,None]
     b = body(v,rig,np.unique(np.concatenate(hide))); cy = v[b.f].mean(1); ok = (cy[:,1]>5.6)|(np.abs(cy[:,0])>4.2); b.f, b.fuv = b.f[ok], b.fuv[ok]; put('skin',b,G.material('skin',.52,map=im,size=2048),0,1)
     e = fit(CAT['eyeMesh'],v,rig); l = comps(e); white = np.zeros(len(e.v),bool)
     for c in np.unique(l): white[l==c] = (l==c).sum()>260
@@ -272,6 +289,7 @@ def build(n, path):
         k = l==c; mid = tv[k].mean(0); x = abs(mid[0]); s = g['buck']*sm(.13,.05,x); s2 = g['buck']*sm(.20,.10,x)*(x>.09)*.35; f = s+s2; top = tv[k][:,1].max(); tv[k] = np.c_[mid[0]+(tv[k][:,0]-mid[0])*(1+.16*s), top+(tv[k][:,1]-top)*(1+.42*f), tv[k][:,2]+f*(.035+.32*(top-tv[k][:,1]))]
     t.v = tv; put('teeth',only(t,keep),G.material('teeth',.22,color=(.80,.76,.66,1)),0,1)
     put('lashes',fitf('eyelashes','eyelashes02'),G.material('lash',.8,map=I('eyelashes_eyelashes02.png'),color=(1,1,1,.45),alpha='BLEND',two=True,size=512)); put('brows',fitf('eyebrows',g['brow']),G.material('brow',.8,map=tint('eyebrows_'+g['brow']+'.png',g['browc']),alpha='BLEND',two=True,size=512))
+    ax = norm(ROD[1]-ROD[0]); a = np.cross(V(0,0,1),ax); G.nodes.append({'name':'grip','translation':(ROD[0]*.1).tolist(),'rotation':norm(np.r_[a,1+ax[2]]).tolist()})   # rod goes here, pointing along +z
     G.save(path); tri = sum(G.acc[m['primitives'][0]['indices']]['count'] for m in G.meshes)//3; print('guy',n,round(os.path.getsize(path)/1e6,1),'MB',tri,'triangles')
 def cy_(v,p): return v[p.f].mean(1)
 def CubicPts(p, n):

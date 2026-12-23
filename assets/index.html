@@ -50,7 +50,7 @@ Object.assign(ctl, {enableDamping: true, enablePan: false, autoRotateSpeed: 2});
 
 // view: [camera, target, narrowest shape that fits, look]
 const glb = (url, scale = .1) => new Promise((ok, no) => new GLTFLoader().load(url, g => { g.scene.scale.setScalar(scale); g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.envMapIntensity = .5; } }); ok(g.scene); }, null, no));
-const guy = n => ({name: 'Guy ' + n, size: 1.5, zoom: [.4, 6], make: async () => { const g = new THREE.Group(); g.add(await glb(`guys/guy${n}.glb`, 1), makeChair(THREE)); return g; },
+const guy = n => ({name: 'Guy ' + n, size: 1.5, zoom: [.4, 6], make: async () => { const g = new THREE.Group(); g.add(await glb(`guys/guy${n}.glb`, 1), makeChair(THREE)); g.getObjectByName('grip').add(makeRod(THREE)); return g; },
   views: {Whole: [[1.5, 1.35, 3.25], [0, .56, .1], .85], Face: [[.24, 1.2, .82], [0, 1.185, -.06], .7], Front: [[0, 1.0, 3.7], [0, .56, 0], .85], Side: [[3.7, .95, .1], [0, .56, .05], .95]}});
 const M = {
   bean: {name: 'Bean', size: .8, zoom: [.3, 3.2], make: () => glb('bean/bean.glb'),
