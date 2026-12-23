@@ -27,7 +27,7 @@ button:focus-visible{outline:3px solid #1c5fd0;outline-offset:2px}
 <body>
 <canvas id="view" aria-label="3D model viewer"></canvas>
 <header>
-<div class="row" id="models"><button id="bean">Bean</button><button id="guy1">Guy 1</button><button id="guy2">Guy 2</button><button id="wife1">Wife 1</button><button id="wife2">Wife 2</button><button id="girl1">Girl 1</button><button id="girl2">Girl 2</button><button id="shack">Shack</button><button id="finder">Fish finder</button><button id="beer">Beer</button></div>
+<div class="row" id="models"><button id="bean">Bean</button><button id="guy1">Guy 1</button><button id="guy2">Guy 2</button><button id="wife1">Nikki</button><button id="wife2">Kieran</button><button id="girl1">Girl 1</button><button id="girl2">Girl 2</button><button id="shack">Shack</button><button id="finder">Fish finder</button><button id="beer">Beer</button></div>
 <h1 id="name">Bean</h1><p id="msg" role="status">Loading…</p>
 </header>
 <nav class="row" id="views"></nav>
@@ -54,7 +54,7 @@ const guy = n => ({name: 'Guy ' + n, size: 1.5, zoom: [.4, 6], make: async () =>
   views: {Whole: [[1.5, 1.35, 3.25], [0, .56, .1], .85], Face: [[.24, 1.2, .82], [0, 1.185, -.06], .7], Front: [[0, 1.0, 3.7], [0, .56, 0], .85], Side: [[3.7, .95, .1], [0, .56, .05], .95]}});
 const stand = async file => { const g = new THREE.Group(), w = await glb(`wives/${file}.glb`, 1); g.add(w); w.position.y -= new THREE.Box3().setFromObject(w).min.y; return g; };
 const girl = n => ({name: n === 1 ? 'Little girl, 1½' : 'Little girl, 2½', size: .9, zoom: [.25, 4], make: () => stand('girl' + n), views: (h => ({Whole: [[.36 * h * 1.9, h * .8, 2.25 * h], [0, .53 * h, 0], .7], Face: [[.16, h * .92, .85], [0, h * .84, 0], .7], Front: [[0, .6 * h, 2.45 * h], [0, .53 * h, 0], .7], Back: [[-.8 * h, .8 * h, -2.2 * h], [0, .53 * h, 0], .7, 'back']}))(n === 1 ? .84 : .95)});
-const wife = n => ({name: n === 1 ? "Guy 1's wife" : "Guy 2's wife", size: 1.7, zoom: [.4, 6], make: () => stand('wife' + n),
+const wife = n => ({name: n === 1 ? 'Nikki' : 'Kieran', size: 1.7, zoom: [.4, 6], make: () => stand('wife' + n),
   views: {Whole: [[1.3, 1.25, 3.6], [0, .83, 0], .62], Face: [[.24, 1.5, 1.2], [0, 1.44, 0], .7], Front: [[0, 1.0, 4.0], [0, .83, 0], .62], Back: [[-1.3, 1.25, -3.6], [0, .83, 0], .62, 'back']}});
 const M = {
   bean: {name: 'Bean', size: .8, zoom: [.3, 3.2], make: () => glb('bean/bean.glb'),
