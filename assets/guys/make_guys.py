@@ -10,10 +10,11 @@ def macro(muscle, ideal):                              # muscle 0.5 average .. 1
     return {'macrodetails/caucasian-male-young':1,'macrodetails/universal-'+a:1-t,'macrodetails/universal-'+b:t,'macrodetails/proportions/'+a+'-idealproportions':(1-t)*ideal,'macrodetails/proportions/'+b+'-idealproportions':t*ideal}
 X = 'expression/units/caucasian/'
 GUY = {
- 1: dict(shape={**macro(1,.8), **both({'head/head-oval':.45,'head/head-scale-vert-incr':.12,'head/head-scale-horiz-decr':.12,'chin/chin-height-incr':.1,'nose/nose-scale-vert-incr':.1,
-        'nose/nose-point-width-incr':.25,'nose/nose-hump-incr':.12,'eyes/*-eye-scale-decr':.12,'eyes/*-eye-height2-decr':.2,'neck/neck-scale-horiz-incr':.25,
-        X+'mouth-corner-puller':.35,X+'eye-left-slit':.12,X+'eye-right-slit':.12,'torso/torso-vshape-incr':.35,'torso/torso-muscle-pectoral-incr':.5,'arms/*-upperarm-muscle-incr':.45,'arms/*-upperarm-shoulder-muscle-incr':.35})},
-        pose=dict(pelvis=-14,back=2,chest=6,neck=6,look=0,nod=2,splay=9,tuck=.03,shrug=-3,wrist=np.array([1.55,6.75,1.75]),pole=np.array([1.,-.5,-.9]),hand=np.array([-.25,-.28,1.]),palm=np.array([-.1,1.,.3])), shoes='shoes03', shoec=(.5,.5,.5,1), buck=0, hair=None, brow='eyebrow009', browc='54402f', eyes='eyes_grey.png', beard=('33281f',.60)),
+ 1: dict(shape={**macro(.9,.8), **both({'head/head-oval':.2,'head/head-square':.22,'head/head-scale-horiz-decr':.05,'chin/chin-width-incr':.15,'chin/chin-prominent-incr':.1,
+        'nose/nose-scale-vert-decr':.22,'nose/nose-scale-depth-decr':.12,'nose/nose-point-width-incr':.3,'nose/nose-point-up':.12,'mouth/mouth-scale-horiz-decr':.05,'mouth/mouth-upperlip-volume-decr':.15,
+        'eyebrows/eyebrows-trans-down':.35,'eyebrows/eyebrows-trans-forward':.15,'eyes/*-eye-bag-decr':.4,'cheek/*-cheek-bones-incr':.2,'cheek/*-cheek-volume-incr':.15,'ears/*-ear-wing-incr':.35,'neck/neck-scale-horiz-incr':.25,
+        X+'mouth-corner-puller':.6,X+'eye-left-slit':.2,X+'eye-right-slit':.2,'torso/torso-vshape-incr':.4,'torso/torso-muscle-pectoral-incr':.7,'arms/*-upperarm-muscle-incr':.7,'arms/*-upperarm-shoulder-muscle-incr':.5})},
+        pose=dict(pelvis=-14,back=2,chest=6,neck=6,look=0,nod=2,splay=9,tuck=.03,shrug=-3,wrist=np.array([1.55,6.75,1.75]),pole=np.array([1.,-.5,-.9]),hand=np.array([-.25,-.28,1.]),palm=np.array([-.1,1.,.3])), shoes='shoes03', shoec=(.5,.5,.5,1), buck=0, hair=None, brow='eyebrow009', browc='54402f', eyes='eyes_grey.png', beard=('3a2d22',.74)),
  2: dict(shape={**macro(.62,.6), **both({'head/head-rectangular':.5,'head/head-scale-vert-incr':.22,'chin/chin-width-incr':.25,'chin/chin-cleft-incr':.3,'chin/chin-bones-incr':.3,'nose/nose-scale-vert-incr':.15,
         'nose/nose-width2-incr':.1,'mouth/mouth-lowerlip-volume-incr':.3,'mouth/mouth-scale-horiz-incr':.15,'eyes/*-eye-height2-decr':.15,'cheek/*-cheek-bones-incr':.2,
         X+'mouth-corner-puller':.9,X+'mouth-open':.17,X+'mouth-elevation':.22,X+'mouth-part-later':.25,X+'eye-left-slit':.1,X+'eye-right-slit':.1})},
@@ -53,18 +54,27 @@ def skin_texture(n, v, N=2048):
     P = position_map(v,N,0,sel); ok = ~np.isnan(P[...,0]); q = (np.nan_to_num(P)-[0,my,0])/u; r = np.random.default_rng(n)
     q[...,2] -= .3/u
     b = np.where(ok,beard_mask(q),0)
+    if n==1:
+        ax, y = np.abs(q[...,0]), q[...,1]; must = sm(.66,.50,ax)*sm(.42,.32,y+.32*ax)*sm(-.02,.06,y+.16*ax)*(q[...,2]>.5); low = sm(-.18,-.50,y+.30*sm(.5,1.0,ax)); chin = sm(.55,.25,ax)*sm(-.22,-.38,y); burn = sm(.80,.98,ax)
+        b = b*np.clip(.66+.40*np.maximum.reduce([low,chin,burn*.75]),0,1.05)
+        b = b*(1-sm(.0,.35,y)*(1-sm(.90,1.06,ax))*(1-must))*(1-.15*sm(.2,.9,y)*(1-must)); b = np.maximum(np.minimum(b,1),ok*must*.80)
+        # calm the red eyelids
+        d = np.hypot(ax-.44,(y-1.0)*1.15); k = ok*sm(.42,.24,d)*(q[...,2]>.2); tone = im[ok&(d>.40)&(d<.55)&(q[...,2]>.4)].mean(0); L = (im@[.3,.59,.11])[...,None]; im = im*(1-.72*k[...,None])+(tone*np.clip(L/(tone@[.3,.59,.11]),0,1.15)**.8)*.72*k[...,None]
     # hairs: streaky noise running along the texture
     h = ndi.gaussian_filter(r.standard_normal((N,N)),(.7,1.3)); h /= h.std(); h2 = ndi.gaussian_filter(r.standard_normal((N,N)),9); h2 /= h2.std()
     col, amt = hexc(g['beard'][0]), g['beard'][1]
     if n==2: b = b*(.62+.55*np.maximum(sm(.75,.5,np.abs(q[...,0]))*sm(.02,.12,q[...,1]), sm(.22,.10,np.hypot(np.abs(q[...,0]),(q[...,1]+.30)*1.2))))
     if n==1:                                           # short faded sides under the beanie, painted on
         ax, y, z = np.abs(q[...,0]), q[...,1], q[...,2]; side = sm(.34,.22,z)*sm(.66,.80,ax)*sm(.62,.85,y); back = sm(-.02,-.22,z)*sm(.12,.50,y); ears = (ax>1.06)&(z>-.12)&(z<.36)&(y<1.42); b = np.maximum(b,1.25*ok*np.maximum(side,back)*~ears)
-    a = np.clip(b*amt*(.74+.20*h+.06*h2),0,.95)[...,None]; im = im*(1-a)+col*(1+.22*h[...,None])*a
+    a = np.clip(b*amt*(.76+(.14 if n==1 else .20)*h+.06*h2),0,.95)[...,None]; im = im*(1-a)+col*(1+(.12 if n==1 else .22)*h[...,None])*a
     # a little colour in cheeks, nose and ears; tidy, warm skin
-    x, y = np.abs(q[...,0]), q[...,1]; lipm = ok*sm(1.1,.7,np.hypot(x/.42,(y+.04)/.20))*(q[...,2]>.5)*(1-b); im = im*(1-.45*lipm[...,None])+np.array([.62,.36,.31])*.45*lipm[...,None]
+    x, y = np.abs(q[...,0]), q[...,1]; lipm = ok*sm(1.1,.7,np.hypot(x/.42,(y+.04)/.20))*(q[...,2]>.5)*(1-b); w = .7 if n==1 else .45; im = im*(1-w*lipm[...,None])+np.array([.66,.42,.35])*w*lipm[...,None]
     blush = ok*(.20*sm(.42,.0,np.hypot(x-.62,(y-.42)*1.1))+.14*sm(.25,.0,np.hypot(x,y-.48)))*(q[...,2]>.2)*(1-b)
     im = im*(1-blush[...,None])+np.array([.80,.40,.33])*blush[...,None]
     return Image.fromarray((np.clip(im*np.array([.97,.90,.86]),0,1)*255).astype('u1')), (my,u)
+def eye_picture(file):                                  # deeper iris with a dark rim, cleaner whites
+    im = np.asarray(Image.open(T+file).convert('RGB'),float)/255; N = len(im); yy,xx = np.mgrid[0:N,0:N]/N; d = np.minimum(np.hypot(xx-.293,yy-.702),np.hypot(xx-.706,yy-.297)); iris = sm(.120,.110,d)[...,None]; rim = (sm(.085,.112,d)*sm(.128,.114,d))[...,None]
+    g = im.mean(2,keepdims=True); o = (im*.35+g*.65*np.array([1.0,.985,.96]))*(1-iris)+im*np.array([.50,.60,.70])*iris; return Image.fromarray((np.clip(o*(1-.55*rim),0,1)*255).astype('u1'))
 def tint(file, col, gain=1.):                          # recolour a hair picture, keeping its strands
     im = np.asarray(Image.open(T+file).convert('RGBA'),float)/255; l = im[...,:3]@[.3,.59,.11]; w = im[...,3]>.3; l = l/max(np.median(l[w]),.02)
     o = np.clip(hexc(col)*(np.clip(l,0,2.6)**.8)[...,None]*gain,0,1); return Image.fromarray((np.dstack([o,im[...,3]])*255).astype('u1'))
@@ -212,9 +222,9 @@ def build(n, path):
     a = np.linspace(0,2*np.pi,96,endpoint=False); fr = lambda a: sm(-.1,1,np.cos(a)); bk = lambda a: sm(0,1,-np.cos(a))
     head = lambda p: setattr(p,'W',np.eye(len(rig.names))[[rig.i['head']]].repeat(len(p.v),0)) or p
     if n==1:
-        hat = Hat(v,eye,lambda a: .16+.13*np.cos(a)+.05*fr(a),True); ph = hat.phi0(a); rn = rib_normal(); m = G.material('beanie',.95,color=(.013,.013,.015,1),normal=rn,nscale=1.0,two=True)
+        hat = Hat(v,eye,lambda a: .18+.14*np.cos(a)+.07*fr(a),True); ph = hat.phi0(a); rn = rib_normal(); m = G.material('beanie',.95,color=(.013,.013,.015,1),normal=rn,nscale=1.0,two=True)
         rows = []
-        for t in np.linspace(0,1,34): p = ph+(np.pi/2-ph)*t; rows.append(hat.at(a,p,.10+.05*sm(.05,.5,t)+.06*np.sin(np.pi*t)*bk(a)+.17*np.sin(np.pi*np.clip(t,0,1))**1.2*sm(0,.5,t)+.03*sm(.4,.9,t)))
+        for t in np.linspace(0,1,34): p = ph+(np.pi/2-ph)*t; rows.append(hat.at(a,p,.10+.05*sm(.05,.5,t)+.06*np.sin(np.pi*t)*bk(a)+.09*np.sin(np.pi*np.clip(t,0,1))**1.2*sm(0,.5,t)+.03*sm(.4,.9,t)))
         P = np.array(rows); P += (.02*noise3(P.reshape(-1,3)*2.2,7).reshape(P.shape[:2])*sm(1,.7,np.linspace(0,1,34))[:,None])[...,None]*norm(P-hat.c); put('beanie',head(grid(P,110,6)),m)
         prof = [(-.02,.03),(-.05,.10),(-.03,.17),(.06,.215),(.20,.235),(.34,.235),(.42,.20),(.45,.14),(.43,.08)]; put('cuff',head(grid(np.array([hat.at(a,ph+h/1.0,o*np.ones_like(a)) for h,o in prof]),110,4)),m)
     else:
@@ -255,13 +265,13 @@ def build(n, path):
     b = body(v,rig,np.unique(np.concatenate(hide))); cy = v[b.f].mean(1); ok = (cy[:,1]>5.6)|(np.abs(cy[:,0])>4.2); b.f, b.fuv = b.f[ok], b.fuv[ok]; put('skin',b,G.material('skin',.52,map=im,size=2048),0,1)
     e = fit(CAT['eyeMesh'],v,rig); l = comps(e); white = np.zeros(len(e.v),bool)
     for c in np.unique(l): white[l==c] = (l==c).sum()>260
-    put('eyes',only(e,white),G.material('eyes',.12,map=I(g['eyes']).convert('RGB'),color=(.80,.80,.82,1) if n==1 else (.72,.74,.78,1)))
+    put('eyes',only(e,white),G.material('eyes',.12,map=eye_picture(g['eyes']),color=(.82,.81,.80,1)))
     t = fit('proxies/teeth_teeth_base.pack',v,rig); l = comps(t); size = np.bincount(l); big = np.argmax(size); gum = only(t,(l==big)&(t.v[:,1]>my+.03)); put('gums',gum,G.material('gums',.35,map=I('teeth_teeth_base.png').convert('RGB'),size=512,color=(.8,.7,.7,1)))
     order = [c for c in dict.fromkeys(l.tolist()) if size[c]==63]; upper = order[16:]; tv = t.v.copy(); keep = np.isin(l,upper)
     for c in upper:
         k = l==c; mid = tv[k].mean(0); x = abs(mid[0]); s = g['buck']*sm(.13,.05,x); s2 = g['buck']*sm(.20,.10,x)*(x>.09)*.35; f = s+s2; top = tv[k][:,1].max(); tv[k] = np.c_[mid[0]+(tv[k][:,0]-mid[0])*(1+.16*s), top+(tv[k][:,1]-top)*(1+.42*f), tv[k][:,2]+f*(.035+.32*(top-tv[k][:,1]))]
     t.v = tv; put('teeth',only(t,keep),G.material('teeth',.22,color=(.80,.76,.66,1)),0,1)
-    put('lashes',fitf('eyelashes','eyelashes02'),G.material('lash',.8,map=I('eyelashes_eyelashes02.png'),alpha='BLEND',two=True,size=512)); put('brows',fitf('eyebrows',g['brow']),G.material('brow',.8,map=tint('eyebrows_'+g['brow']+'.png',g['browc']),alpha='BLEND',two=True,size=512))
+    put('lashes',fitf('eyelashes','eyelashes02'),G.material('lash',.8,map=I('eyelashes_eyelashes02.png'),color=(1,1,1,.45),alpha='BLEND',two=True,size=512)); put('brows',fitf('eyebrows',g['brow']),G.material('brow',.8,map=tint('eyebrows_'+g['brow']+'.png',g['browc']),alpha='BLEND',two=True,size=512))
     G.save(path); tri = sum(G.acc[m['primitives'][0]['indices']]['count'] for m in G.meshes)//3; print('guy',n,round(os.path.getsize(path)/1e6,1),'MB',tri,'triangles')
 def cy_(v,p): return v[p.f].mean(1)
 def CubicPts(p, n):
