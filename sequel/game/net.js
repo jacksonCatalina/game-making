@@ -1,7 +1,7 @@
 // Playing from two different houses. One computer runs the whole game and shows it to the other one; the other one just sends back his buttons.
 // Nothing in here touches the internet until somebody presses "Play online".
 import {el, $, run, screen, toast, pick} from './ui.js'; import * as pads from './pads.js'; import {fx, tap, wake, pauseAll} from './audio.js';
-const VER = '1.1', SAFE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', ID = c => 'bluegills2-' + c.toLowerCase(), code = () => [...crypto.getRandomValues(new Uint8Array(6))].map(n => SAFE[n % SAFE.length]).join('');
+const VER = '1.2', SAFE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', ID = c => 'bluegills2-' + c.toLowerCase(), code = () => [...crypto.getRandomValues(new Uint8Array(6))].map(n => SAFE[n % SAFE.length]).join('');
 const opts = () => ({debug: 0, ...(window.NETOPT || {})});   // tests point this at their own little server
 export const net = {role: '', code: '', on: false, ping: 0}; export const dbg = () => call?.peerConnection; let peer = null, conn = null, call = null, media = null, snd = null, seen = 0, stopBeat = 0, lastN = -1, lastTap = 0;
 const lib = () => window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'lib/peerjs.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });

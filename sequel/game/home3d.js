@@ -282,5 +282,6 @@ export function dress(s) {
   swap('soft_pack', () => finder('soft_pack')); swap('flasher_box', () => finder('flasher_box', [[.06, .05, -.14], [.17, .012, -.13], [.22, .012, -.02], [.235, .012, .12], [.262, .01, .225], [.27, -.05, .24], [.27, -.42, .24]])); for (const n of ['support_pole', 'glow_tape']) s.getObjectByName(n)?.removeFromParent();
   mood(s); s.userData.dressed = true; return s;
 }
+export const outsideOf = k => ({clam: clamOutside, castle: castleOutside})[k]?.() || shackOutside();
 export const outside = () => ({clam: clamOutside, castle: castleOutside})[STYLE]?.() || shackOutside();
 export function install() { sheetTex('clam3d'); sheetTex('home3d'); globalThis.makeRod = rod; globalThis.makeChair = chair; }
