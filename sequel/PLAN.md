@@ -124,6 +124,12 @@ Either player can pick Tom in place of Jackson or Sam in Guys' Night, the Ice Cl
 13. **Shack Shake.** The heater's tipping, the ice is popping, hold everything up.
 14. **Runaway Shack.** Wind takes it. Both of you hang on and steer.
 
+**Tim's games**
+- **Hug Dodge.** He's coming in, arms open. Duck, or get stuck to him like Velcro.
+- **Lost in Tim.** He's got your lure, your keys or your phone in there somewhere. Find it before he starts laughing.
+
+Tim is also good to have around: sit by him and you warm up like he's a heater. The catch is hair in your beer, your bait and your fish finder.
+
 **The Mayor's games**
 - **Tax Dodge.** Hide the beers before the recliner gets there.
 - **The Debate.** Pick the dumbest answer that gets the crowd cheering. Dodge the tater tots.
@@ -225,6 +231,7 @@ New running bit: **"Wait till you see THIS."** He brings out something worse eve
 | Uncle Skeeter | Three teeth, bathrobe, raccoon, mystery jerky. |
 | Roundhouse crew | Hockey helmets, blaze orange, walk in curves, steal your stuff. |
 | Pastor Rick | Quick gag only, a few seconds, and not every night. Shows up uninvited, blesses your hole, stands too close. Jackson and Sam get uncomfortable and stare at the ice till he leaves. No mini game, no story. |
+| Tim | Snowpant bibs, trapper hat, no shirt, hair everywhere. Never cold, always steaming. Hugs everybody. Sheds. Finds things in there: lures, a bobber, your missing keys. Says he's "wearing a sweater." |
 | **Mayor Wayne** | Elected himself Mayor of the Ice. Beer can crown, plunger scepter, one bowling shoe, rides a motorized recliner on skis. See 9b. |
 | The Leech Lady | Names every leech. Asks how they're doing. |
 
