@@ -53,7 +53,7 @@ function ready() {                                    // targets the right size,
 function finish(cam, hs) { aoM.uniforms.hs.value = hs; aoM.uniforms.ip.value.copy(cam.projectionMatrixInverse); aoM.uniforms.pr.value = cam.projectionMatrix.elements[5]; comp.uniforms.nf.value.set(cam.near, cam.far); R.setRenderTarget(rtA); qs.render(R); R.setRenderTarget(null); C.render(); }
 export function fancy(scene, cam) {                  // draws one frame with the good stuff on
   if (!ready()) return R.render(scene, cam); let m = false; if (g.level > 2 && det) m = det.ultra.pre(R, scene, cam, rt.width, rt.height); if (m) R.shadowMap.autoUpdate = false;   // the mirror already drew this frame's shadows
-  { const b = g.level > 2 && det?.ultra.bright(scene.name); bloom.strength = b ? .13 : .3; bloom.threshold = b ? 1.6 : 1; } R.setRenderTarget(rt); R.clear(); R.render(scene, cam); if (m) R.shadowMap.autoUpdate = true; finish(cam, 0);
+  { const b = g.level > 2 && det?.ultra.bright(scene.name); const o = /^(ice|out)$/.test(scene.name); bloom.strength = b ? .1 : o ? .17 : .28; bloom.threshold = b ? 1.7 : o ? 1.45 : 1.1; } R.setRenderTarget(rt); R.clear(); R.render(scene, cam); if (m) R.shadowMap.autoUpdate = true; finish(cam, 0);
 }
 export function half(i, scene, cam) {                // two people, one screen: same treatment for each side
   if (g.level < 3 || !ready()) return false; const w = rt.width >> 1; rt.viewport.set(i * w, 0, w, rt.height); rt.scissor.copy(rt.viewport); rt.scissorTest = true; R.setRenderTarget(rt); R.clear(); R.render(scene, cam); rt.viewport.set(0, 0, rt.width, rt.height); rt.scissor.copy(rt.viewport); rt.scissorTest = false;

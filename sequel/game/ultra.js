@@ -42,7 +42,7 @@ snow*=mix(vec3(1.),clamp(pic*1.2,.35,1.1),.35);
 #endif
 
 #endif
-snow*=mix(vec3(1.),vec3(.8,.88,1.),uL)*uK;snow*=mix(vec3(1.),vec3(.58,.66,.82),smoothstep(6.,34.,length(p-uTc.xy))*uL);
+snow*=mix(vec3(1.),vec3(.95,.98,1.04),uL)*uK*1.08;snow*=mix(vec3(1.),vec3(.58,.66,.82),smoothstep(6.,34.,length(p-uTc.xy))*uL);
 if(gI>.003){vec2 k=-gV.xz/max(gV.y*1.35,.22);float c=0.,b=0.;for(int i=0;i<6;i++){float f=float(i)/6.;vec2 q=p+k*f*.16;c+=(texture2D(uN,q*.085).b+.55*texture2D(uN,q.yx*.23+.4).b)*(1.-f)*(1.-f);}
 b=texture2D(uN,(p+k*.05)*.55).a*.8+texture2D(uN,(p+k*.16)*.4+.3).a*.45;b*=smoothstep(.35,.8,nB.r);
 vec3 ice=mix(vec3(.012,.045,.075),vec3(.05,.17,.22),smoothstep(.2,1.,texture2D(uN,(p+k*.3)*.12).r));

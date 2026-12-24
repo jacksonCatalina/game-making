@@ -7,7 +7,7 @@ const tex = f => new Promise(ok => TL.load(base + f, t => { t.colorSpace = THREE
 const rim = {value: new THREE.Color('#ffd9b0')};
 export function paint(map, side = THREE.FrontSide) { // soft painterly light with a warm edge, like the pictures
   const m = new THREE.MeshStandardMaterial({map, roughness: .92, metalness: 0, side, envMapIntensity: .9});
-  m.onBeforeCompile = s => { s.uniforms.rimC = rim; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 rimC;').replace('#include <opaque_fragment>', `float rf=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.);outgoingLight+=diffuseColor.rgb*(.10+rf*.55*rimC);\n#include <opaque_fragment>`); };
+  m.onBeforeCompile = s => { s.uniforms.rimC = rim; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 rimC;').replace('#include <opaque_fragment>', `float rf=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.);outgoingLight+=diffuseColor.rgb*(rf*.24*rimC);\n#include <opaque_fragment>`); };
   return m;
 }
 // Shoulders: the packed weights let the arms drag the ribs and the jacket along. Redraw them when a person loads:

@@ -3,7 +3,7 @@ import {iceMat} from './shore.js';
 import {rideK} from './map.js';
 import * as THREE from 'three';
 import {S, G, R, cam, actors, model, put, follow, quake, setStage, ticks, nightLights, envDim, pineGeo, snowfall, live} from './world.js';
-import {fx, play} from './audio.js'; import {motor} from './engine.js'; import {runThing, shanties, cop as copBody, house} from './old3d.js';
+import {fx, play} from './audio.js'; import {motor} from './engine.js'; import {runThing, shanties, cop as copBody, house, hall as hallway, hallEnd} from './old3d.js';
 const std = (c, r = .8, o = {}) => new THREE.MeshStandardMaterial({color: c, roughness: r, ...o}), M = (g, G, m, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1]) => { const o = new THREE.Mesh(G, m); o.position.set(...p); o.rotation.set(...r); o.scale.set(...s); g.add(o); return o; };
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, n = 16) => new THREE.CylinderGeometry(a, b, h, n);
 const canvasTex = (w, h, f, rx, ry) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -12,17 +12,15 @@ const sign = (t, w, h, bg = '#f2b632', fg = '#111') => { const c = document.crea
 const OBJ = {
   bean: g => .34};
 const proto = {}; function thing(k) { const v = k === 'shanty' ? k + (Math.random() * shanties | 0) : k, p = proto[v] ??= (() => { const g = new THREE.Group(); g.userData.r = runThing(v, g) ?? OBJ[k](g); envDim(g); return g; })(); const c = p.clone(); c.userData = {k, r: p.userData.r}; return c; }
-let built = false, sets = {}, copCar, fork;
+let flakes, built = false, sets = {}, copCar, fork;
 export function buildRun() {
-  if (built) return; built = true; const sc = S.run; sc.userData.moon = nightLights(sc, {h: 1.15, m: 1.5, near: 22, far: 80}); snowfall(sc, 420, 18);
+  if (built) return; built = true; const sc = S.run; sc.userData.moon = nightLights(sc, {h: 1.15, m: 1.5, near: 22, far: 80}); flakes = snowfall(sc, 420, 18);
   const road = sets.drive = new THREE.Group(), snowT = () => canvasTex(128, 128, (x, w, h) => speck(x, w, h, '#dbe5f0', 260, ['#cbd8e8', '#eef4fb', '#c3d2e4']), 24, 30);
   const rt = canvasTex(256, 256, (x, w, h) => { speck(x, w, h, '#3f4756', 700, ['#4a5262', '#383f4d', '#8f9bb0', '#525b6c']); x.fillStyle = 'rgba(225,235,247,.7)'; x.fillRect(0, 0, 16, h); x.fillRect(w - 16, 0, 16, h); x.fillStyle = '#e8b52c'; x.fillRect(w / 2 - 5, 20, 10, 120); }, 1, 22);
   const plane = (w, t, y) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 130), std('#fff', .95, {map: t})); m.rotation.x = -Math.PI / 2; m.position.set(0, y, -50); return m; };
   const s1 = snowT(), s2 = snowT(), ice = canvasTex(256, 256, (x, w, h) => { speck(x, w, h, '#cfdfee', 500, ['#bcd2e6', '#e4eef8', '#a9c5dd']); x.strokeStyle = 'rgba(120,165,200,.55)'; x.lineWidth = 2; for (let i = 0; i < 9; i++) { x.beginPath(); let a = Math.random() * w, b = Math.random() * h; x.moveTo(a, b); for (let j = 0; j < 5; j++) x.lineTo(a += Math.random() * 60 - 30, b += Math.random() * 60 - 30); x.stroke(); } }, 9, 11);
   road.add(plane(120, s1, -.02), plane(8.4, rt, 0)); road.userData.tex = [[s1, 30], [rt, 22]]; const lake = sets.sled = new THREE.Group(); const lk = iceMat(); for (const q of [lk.map, lk.roughnessMap]) { q.repeat.set(5, 6); q.offset.set(.2, 0); } const lm = plane(120, ice, 0); lm.material = lk; lake.add(lm); lake.userData.tex = [[lk.map, 6], [lk.roughnessMap, 6]];
-  const hall = sets.puke = new THREE.Group(), ft = canvasTex(128, 128, (x, w, h) => { speck(x, w, h, '#25303b', 200, ['#2d3a47', '#1d2730']); x.fillStyle = '#18202a'; x.fillRect(0, 0, w, 3); }, 3, 60), wt = canvasTex(256, 128, (x, w, h) => { x.fillStyle = '#2767b8'; x.fillRect(0, 0, w, h); x.strokeStyle = '#123a72'; x.lineWidth = 5; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h); x.moveTo(w, 0); x.lineTo(0, h); x.stroke(); x.fillStyle = '#0d2b57'; x.fillRect(0, 0, 9, h); }, 34, 1);
-  const f = plane(3.4, ft, 0); hall.add(f); for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(130, 2.6), std('#fff', .8, {map: wt, side: 2, emissive: '#1b4a8c', emissiveIntensity: .35, emissiveMap: wt})); w.position.set(s * 1.7, 1.3, -50); w.rotation.y = s * -Math.PI / 2; hall.add(w); } M(hall, box(3.5, .05, 130), std('#0f2f60'), [0, 2.6, -50]); hall.userData.tex = [[ft, 60], [wt, 34, 1]];
-  const door = hall.userData.end = new THREE.Group(); M(door, box(3.5, 2.7, .1), std('#123a72'), [0, 1.3, -.1]); M(door, box(1.5, 2.1, .1), new THREE.MeshBasicMaterial({color: '#dfeeff'}), [0, 1.05, 0]); M(door, box(1.3, .4, .05), sign('PUKE HERE', 1.3, .4), [0, 2.32, .03]); hall.add(door);
+  const hall = sets.puke = new THREE.Group(), hw = hallway(); hall.add(hw); hall.userData.tex = [[{offset: {set x(v) { hw.position.z = v * 8; }}}, 130 / 8, 1]]; const door = hall.userData.end = new THREE.Group(); hallEnd(door); hall.add(door);
   const home = road.userData.end = new THREE.Group(); house(home); const home2 = home.clone(); lake.userData.end = home2; road.add(home); lake.add(home2);
   copCar = new THREE.Group(); copBody(copCar);
   const pg = pineGeo(); for (const k of ['drive', 'sled']) { const L = sets[k].userData.side = []; for (let i = 0; i < 26; i++) { const p = pg.clone(); p.scale.setScalar(.9 + Math.random() * .8); p.userData.d = i * 3.7; p.position.x = (i % 2 ? 1 : -1) * ((k === "drive" ? 7 : 26) + Math.random() * 9); sets[k].add(p); L.push(p); } }
@@ -34,7 +32,7 @@ const CFG = {
   sled: {len: 520, v: 17.5, half: 5.4, hp: 3, gap: 14, first: 40, things: ['shanty', 'crack', 'stump', 'crack', 'snowman', 'shanty'], me: .55, lag: 2.1, title: "RANDY SAID SHE 'PULLS A LITTLE LEFT'"}};
 export const runInput = {x: 0, down: false, key: 0, mash: 0};
 export async function run(kind, who, drunk, hud) {
-  buildRun(); const c = {...CFG[kind], len: CFG[kind].len * (kind === 'puke' ? 1 : rideK())}, sc = S.run, set = sets[kind], P = new THREE.Group(); sc.add(P); for (const k in sets) sets[k].visible = k === kind; let back = null, rider = [];
+  buildRun(); const c = {...CFG[kind], len: CFG[kind].len * (kind === 'puke' ? 1 : rideK())}, sc = S.run, set = sets[kind], P = new THREE.Group(); sc.add(P); for (const k in sets) sets[k].visible = k === kind; flakes.visible = kind !== 'puke'; let back = null, rider = [];
   const name = 'stand' + (who + 1);
   if (kind === 'puke') { const a = await put(name, 'run', 0, 0, Math.PI, 0, 'run'); a.o.visible = true; P.userData.a = a; }
   else if (kind === 'drive') { const t = G.truck; back = {o: t, p: t.parent, pos: t.position.clone(), r: t.rotation.clone()}; t.position.set(0, 0, 0); t.rotation.set(0, Math.PI, 0); P.add(t); t.visible = true; }
