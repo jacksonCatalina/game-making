@@ -1,5 +1,5 @@
 // Wives' night out: Nikki and Kieran go fishing, Jackson and Sam "watch" the girls, and Grandma Temu calls with updates.
-import * as W from './world.js'; import {el, $, wait, scene, say, slam, bubble, rnd, clamp, look} from './ui.js'; import * as T from './data.js'; import {fx, play, music, mumble} from './audio.js'; 
+import * as W from './world.js'; import {el, $, wait, scene, say, slam, bubble, rnd, clamp, look} from './ui.js'; import * as T from './data.js'; import {fx, play, music, mumble, band} from './audio.js'; 
 const {THREE, S, put, clear, shot, actors} = W, G_ = 'grandma', GM = 'grandma_mad';
 export const wives = {on: false};
 // {J} and {S} are the husbands, so the name swap below leaves them alone
@@ -43,7 +43,7 @@ const LINES = [[/a real human wife/g, 'somebody’s grandmother'], [/[Tt]he two 
 export const sw = t => { for (const [a, b] of LINES) t = t.replace(a, b); return t; };
 const KEYS = {sit1: 'w_sit1', sit2: 'w_sit2', stand1: 'nikki', stand2: 'kieran', cheer1: 'w_cheer1', cheer2: 'w_cheer2', hold1: 'w_hold1', hold2: 'w_hold2', gun1: 'w_gun1', gun2: 'w_gun2', fall1: 'w_fall1', fall2: 'w_fall2'};
 export async function setWives(on) {
-  on = !!on; if (wives.on === on) return; for (const k in D) fill(T[k], on ? D[k] : OLD[k]); wives.on = on; look.f = on ? sw : null; look.who = on ? {jackson: 'nikki', sam: 'kieran'} : null; document.body.classList.toggle('gals', on); await W.recast(on ? KEYS : null);
+  on = !!on; if (wives.on === on) return; for (const k in D) fill(T[k], on ? D[k] : OLD[k]); wives.on = on; look.f = on ? sw : null; look.who = on ? {jackson: 'nikki', sam: 'kieran'} : null; document.body.classList.toggle('gals', on); await W.recast(on ? KEYS : null); band(on);
 }
 // ---- the house, under new management ----
 const kidsAt = (a, b) => Promise.all([put('indy', 'home', a[0], a[1], a[2] || 0, 0, a[3] || 'cheer'), put('ivy', 'home', b[0], b[1], b[2] || 0, 0, b[3] || 'cheer')]);
