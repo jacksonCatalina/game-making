@@ -93,7 +93,7 @@ const d = (...a) => a, leg = {lL: d(.13, -1, .04), lR: d(-.11, -1, .0), sL: d(.0
 const seat = {lL: d(.5, -.13, 1), lR: d(-.5, -.13, 1), sL: d(.05, -1, .06), sR: d(-.05, -1, .06), oL: d(.4, 0), oR: d(-.4, 0), y: -1, hip: .12};
 const kneeL = {pL: d(-.15, -1, .1), hL: ['knee', -.035, .012, .012], eL: d(.9, -.1, -.35), wL: .9, cL: .55, bL: .55}, kneeR = {pR: d(.15, -1, .1), hR: ['knee', .035, .012, .012], eR: d(-.9, -.1, -.35), wR: .9, cR: .55, bR: .55};
 const armsDown = {aL: d(.3, -1, -.04), aR: d(-.3, -1, -.04), fL: d(.12, -1, .3), fR: d(-.12, -1, .3), cL: .5, cR: .5};
-export const GRIP = { along: .31, out: .034, z: -.010, th: [.55, .3, -.2] }, CANS = new Set(['drink', 'sitdrink', 'gulp', 'toast']);
+export const ROD = {sign: 1, along: .55, out: .022, z: 0}, GRIP = { along: .31, out: .034, z: -.010, th: [.55, .3, -.2] }, CANS = new Set(['drink', 'sitdrink', 'gulp', 'toast']);
 export const POSE = {
   apose: null,
   stand: {...leg, ...armsDown, side: .01},
@@ -167,7 +167,7 @@ export const LIFT = {rest: .02, max: .5, k: .55, soft: .15, arm: .02};
 const HALF = [['elH', 'fore'], ['shH', 'arm'], ['knH', 'shin'], ['hpH', 'leg']], qCl = Q(), shN = V();
 const FACE = {yell: 'yell', rant: 'yell', cheer: 'glad', laugh: 'glad', cry: 'cry', fear: 'yell', gulp: 'blink', sick: 'sick', puke: 'yell', out: 'blink', sad: 'sad', punch: 'yell', drink: 'blink'};
 const ALT = {cry: ['sad', 'yell'], sad: ['sick'], sick: ['sad'], talk: ['yell'], laugh: ['yell'], glad: ['yell']};
-const qa = Q(), qb = Q(), qc = Q(), qd = Q(), va = V(), vb = V(), vc = V(), vd = V(), ve = V(), eu = new THREE.Euler(), Z = V(0, 0, 1), Y = V(0, 1, 0), X = V(1, 0, 0);
+const qR = Q(), qI = Q(), q2x = Q(), qa = Q(), qb = Q(), qc = Q(), qd = Q(), va = V(), vb = V(), vc = V(), vd = V(), ve = V(), eu = new THREE.Euler(), Z = V(0, 0, 1), Y = V(0, 1, 0), X = V(1, 0, 0);
 export async function person(id, tall = 1.78) {
   const T = await load(id), h = T.h, bones = h.bones.map(n => { const b = new THREE.Bone(); b.name = n; return b; }); const at = h.jo.map(j => V(...j)), B = {}; bones.forEach((b, i) => { B[b.name] = b; const p = h.par[i]; b.position.copy(at[i]); if (p >= 0) { b.position.sub(at[p]); bones[p].add(b); } });
   const inner = new THREE.Group(), o = new THREE.Group(), fm = T.body.clone(); fm.onBeforeCompile = T.body.onBeforeCompile; fm.map = T.faces.rest; const mesh = new THREE.SkinnedMesh(T.g, [T.body, fm]); mesh.castShadow = true; mesh.frustumCulled = false; mesh.add(bones[0]); mesh.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones)); inner.add(mesh); o.add(inner); inner.scale.setScalar(tall);
@@ -187,7 +187,7 @@ export async function person(id, tall = 1.78) {
     for (const i of h.rim) { mesh.getVertexPosition(i, va); const x = (va.x - mid) / half, b = Math.floor((Math.abs(x) - .75) / .1); if (b < 0 || b > 7) continue; const t = top[x > 0 ? 'L' : 'R']; if (va.y > t[b]) t[b] = va.y; }
     const g = top.L.map((v, b) => v - top.R[b]).filter(v => Math.abs(v) < .1); return g.length ? g.reduce((a, b) => a + b, 0) / g.length : 0; };
   const P = {id, o, inner, mesh, B, J, shape: S, tall, pose: 'stand', mood: 'idle', talk: 0, quick: 9, phase: Math.random() * 9, faceName: 'rest', faceLock: null, over: null, seatY: null, blinkAt: 1 + Math.random() * 3,
-    face(f) { P.faceLock = f; }, hand(s = 'R') { if (!sock[s]) { // a spot in the palm for a can: along the hand, out from the palm, a bit toward the little finger
+    face(f) { P.faceLock = f; }, fist(v) { const f = v.copy(J.htR).sub(J.wrR), L = f.length(); f.normalize(); const nx = -f.y, ny = f.x, n = Math.hypot(nx, ny) || 1; v.multiplyScalar(ROD.along * L); const out = (id === 'coat' ? -.01 : ROD.out) * L / .115; v.x += nx / n * out; v.y += ny / n * out; v.z += ROD.z; B.handR.updateWorldMatrix(true, false); return B.handR.localToWorld(v); }, hand(s = 'R') { if (!sock[s]) { // a spot in the palm for a can: along the hand, out from the palm, a bit toward the little finger
       const g = sock[s] = new THREE.Group(), w = J['wr' + s], t = J['ht' + s], m = s === 'L' ? 1 : -1, f = t.clone().sub(w), L = f.length(); f.normalize(); const N = new THREE.Vector3(m * f.y, -m * f.x, 0).normalize(), k = L / .115;
       g.position.copy(f).multiplyScalar(GRIP.along * L).addScaledVector(N, GRIP.out * k); g.position.z += GRIP.z * k;
       g.quaternion.setFromUnitVectors(Y, Z); g.scale.setScalar(1 / tall); g.userData.dir = f.clone(); B['hand' + s].add(g); } return sock[s]; },
@@ -221,6 +221,8 @@ export async function person(id, tall = 1.78) {
         if (B['thmb' + s] && J['tt' + s]) { // the thumb: relaxed, over the fingers in a fist, or along the side of a can
           const c = Math.min(1.2, cur['c' + s]), f = rest['f' + s], u = va.copy(J['tt' + s]).sub(J['tb' + s]).normalize(), can = CANS.has(p.pose) || p.grip === s, T = can ? GRIP.th : [.35, .62, -.62], q = can ? 1 : Math.min(1, Math.max(0, (c - .55) / .5));
           vb.copy(f).multiplyScalar(T[0]); vb.x += m * f.y * T[1]; vb.y -= m * f.x * T[1]; vb.z += T[2]; vb.normalize(); vb.lerp(u, 1 - q).normalize(); qd.setFromUnitVectors(u, vb); B['thmb' + s].quaternion.slerp(qd, k); }
+        // a rod in the hand: turn the fist so the handle runs through it, whatever the arm is doing
+        if (s === 'R' && P.rod && P.pose === 'sitrod') { const f = vd.copy(J.htR).sub(J.wrR).setZ(0).normalize(); P.rod.getWorldQuaternion(qR); inner.getWorldQuaternion(qI).multiply(qt).invert(); const z = va.set(0, 0, 1).applyQuaternion(qI.multiply(qR)).multiplyScalar(ROD.sign); vb.copy(F).addScaledVector(z, -F.dot(z)).normalize(); frame(vb, z, qR); frame(f, Z, qI); qR.multiply(qI.invert()); B.handR.quaternion.copy(q2x.copy(qb).multiply(B.foreR.quaternion).invert().multiply(qR)); }
         for (const [h, f] of HALF) if (B[h + s]) B[h + s].quaternion.identity().slerp(B[f + s].quaternion, .5);
       }
       inner.rotation.set(cur.flat * Math.PI / 2, 0, cur.roll); inner.position.set(0, Math.abs(cur.flat) * tall * .1, cur.flat * -tall * .45);
