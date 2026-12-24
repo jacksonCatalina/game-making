@@ -1,0 +1,301 @@
+# Brews and Bluegills 2: the plan
+
+Working title: **Brews and Bluegills 2: Thin Ice, Thinner Excuses**
+Tagline: "Honey, it's the LAST time. This year."
+
+Status: planning and pictures only. No models or code until Jackson says **start**.
+Game 1 is not touched. The sequel is a separate copy in its own folder with its own link.
+
+## Rule for every model: style from the pictures, facts from the real thing
+
+The pictures in `refs/` were made by AI and get details wrong (the truck changes between pictures, the shack is off). Copy the **look** from them: chunky shapes, painted textures, colors, faces. Get the **facts** from Jackson's photos and the game 1 models. If they disagree, the real thing wins.
+
+| Thing | What's correct |
+|---|---|
+| The Black Pearl | The game 1 truck: same body, grille, cab, bed and wheels. One truck, the same in every scene. |
+| Ice shack | The real blue Clam from the photos and game 1: hub shape, black corners and roof, windows, door, poles inside, two holes, foam floor mats. |
+| Tom's Jiffy | White and yellow, laid out like game 1. |
+| Fish finder | The real Vexilar in its blue bag, dial and knobs as in the photo. |
+| Heater, chairs, cooler, sled, rods | Game 1 versions, restyled. |
+| Stump Lake Liquor | The photo: log siding, sign, roof shape. |
+| Roundhouses | The photo: pale blue siding, flat round roof, upstairs deck. |
+| Bean and Charlie | The photos: markings, ears, build. |
+| The people | The photos first, then the cards. |
+| Fish | Real markings and fins for each kind. |
+
+Every model gets checked next to its photo or game 1 model before it goes in.
+
+---
+
+## 1. What makes it better than game 1
+
+1. **No two nights are the same.** Every night deals a different hand of visitors, calls, disasters and side trips.
+2. **Way more to say.** The dialogue was the hit, so it is a main feature (section 8).
+3. **A living lake.** Neighbors, a tournament, a town to visit, and things you buy that come back to bite you.
+4. **One look.** Chunky TF2-style models for everything, made from the cards in `refs/`.
+5. **Fair.** Losing is somebody's fault, not bad luck. Both losing is rare.
+
+### Rules carried over
+- Two players: pass one phone, or two controllers on a computer. No solo mode.
+- Phone, tablet and computer. Skip button on every scene.
+- Hell and damn are the strongest words.
+- Any strong advantage costs something equal, or has to be earned.
+- Text stays up long enough to read.
+
+---
+
+## 2. Modes on the main menu
+
+| Mode | What it is | Length |
+|---|---|---|
+| **The Guys' Night** | The main game, bigger. Jackson vs Sam. | 20-30 min |
+| **The Wives' Night** | Nikki vs Kieran. Grandma babysits. The guys wreck the house. | 20-30 min |
+| **Rice Lake Ice Classic** | Fishing tournament against the redneck neighbors. | 25 min |
+| **Marketplace Addiction** | Both of you are hooked. See section 5. | 20 min |
+| **Grandma's Long Island** | Grandma Temu thought it was iced tea. Keep her alive until bedtime. | 8 min |
+| **Party Pack** | Pick any mini games, best of 3, 5 or 7. | You choose |
+| **Quick Night** | One round, one visitor, one drive home. | 8 min |
+
+Extras: Trophy Wall, Ending Book (shows how many you've found), Lake Neighbors book, Songs, Settings.
+
+---
+
+## 3. How a Guys' Night goes
+
+1. **Get out of the house.** Ask the wives (new questions). Some nights **Grandma Mary** corners you at the door.
+2. **One stop in town.** Pick from the map: Stump Lake Liquor, the bait shop, the roundhouses, or a Marketplace pickup.
+3. **Drive onto the ice.** Listen to the ice, dodge the cracks, pick a spot.
+4. **Tom's Jiffy.** Now it fights back.
+5. **Fishing rounds.** Drinks, pee, calls and texts, like game 1. Between turns the lake deals an **event card**: a visitor, a disaster, or a favor.
+6. **Beer run (optional).** One drives, the other keeps fishing. More drinks, but you can get caught, stuck, or come back to a missing shack.
+7. **Last call.** One big final event, picked by how the night went.
+8. **The way home**, the **Temu door**, the **homecoming**, then an ending and awards.
+
+### Making it harder to both lose
+- Passing out costs that player the night, not both. The other one drags them home on the sled for a shot at winning.
+- A wrecked ride home becomes a **walk of shame** mini game: whoever gets there first still wins.
+- Ignoring the wives gets a warning at half, then a **grovel** chance at the door. Only a failed grovel hurts, and only the one who ignored them.
+- You both lose only when both of you mess up on your own. Target: under 1 night in 12, checked with bot games.
+
+---
+
+## 4. Mini games
+
+### Back from game 1, with a twist
+| Game | The twist |
+|---|---|
+| Chug race | Pick your style: chug, shotgun, waterfall. Rednecks can join. |
+| Cart fill | A stranger is after the same last case. |
+| Tom's Jiffy | It can run away across the ice with you on it. |
+| Arm wrestling | Big Lorna is now an option. She should not be. |
+| Pissing match | Wind. Also targets. |
+| Puke run | People in the way. |
+| Sled ride home | New roads, plow chase, short cuts across the lake. |
+| Temu door | More junk, and the wives hear every sound. |
+
+### New on the lake
+1. **Warden Fight.** First-person fist fight. Dodge the whistle, block the ticket pad, uppercut.
+2. **Tip-Up Panic.** Six flags, two guys, slick ice.
+3. **Truck Pull.** Get Duane's truck out before it sinks. Tug the rope in rhythm.
+4. **The Knutson Message.** Carry messages between twins who don't talk. Get a word wrong and it's war.
+5. **Gary's Gadgets.** Pull the right plug before your fish finder dies.
+6. **Raccoon Chase.** Skeeter's raccoon has your phone and is texting your wife.
+7. **Mystery Jerky.** Pick a piece: power or disaster.
+8. **Roundhouse Heist.** They took your cooler. Sneak it back. They can only see in curves.
+9. **Shack Drag Race.** Ice shacks with motors. No brakes.
+10. **Bowling on Ice.** Frozen turkeys, beer can pins.
+11. **Hotdish Brawl.** Food fight with tater tots.
+12. **Spear Shack.** Something huge swims by. One throw each.
+13. **Shack Shake.** The heater's tipping, the ice is popping, hold everything up.
+14. **Runaway Shack.** Wind takes it. Both of you hang on and steer.
+
+### New at home and in town
+15. **Escape Grandma Mary.** She will not stop talking. Nod at the right time, find a gap, back toward the door. Miss it and you lose an hour. Miss it twice and you don't get to go fishing: that's its own ending.
+16. **The Creepy Dolls.** Ivy calls Sam. Grandpa's dolls are on the ceiling. Talk her through it with a flashlight: they only move when you aren't looking.
+17. **Peanut Cleanup.** Nikki calls: Peanut peed on the carpet. Tell her the right thing in the right order.
+18. **Drunk Grandma.** See section 6.
+19. **Diaper Dodge.** The girls are throwing it. Grandma is the target. Duck.
+20. **Dog Court.** Ivy hit the dogs. Bean and Charlie are the jury. You defend or prosecute.
+21. **Aquafest Flashback.** Dunk tank at the summer festival. Because somebody brought it up.
+22. **Bar Dice.** At the supper club, against locals who cheat.
+23. **Meat Raffle.** Pick your paddle. Win a ham. The ham matters later.
+
+### Final events
+24. **Alex Peterson, Final Boss.** About 1 night in 20. He comes out of the dark super drunk on a snowmobile, straight at the shack. Throw PVC pipe to knock him off line. Three passes, faster each time.
+25. **The Big One.** The lake's legend bites both lines at once.
+26. **The Bust.** Warden, wives and Grandma all arrive together. Hide the evidence.
+
+---
+
+## 5. Marketplace
+
+Your phone has a Marketplace feed all night. Things you buy show up later and **start something**. Buying is a gamble: you see a bad photo, a price and a lie.
+
+| You buy | What it starts |
+|---|---|
+| "Ran when parked" snowmobile | Race, or it catches fire |
+| Potato gun, "lightly used" | Potato Gun Duel with the roundhouse crew |
+| Box of fireworks, wet | Light One and Run |
+| Inflatable hot tub | Hot Tub on Ice: keep it from melting through |
+| Taxidermy badger, "not moving" | It was sleeping. Badger in the Shack. |
+| Karaoke machine | Sing-off for the whole lake |
+| Used Zamboni | Zamboni Joust |
+| Mechanical bull | Eight Seconds |
+| Trampoline | Ice Trampoline: grab beers in the air |
+| Snow cannon | Snowball War |
+| Police scanner | Hear the warden coming, but you can't stop listening |
+| Turkey fryer | Don't Burn the Shack Down |
+| Haunted doll, "free, please" | It's now one of Grandpa's |
+| Metal detector | Lost Treasure: find what fell off the bridge |
+
+**Grandpa buys too.** Mostly ice shacks. "It's for Indy." She has eleven. New shacks keep turning up in the yard, on the lake and on the roof, and you can borrow them: each one has a perk and a problem.
+
+### Mode: Marketplace Addiction
+Both players are hooked. You start with $200 and a normal life.
+- **Doomscroll:** listings fly past. Slam BUY first. Some are scams, some are your own stuff that your wife listed.
+- **Haggle:** lowball face-off with Randy. Push too far and he walks.
+- **The Pickup:** meet a stranger in a gas station lot. Sketchy or nice?
+- **Use it:** whatever you bought becomes the next mini game.
+- **Hide it:** get it in the garage before your wife sees. The pile gets taller every round.
+- **The itch:** a meter climbs whenever you aren't buying. At the top, you buy the next thing blind.
+- **Win:** flip the most money, or own the dumbest pile. Lose: your wife sells YOU. "Runs okay. Needs work. You haul."
+
+---
+
+## 6. Grandma's Long Island (mode, and a rare event)
+
+Grandma Temu drank a Long Island iced tea. "It's just TEA, honey."
+- One player **is** Grandma, wobbling toward trouble. The other tries to keep up. Then swap.
+- She goes for: the roof, the thermostat, a karaoke mic, ordering 400 things online, riding Bean, calling her ex-boss.
+- Lampshade, ladder, leaf blower. Keep breakables standing and get her to the couch.
+- The girls help. The girls do not help.
+- **The Eyebrows:** she dyes her own eyebrows. They come out huge, and get bigger every time you see her that night. Nobody is allowed to mention it. A choice pops up. Do not mention it.
+- In a normal night it can happen on a phone call: you talk Nikki or Kieran through it.
+
+## 7. Grandpa (Tom) and the basement
+
+New running bit: **"Wait till you see THIS."** He brings out something worse every night.
+- Dolls. The stuffed possum's wife. A cannon. A tuba. A 1974 snowmobile suit that still has a sandwich in it. A homemade periscope. A jar labeled DO NOT. A second, smaller Tom made of wood.
+- Each one is a dumb bet, a power, or a problem. He always has cash.
+- **Outfit 1:** red-sleeve hoodie, plaid pajama pants, cash.
+- **Outfit 2, "the good stuff":** full-length shaggy fur coat over long red underwear, coonskin cap, ski goggles, gold chain, bunny slippers, walking stick topped with a muskie head.
+
+## 8. The words
+
+- Goal: at least **5 times** the lines of game 1.
+- The game **remembers what you've heard**, even after you close it, and plays unheard lines first.
+- Lines depend on: who's talking, how drunk, who's winning, the spot, the last fish, what you bought, who you met, and what happened in **earlier games**. ("Is that the same hat you puked in Tuesday?")
+- **Running gags** that build up over many nights: Duane's truck count, the Knutsons' feud, Grandma Mary's story that never reaches the end, the ham.
+- **Mix-and-match jokes:** insults, excuses and fish stories built from parts, so there are thousands.
+- Everybody talks: neighbors, dogs (subtitled), fish, the auger, the radio host.
+- The best few lines get voices. The rest is text with mumbles, like game 1.
+
+## 9. The cast
+
+**Family:** Jackson, Sam, Nikki, Kieran, Ivy, Indy, Grandpa (Tom), Grandma Temu, Grandma Mary.
+**Dogs and pets:** Bean, Charlie (brown), Peanut.
+**Friends and enemies:** Alex Peterson (redhead, final boss), Randy, the game warden.
+**The lake (all made up):**
+| Who | Quirk |
+|---|---|
+| Duane | Truck keeps going through the ice. Still says it's plenty thick. |
+| Knutson twins | Share a shack. Haven't spoken since 1998. |
+| Big Lorna | Seven feet tall. Arm wrestles for everything. |
+| Gadget Gary | Every gadget made. Zero fish. |
+| Uncle Skeeter | Three teeth, bathrobe, raccoon, mystery jerky. |
+| Roundhouse crew | Hockey helmets, blaze orange, walk in curves, steal your stuff. |
+| Pastor Rick | Blesses your hole, then stays. |
+| The Leech Lady | Names every leech. Asks how they're doing. |
+
+### Kid and dog scenes
+- The girls fight, wrestle and bite over one toy in a room of four hundred.
+- They throw poop at Grandma.
+- Charlie poops on Ivy. Ivy tries to feed it to Indy. Kieran gets there just in time.
+- Ivy gets busted for hitting the dogs. Time-out. The dogs take her snack and make eye contact.
+- Bean and Charlie run the house once everybody's asleep.
+
+## 10. Rice Lake
+
+- The real lake shape and spots from game 1: the Landing, the Deep Hole, Sawyer Street Bridge, the Islands, the Weeds, No-Bars Bay.
+- New places: the **roundhouses**, a tournament village on the ice, a made-up supper club, a made-up bait shop, Main Street at night, Stump Lake Liquor.
+- Day, sunset, night, snowstorm and northern lights.
+- Ice changes by month: December is thin, January is safe, March is a bad idea.
+
+## 11. The tournament: Rice Lake Ice Classic
+
+- Three rounds: **Panfish**, **Mystery Species**, **Go Big**. Live leaderboard with all the neighbors.
+- Between rounds: cheat, get cheated on, or make a deal. Lead weights in a walleye, a borrowed fish, a bribed judge.
+- Get caught and you wear the **Walleye of Shame** costume for a round.
+- Prizes: a trophy taller than Sam, a ham, or Randy's boat (no bottom).
+
+## 12. Endings (target: 24)
+
+**Good:** Clean Win. Hero of the Lake. The Legend. Tournament Champ. Wives Are Impressed (suspicious).
+**Funny:** Grandma Mary Wins (you never left). Sold on Marketplace. Shack Floats to Canada. The Fish Won. Bean Drives Home. Married to Big Lorna, Legally. Hired as Warden. The Ham. Grandpa's Basement Forever. Randy's Couch.
+**Bad:** Called Home. Walk of Shame. Passed Out, Frozen to the Bucket. Jail With the Warden. Truck Number Five. Grandma's on the Roof.
+**Rare:** Alex Peterson Beaten. Alex Peterson Wins (you live on his sled now). The Dolls Come Fishing.
+The Ending Book tracks them, with a hint for each one missing.
+
+## 12b. Stupid Deaths
+
+Cartoon only: no blood. They float up as an annoyed see-through ghost, get one last line, and the game moves on. The girls and the dogs always survive.
+- **Jackson and Sam:** licked the auger. Used the heater as a pillow. Argued with a muskie. Fell in the hole they had just warned the other one about. Shotgunned the wrong can. Held a firework to "see if it's wet."
+- **Grandma Temu:** buried by her own packages. Rode a robot vacuum down the stairs. Eyebrows caught the wind.
+- **Grandpa:** cannon. Just the cannon. Also: collapsed under shack number twelve. Dolls.
+- **Nikki and Kieran:** laughed too hard at the guys. Doomscrolled into a snowbank. Died of secondhand embarrassment. Sat down for one minute of peace and the couch ate them.
+- **Neighbors:** Duane, truck, again. He's fine. He's always fine.
+- A dead player keeps playing as a **ghost** who can prank the living one, and can win a **second chance** by beating Death at bar dice.
+- The **Obituary Wall** collects every one you've found, with a terrible newspaper write-up.
+
+## 12c. Being drunk
+
+More side effects, building up with each drink:
+- **Tipsy:** the words on buttons start to slur. Hiccups move your bait.
+- **Drunk:** left and right swap for a few seconds. Your hand waves at people on its own. You text the wrong person.
+- **Hammered:** double vision (one hole is fake), one leg falls asleep, you love everybody.
+- **Gone:** you narrate yourself. You think you're sober.
+
+**Hallucinations:** the moon is a bluegill and it's judging you. Walleyes in suits hold a meeting. A muskie plays banjo. Bean grows heads. Tiny versions of you march over your boots. The pines gossip. The fish finder shows your ex-boss. Grandma Mary's voice comes out of the hole.
+
+**Drunk mini games**
+| Game | What you do |
+|---|---|
+| Walk the Line | The warden's sobriety test, on ice |
+| Key, Meet Hole | Unlock a door that has three keyholes |
+| Which Hole Is Real | Pick before you sit down |
+| Drunk Dial | Hang up before it connects |
+| Say the Alphabet | Backwards. Pick the letters while they swim around |
+| Boots On | Two boots, four feet |
+| Drunk Tattoo | Trace it on your buddy. It stays all night. |
+| The Fish Meeting | Vote correctly at the walleyes' board meeting |
+
+## 13. Better basics
+
+- Fishing: three new fish kinds, each fish fights its own way, new lures, and one legend per spot.
+- Neighbors come and go on the lake and catch fish too.
+- Drinks change how things look: tilts, double vision, talking fish.
+- Unlocks for playing: hats, shack paint, sled decals, auger names. Looks only, no advantages.
+- Same four graphics settings. Smooth on a phone comes first.
+- New songs only when ElevenLabs credits refill. All game 1 songs stay.
+
+## 13b. The all-night build
+
+- Work until 7:30 in the morning, unattended, without asking anything.
+- Use no more than about 70% of the week's Claude usage. 75% is the hard stop.
+- **It must always be a finished game.** Every step ends in a version that plays from start to finish. New things go in one at a time, get tested, and only then get saved. If time or usage runs out, what's there is complete.
+- Order is most important first, so stopping early only costs extras.
+
+## 14. How it gets built
+
+1. Pictures of everything (this folder).
+2. **Jackson says start.**
+3. Copy game 1 to the sequel folder. Fix the talking and both-lose rules.
+4. One 3D person in the game, tested on phone and computer size.
+5. The rest of the cast, then animals, vehicles, props, places.
+6. The night: event cards, visitors, beer run, new endings.
+7. Mini games in groups of four, each tested as it lands.
+8. Marketplace, tournament, Grandma, then the other modes.
+9. The words, all the way through.
+10. Bot games for every mode. Balance. Fix. Send the link.
+
+Paid 3D models cost about 44 Higgsfield credits each, so those are for Jackson and Sam only, and only if the first one is good. Everything else is built by hand from the cards.
