@@ -1,5 +1,5 @@
 // The Vexilar: a tall zoomed strip you fish with, and the round dial spinning beside it like the real one.
-import {BOTTOM, SPECIES} from './sim.js';
+import {BOTTOM, SPECIES, letGo} from './sim.js';
 const c = i => i > .8 ? '#ff2f1f' : i > .5 ? '#ff9a1a' : '#3df06a';
 export function drawVex(x, W, H, g, o = {}) {
   const t = performance.now() / 1000, dial = o.dial, wide = W > H * .8; x.clearRect(0, 0, W, H);
@@ -11,8 +11,11 @@ export function drawVex(x, W, H, g, o = {}) {
   if (g && !o.off) {
     for (const f of g.fish) { const s = SPECIES[f.k], str = f.fake ? .9 : Math.max(0, 1 - f.x) * .5 + f.i * .6, h = (4 + s.big * 4 + f.size * 5) * (H > 420 ? 1.25 : 1), a = Math.min(1, Math.max(0, 1.15 - f.x) * 1.25) * (f.fake ? (Math.sin(t * 23 + f.ph) > -.25 ? .85 : .15) : .8 + .2 * Math.sin(t * 27 + f.ph)); bar(f.y, h, c(Math.min(1, str)), .5 + .5 * Math.min(1, str), a); if (str > .62) bar(f.y, h * .42, '#ff2f1f', .42 + .4 * f.i, a); }
     if (g.fight) { const q = g.fight; bar(q.d, 13 + q.s.big * 6, '#ff2f1f', 1, .75 + .25 * Math.sin(t * 40)); bar(q.d + .5, 5, '#ff9a1a', .8, .8); }
-    else if (g.busy <= 0) { const y = Y(g.lure); bar(g.lure, 4, '#5cff8b', 1); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(L + cw + 6, y - 7); x.lineTo(L + cw - 5, y); x.lineTo(L + cw + 6, y + 7); x.fill(); x.beginPath(); x.moveTo(L - 4, y - 5); x.lineTo(L + 5, y); x.lineTo(L - 4, y + 5); x.fill(); }
+    else if (g.busy <= 0) { const y = Y(g.lure) + (g.bite ? 3 * Math.sin(t * 45) : 0); bar(g.lure + (y - Y(g.lure)) / bh * BOTTOM, 4, g.bite ? '#ffce3a' : '#5cff8b', 1); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(L + cw + 6, y - 7); x.lineTo(L + cw - 5, y); x.lineTo(L + cw + 6, y + 7); x.fill(); x.beginPath(); x.moveTo(L - 4, y - 5); x.lineTo(L + 5, y); x.lineTo(L - 4, y + 5); x.fill(); }
   }
+  const hot = g && !o.off && g.bite?.hot, nib = g && !o.off && g.bite && !hot, go = g?.fight && letGo(g.fight);   // the moments that matter, right where you're looking
+  if (hot || nib || go) { const k = .5 + .5 * Math.sin(t * 18), col = nib ? '#ffce3a' : go ? '#ff9a1a' : '#ff2f1f', e = nib ? 4 : 9; if (!nib) { x.globalAlpha = .2 + .16 * k; x.fillStyle = col; x.fillRect(0, 0, W, H); x.globalAlpha = 1; } x.strokeStyle = col; x.lineWidth = e; x.strokeRect(e / 2, e / 2, W - e, H - e);
+    if (!nib) { const s = hot ? 'BITE!' : 'LET GO!', z = Math.min(46, (W - 26) / (hot ? 3.3 : 4.5)) * (1 + .08 * k), d = g.fight ? g.fight.d : g.lure, y = Math.max(z, Math.min(H * .58, Y(d) + (Y(d) > H / 2 ? -z * 1.3 : z * 1.3))); x.font = `400 ${z}px "Alfa Slab One",Impact`; x.textAlign = 'center'; x.lineJoin = 'round'; x.lineWidth = z * .28; x.strokeStyle = '#000'; x.strokeText(s, W / 2, y); x.fillStyle = '#fff'; x.fillText(s, W / 2, y); } }
   if (dial) { const D = dial.canvas.width, r = D / 2; dial.clearRect(0, 0, D, D); dial.fillStyle = '#0a0d10'; dial.beginPath(); dial.arc(r, r, r, 0, 7); dial.fill(); const arc = (d, w, col, a = 1) => { const q = -Math.PI / 2 + .25 + d / 30 * Math.PI * 2; dial.globalAlpha = a; dial.strokeStyle = col; dial.lineWidth = r * .2; dial.beginPath(); dial.arc(r, r, r * .78, q - w, q + w); dial.stroke(); dial.globalAlpha = 1; };
     arc(.3, .05, '#ff2f1f'); arc(BOTTOM, .07, '#ff2f1f'); arc(BOTTOM - .9, .04, '#ff9a1a'); if (g && !o.off) { for (const f of g.fish) if (f.x < .8 && !(f.fake && Math.sin(t * 23 + f.ph) < -.25)) arc(f.y, .025 + .02 * SPECIES[f.k].big, c(f.i)); if (g.fight) arc(g.fight.d, .06, '#ff2f1f'); else arc(g.lure, .018, '#5cff8b'); }
     dial.fillStyle = '#d9dee2'; dial.font = `900 ${r * .2}px "Barlow Condensed",sans-serif`; dial.textAlign = 'center'; dial.textBaseline = 'middle'; for (let d = 0; d < 30; d += 5) { const q = -Math.PI / 2 + .25 + d / 30 * Math.PI * 2; dial.fillText(d, r + Math.cos(q) * r * .53, r + Math.sin(q) * r * .53); } dial.fillStyle = '#ff7a1a'; dial.fillText('VEX', r, r); }

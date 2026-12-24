@@ -1,5 +1,5 @@
 // The neighbors, the dogs and the junk: painted pictures puffed up into solid 3D. They bend, bounce and talk.
-import * as THREE from 'three'; import {PROPS, propActor, propStill} from './props3d.js';
+import * as THREE from 'three'; import {speech} from './people.js'; import {PROPS, propActor, propStill} from './props3d.js';
 const base = new URL('./folk/', import.meta.url).href, TL = new THREE.TextureLoader();
 export const SHEET = await fetch(base + 'puff.json').then(r => r.json()).catch(() => ({}));
 // everybody in this list has a real model in people/ now, so the flat version is never used
@@ -28,12 +28,12 @@ const S = Math.sin;
 // looks enough like one of the people for the rest of the game not to notice
 export async function folkActor(n) {
   if (n.split('_')[0] in PROPS) return propActor(n);
-  const id = n.split('_')[0], body = await puff(id), root = new THREE.Group(), H = SHEET[id].t, u = body.userData.u, ph = Math.random() * 9, B = u.uB.value; root.add(body); root.name = n; const dog = /charlie|peanut|bean/.test(id) && id !== 'peanutB', small = H < 1; let stp = 0;
+  const id = n.split('_')[0], body = await puff(id), root = new THREE.Group(), H = SHEET[id].t, u = body.userData.u, ph = Math.random() * 9, B = u.uB.value; root.add(body); root.name = n; const dog = /charlie|peanut|bean/.test(id) && id !== 'peanutB', small = H < 1, sp = speech(); let stp = 0;
   const P = {puff: true, pose: null, mood: 'idle', talk: 0, over: null, faceLock: null, tall: H, B: {}, snap() {}, hand: () => null, grip: null, o: root, mouthWorld: () => root.localToWorld(new THREE.Vector3(0, H * .84, H * .12)), tick(dt, T) {
     const t = T + ph, m = P.mood; let x = .012 * S(t * 1.1), z = .01 * S(t * 1.7), tw = .1 * S(t * .5), st = 0, y = 0, sq = .006 * S(t * 2.1), roll = 0, pitch = 0;
-    if (P.talk > 0) { P.talk -= dt; sq += .022 * S(t * 19) * Math.abs(S(t * 5)); x += .02 * S(t * 6); tw += .1 * S(t * 3.3); }
+    sp.step(dt, P.talk > 0, P.voice); if (P.talk > 0) { P.talk -= dt; sq += .02 * sp.open; z += .03 * sp.beat; x += .012 * S(t * 2.2); tw += .08 * S(t * 1.4); }
     if (m === 'run' || m === 'walk' || m === 'jog') { const v = m === 'walk' ? 7 : 13; st = 1.1 * S(t * v); y = (dog ? .16 : .05) * H * Math.abs(S(t * v)); roll = dog ? 0 : .07 * S(t * v); pitch = dog ? .12 * S(t * v) : .1; }
-    else if (m === 'yell' || m === 'rant') { z += .05 + .03 * S(t * 15); sq += .02 * S(t * 21); x += .04 * S(t * 9); }
+    else if (m === 'yell' || m === 'rant') { z += .05 + .025 * S(t * 6); sq += .015 * S(t * 8); x += .03 * S(t * 4); }
     else if (m === 'cheer' || m === 'dance' || m === 'laugh') { y = .09 * Math.abs(S(t * 7)) * (small ? .5 : 1); sq += .03 * S(t * 14); x += .06 * S(t * 7); tw += .25 * S(t * 3.5); }
     else if (m === 'sad' || m === 'cry') { z += .09; sq -= .03; } else if (m === 'fear' || m === 'shake') x += .012 * S(t * 47); else if (m === 'punch' || m === 'fight') { z += .06 * Math.max(0, S(t * 9)); tw += .35 * S(t * 9); y = .02 * Math.abs(S(t * 6)); } else if (m === 'out') roll = 1.45; else if (m === 'stagger') { x += .13 * S(t * 1.9); roll = .12 * S(t * 1.6); st = .6 * S(t * 5); }
     const k = 1 - Math.exp(-dt * 12); B.x += (x - B.x) * k; B.y += (z - B.y) * k; B.z += (tw - B.z) * k; B.w += (st - B.w) * (1 - Math.exp(-dt * 30)); body.position.y += (y - body.position.y) * Math.min(1, k * 2.5); body.rotation.z += (roll - body.rotation.z) * k; body.rotation.x += (pitch - body.rotation.x) * k; stp += (sq - stp) * Math.min(1, k * 3); body.scale.set((P.flip ? -1 : 1) * (1 - stp * .6), 1 + stp, 1 - stp * .4);
