@@ -1,5 +1,5 @@
 // The new cast: painted characters with real bones. Poses are written as directions, moods move them.
-import { ride, MOVES } from './moves.js';
+import { ride, MOVES } from './moves.js'; import {habit} from './habits.js';
 import * as THREE from 'three';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), sin = Math.sin, cos = Math.cos;
 const tpl = new Map(), TL = new THREE.TextureLoader(), base = new URL('./people/', import.meta.url).href;

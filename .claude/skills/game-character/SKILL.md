@@ -30,3 +30,11 @@ Tools are in `tools/`. Copy them to a scratch folder and work there; `pack.py` a
 - Never keep a change that looks worse. Compare old and new side by side, at the same angle.
 - Judge from game distance and close up, at 3 or more angles.
 - Subtle expressions; big face changes look odd.
+
+## Faster path (what worked for 13 people in one morning)
+1. `dl.py name=<job>` fetches the model, `mk1.sh name` does extract, rig, bake and the 8-view sheet; `rb.sh name` re-runs a bake that timed out.
+2. Look at the sheet FIRST. If the paint is clean, keep it: copy `<n>_sh.png` to `<n>_sh2.png` and run `fin.py <n> -`. Repaint only sheets with glare or smudges. `FACES=1` skips the skin pass, so bare hands can come out darker than the face; use the full run for anyone with bare hands.
+3. `hc.py out.jpg names` gives head crops with a grid for the eye and mouth spots in `lm.json`.
+4. Animals: `bst.py` packs a four-legged model into `.bst`, `beasts.js` moves it, `bvv.js` shows it.
+5. Shoulders: `people.js` levels both shoulder joints when a person loads and lifts the collarbone with the arm. New people need nothing extra.
+6. Computer busy? Bakes starve before anything else. Raise their priority and use long time limits, in the background.

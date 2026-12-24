@@ -1,6 +1,6 @@
 // Spoken lines. When a bubble pops up and somebody recorded that exact line for that person, it gets said out loud.
 // The list of recordings is audio/vo/index.js: {speaker: {'the exact line': 'speaker_00'}}. Anything not on it just mumbles, same as ever.
-import INDEX from './audio/vo/index.js'; import {WHO} from './data.js'; import {play, load, drop, ready, gag, duck, unduck, guest} from './audio.js';
+import INDEX from './audio/vo/index.js'; import {WHO} from './data.js'; import {play, load, drop, ready, opt, gag, duck, unduck, guest} from './audio.js';
 // one face can have several names: outfits, moods, sitting and standing
 const SAME = {bibs: 'grandpa', coat: 'grandpa', tom: 'grandpa', homeJ: 'jackson', homeS: 'sam', randyo: 'randy'};
 const person = w => SAME[w] || SAME[w = w.split('_')[0]] || w;
@@ -18,7 +18,7 @@ guest.cut = quiet;   // the big story lines (speak) and Skip clear the floor
 // Says it if there's a recording. story: a scene is waiting on this line, so it always wins; otherwise it only talks if there's room.
 // Gives back null (go ahead and mumble), or {got: the clip once it starts (or null), stop()}
 export function utter(who, text, {as, story = false, live = () => true} = {}) {
-  const f = book.size && ready() ? find(who, text, as) : null; if (!f) return null;
+  const f = book.size && ready() && opt.voices !== 'classic' ? find(who, text, as) : null; if (!f) return null;
   const p = person((as || (w => w))(seat(who))), t0 = now(); if (!story && (t0 - (said[p] ?? -1e9) < 600 || !on.has(p) && on.size > 1)) return null;
   const was = on.get(p); if (was) end(was); if (on.size > 1) end(on.values().next().value); said[p] = t0; gag();
   const v = {p, h: null, dead: false}, n = 'vo/' + f; on.set(p, v);

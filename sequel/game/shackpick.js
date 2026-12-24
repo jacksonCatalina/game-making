@@ -3,7 +3,7 @@ import * as W from './world.js';
 import {STYLE} from './home3d.js';
 import {ask, say, scene, run, rnd} from './ui.js';
 import {fx} from './audio.js';
-const L = [['wood', 'The Shack', 'Tom built it in ’94 out of a different shack. Leans left. So does the heater.'], ['clam', 'The Flip-Over', 'Pops up in 40 seconds. Takes two hours and a divorce to fold back down.'], ['castle', 'The Lake Mahal', 'Heat, lights, a bunk and a satellite dish. Sam says he bought it.']];
+const L = [['wood', 'The Shack', 'Tom built it in ’94 out of a different shack. Leans left. So does the heater.'], ['clam', 'The Pop-Up', 'Pops up in 40 seconds. Takes two hours and a divorce to fold back down.'], ['castle', 'The Lake Mahal', 'Heat, lights, a bunk and a satellite dish. Sam says he bought it.']];
 const SAM = ['I bought it. Don’t ask what it cost.', 'Bought it. Cash. Mostly cash. Some of it was a snowblower.', 'It’s mine. I bought it. Stop looking at the paperwork.', 'I own this. Me. Sam. If a guy named Doug calls, I’m not here.'], JACK = ['With whose money?', 'You owe me eleven dollars from Tuesday.', 'Does your wife know about the satellite dish?', 'Sam. There’s a family photo in here. It’s not your family.'];
 const WOOD = ['She’s ugly, but she’s ours.', 'Still smells like 1994.', 'If it falls over again, we live in the truck.'], CLAM = ['Which pole goes in which hole?', 'I read the instructions. They were in Finnish.', 'If the wind picks up, hold on to something heavy. Like you.'];
 export async function pickShack() {

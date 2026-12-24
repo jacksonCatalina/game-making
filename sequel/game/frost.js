@@ -47,7 +47,7 @@ function extras(s) {
 // ---- dress the screen ----
 const WHAT = '.sign,.talkc>div,.rc>div,.btn,.opt', worn = new Map(); let menu = false;
 function dress(e) {
-  const w = e.offsetWidth, h = e.offsetHeight; if (!w || w === e._fw && e.style.getPropertyValue('--ic')) return; const kind = e.matches('.btn') ? 1 : e.matches('.opt') ? 2 : 0, seed = hash((e.textContent || '').slice(0, 18) + (e.dataset.v || '') + kind); e._fw = w; if (!kind) e.style.setProperty('--ih', Math.round(Math.min(54, Math.max(20, innerHeight - e.getBoundingClientRect().bottom - 6))) + 'px');
+  const w = e.offsetWidth, h = e.offsetHeight; if (!w || w === e._fw && e.style.getPropertyValue('--ic')) return; const kind = e.matches('.btn') ? 1 : e.matches('.opt') ? 2 : 0, seed = hash((e.textContent || '').slice(0, 18) + (e.dataset.v || '') + kind); e._fw = w; if (!kind) e.style.setProperty('--ih', Math.round(Math.min(54, Math.max(20, (innerHeight - e.getBoundingClientRect().bottom) / (e.getBoundingClientRect().width / w || 1) - 8))) + 'px');
   if (w < 60) return; const max = e.parentNode.matches('.rc') ? 24 : kind === 0 ? 50 : w < 90 ? 7 : e.closest('.ttl') ? 12 : kind === 2 ? 11 : 17; e._ic = row(w - (kind ? 8 : 24), seed, max, kind === 0 ? .74 : e.closest('.ttl') ? .4 : .55, kind === 0 ? w * .2 : Math.min(24, w * .1)); e._mx = max; paint(e);
   if (kind !== 2) { const H = kind ? 16 : 38, k = w + '|' + H + '|' + (seed & 7); let c = worn.get(k); if (!c) { if (worn.size > 160) worn.clear(); worn.set(k, c = cap(w + (kind ? 6 : 14), seed & 7, H)); } e.style.setProperty('--sn', c); }
 }

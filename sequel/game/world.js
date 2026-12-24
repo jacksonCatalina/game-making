@@ -7,7 +7,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {makeTruck, WHEELS} from './truck3d.js';
 import {makeCooler} from './lib/sled.js'; import {makeLazy, park} from './sleds3d.js'; import * as old3d from './old3d.js'; import * as home from './home3d.js';
-import {makeFish} from './fishmodels.js'; import * as gfx from './gfx.js'; import {buildShore, iceTexture} from './shore.js';
+import {makeFish} from './fishmodels.js'; import * as gfx from './gfx.js'; import {buildShore, iceMat} from './shore.js';
 import {tvCanvas, tv} from './tv.js'; import {person} from './people.js'; import {isFolk, folkActor} from './folk.js';
 export {THREE, makeFish};
 window.createImageBitmap = undefined;               // textures load as plain images, which pages in a sandbox allow
@@ -66,7 +66,7 @@ function rig(n, o0) { let o = o0;                                // lets a froze
   root.userData.actor = a; return root;
 }
 // st: which place. o.pose changes how they stand, o.face pins a face
-export async function put(n, st, x, z, ry = 0, y = 0, mood = 'idle', pose) { await model(n); const a = actors[n]; S[st].add(a.o); a.o.visible = true; a.base.set(x, y, z); a.o.position.set(x, y, z); a.o.rotation.set(0, ry, 0); a.ry = ry; a.mood = mood; a.spin = 0; a.tilt = 0; if (a.P) { a.P.pose = pose || a.home; a.P.mood = mood; a.P.over = null; a.P.faceLock = null; a.P.snap(); } if (seat.f) seat.f(a, st === 'ice' && pose === 'sit' && y >= .05 && y <= .2, y); return a; }
+export async function put(n, st, x, z, ry = 0, y = 0, mood = 'idle', pose) { await model(n); const a = actors[n]; S[st].add(a.o); a.o.visible = true; a.base.set(x, y, z); a.o.position.set(x, y, z); a.o.rotation.set(0, ry, 0); a.ry = ry; a.mood = mood; a.spin = 0; a.tilt = 0; a.go = null; a.P?.hold?.(null); if (a.P) { a.P.pose = pose || a.home; a.P.mood = mood; a.P.over = null; a.P.faceLock = null; a.P.snap(); } if (seat.f) seat.f(a, st === 'ice' && pose === 'sit' && y >= .05 && y <= .2, y); return a; }
 export const seat = {f: null};
 export const pose = (n, p, o = {}) => { const a = actors[n]; if (a?.P) { a.P.pose = p || a.home; if (o.snap) a.P.snap(); if ('face' in o) a.P.faceLock = o.face; } return a; };
 export const handOf = (n, s = 'R') => actors[n]?.P?.hand(s);
@@ -83,6 +83,7 @@ export const clear = st => { for (const n in actors) if (!/^(sit)/.test(n) && n 
 function live2(a, t, dt, drunk) { // people with bones
   const P = a.P; P.mood = a.mood; if (a.talk > 0) { P.talk = Math.max(P.talk, .1); a.talk -= dt; } a.drunk = drunk;
   if (drunk > .05 && !P.over) P.over = (p, q) => { const d = a.drunk; p.side += d * .11 * Math.sin(q * 1.1); p.lean += d * .07 * Math.sin(q * .83); p.tilt += d * .16 * Math.sin(q * .71); p.nod += d * .1 * Math.abs(Math.sin(q * .5)); };
+  if (a.go) { const g = a.go, x = g.x - a.base.x, z = g.z - a.base.z, d = Math.hypot(x, z), s = g.v * dt; if (d <= s) { a.base.x = g.x; a.base.z = g.z; if (g.ry != null) a.ry = g.ry; if (g.m) a.mood = P.mood = g.m; a.go = null; } else { a.base.x += x / d * s; a.base.z += z / d * s; if (!g.side) a.ry = Math.atan2(x, z); } }   // on the way somewhere
   a.o.position.copy(a.base); a.o.rotation.y = (a.ry || 0) + (a.spin || 0); a.o.rotation.x = a.tilt || 0; P.tick(dt, t);
 }
 function animate(a, t, dt, drunk = 0) {
@@ -201,6 +202,7 @@ function shackTick(dt) {
   const s = G.splash; if (s.visible) { const P = s.geometry.attributes.position, u = s.userData; u.t -= dt; for (let k = 0; k < 60; k++) { const v = u.v[k]; v.y -= 4.5 * dt; P.setXYZ(k, P.getX(k) + v.x * dt, Math.max(-.02, P.getY(k) + v.y * dt), P.getZ(k) + v.z * dt); } P.needsUpdate = true; if (u.t <= 0) s.visible = false; }
 }
 export const heads = i => { if (i < 0 && G.vexunit) G.vexunit.visible = false; actors.sit1?.hide(i === 0); actors.sit2?.hide(i === 1); };
+ticks.add((dt, t) => { if (stage === 'shack') home.glow(t); });
 export const reshadow = () => S.shack.traverse(o => { if (o.isPointLight && o.castShadow) o.shadow.needsUpdate = true; });
 
 // ---- outside at night, home, and what the mini games need ----
@@ -209,10 +211,10 @@ function sky(sc, top = '#070d1f', low = '#2a3b5e') { const c = document.createEl
 export function nightLights(sc, o = {}) { sc.environment = env; sc.add(new THREE.HemisphereLight('#a9c2ff', '#5b6a86', o.h ?? .9)); const m = new THREE.DirectionalLight('#cfdcff', o.m ?? 1.3); m.position.set(-6, 11, 7); sc.add(m); sc.fog = new THREE.Fog(o.fog || '#1b2845', o.near ?? 18, o.far ?? 90); sky(sc, '#070d1f', o.fog || '#1b2845'); return m; }
 export const envDim = sc => sc.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.envMapIntensity === 1) m.envMapIntensity = .3; });
 // a different shack, same holes: swaps the walls, roof and floor inside and the whole thing outside
-export function setShack(k) { home.setStyle(k); if (G.style === home.STYLE) return; G.style = home.STYLE; const wipe = g => g.traverse(o => o.isMesh && o.geometry.dispose()); const was = G.shack.getObjectByName('shell'), now = bake(home.shell()); was.removeFromParent(); wipe(was); G.shack.add(now); const out = bake(home.outside()); wipe(G.shelter); G.shelter.clear(); G.shelter.add(...out.children); envDim(now); envDim(G.shelter); G.shack.traverse(o => { if (o.isPointLight && o.castShadow) o.shadow.needsUpdate = true; }); }
+export function setShack(k) { home.setStyle(k); if (G.style === home.STYLE) return; G.style = home.STYLE; const wipe = g => g.traverse(o => o.isMesh && o.geometry.dispose()); const was = G.shack.getObjectByName('shell'), now = bake(home.shell()); was.removeFromParent(); wipe(was); G.shack.add(now); const out = bake(home.outside()); wipe(G.shelter); G.shelter.clear(); G.shelter.add(...out.children); envDim(now); envDim(G.shelter); home.relight(); G.shack.traverse(o => { if (o.isPointLight && o.castShadow) o.shadow.needsUpdate = true; }); }
 export function buildOut() {
   const sc = S.out; const moon = nightLights(sc, {near: 30, far: 150}); moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024); Object.assign(moon.shadow.camera, {left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40}); moon.shadow.bias = -.002; moon.shadow.normalBias = .03;
-  const it = new THREE.CanvasTexture(iceTexture()); it.wrapS = it.wrapT = THREE.RepeatWrapping; it.repeat.set(16, 16); it.anisotropy = 8; it.colorSpace = THREE.SRGBColorSpace; mesh(sc, new THREE.CircleGeometry(170, 40), std('#fff', .8, {map: it}), [0, 0, 0], [-Math.PI / 2, 0, 0]); buildShore(sc); { const a = gfx.addExtra(new THREE.SpotLight('#ffe3b0', 60, 26, .5, .6, 1.6)); a.position.set(5.3, .85, -.2); a.target.position.set(7.5, 0, 8); sc.add(a, a.target); const b = gfx.addExtra(new THREE.PointLight('#7fa8ff', 14, 14, 1.8)); b.position.set(-3.5, 3.4, -5); sc.add(b); } const m = mesh(sc, new THREE.CircleGeometry(5, 32), new THREE.MeshBasicMaterial({color: new THREE.Color('#fff6da').multiplyScalar(1.7), fog: false}), [-40, 46, -120]); m.castShadow = false;
+  mesh(sc, new THREE.CircleGeometry(170, 40), iceMat(), [0, 0, 0], [-Math.PI / 2, 0, 0]); buildShore(sc); { const a = gfx.addExtra(new THREE.SpotLight('#ffe3b0', 60, 26, .5, .6, 1.6)); a.position.set(5.3, .85, -.2); a.target.position.set(7.5, 0, 8); sc.add(a, a.target); const b = gfx.addExtra(new THREE.PointLight('#7fa8ff', 14, 14, 1.8)); b.position.set(-3.5, 3.4, -5); sc.add(b); } const m = mesh(sc, new THREE.CircleGeometry(5, 32), new THREE.MeshBasicMaterial({color: new THREE.Color('#fff6da').multiplyScalar(1.7), fog: false}), [-40, 46, -120]); m.castShadow = false;
   G.shelter.position.set(-2.6, 0, -1.5); G.shelter.rotation.y = .5; sc.add(G.shelter); bake(G.shelter); const glow = new THREE.PointLight('#ffb35a', 7, 6, 2); glow.position.set(-2.6, 1, -1.5); sc.add(glow);
   const t = G.truck = makeTruck(THREE); t.position.set(3.4, 0, -3); t.rotation.y = .5; bake(t, ['steering_wheel', ...WHEELS]); sc.add(t);
   const s = G.sled = makeLazy(ticks); s.position.set(1, 0, .8); s.rotation.y = .9; sc.add(s); s.visible = false; park({S, actors, ticks, get stage() { return stage; }});
@@ -226,17 +228,7 @@ export function snowfall(sc, n = 500, w = 16) { const P = new Float32Array(n * 3
 export function buildHome() {
   const sc = S.home, g = new THREE.Group(); sc.add(g); sc.background = new THREE.Color('#2a2018'); sc.environment = env;
   sc.add(new THREE.HemisphereLight('#fff0dc', '#6b4a35', 1.1)); const l = new THREE.DirectionalLight('#ffe6c4', 1.7); l.position.set(2.5, 5, 4); l.castShadow = true; l.shadow.mapSize.set(1024, 1024); Object.assign(l.shadow.camera, {left: -4, right: 4, top: 4, bottom: -4, near: .5, far: 14}); l.shadow.bias = -.001; l.shadow.normalBias = .02; sc.add(l);
-  const wall = std('#d6bf96'), wood = std('#6e2f1e', .5), sofa = std('#3f2a20', .42), teal = std('#1f6f82', .9), rug = std('#9c3b34', 1), white = std('#f1ebe0', .7);
-  mesh(g, boxG(8, .1, 7), std('#9a6b42', .6), [0, -.05, 0]); mesh(g, boxG(8, 6, .1), wall, [0, 3, -2.2]); mesh(g, boxG(.1, 6, 7), wall, [-3.6, 3, 0]); mesh(g, boxG(.1, 6, 7), wall, [3.6, 3, 0]); mesh(g, boxG(8, .14, .06), white, [0, .07, -2.12]); mesh(g, new THREE.CylinderGeometry(1.5, 1.5, .02, 40), rug, [0, .01, .2]);
-  for (const [w, h, d, x, y, z] of [[2, .42, .8, -1.6, .25, -1.6], [2, .5, .22, -1.6, .65, -1.92], [.24, .62, .8, -2.7, .32, -1.6], [.24, .62, .8, -.5, .32, -1.6]]) mesh(g, boxG(w, h, d), sofa, [x, y, z]); for (const x of [-2.1, -1.15]) mesh(g, boxG(.42, .4, .14), std(x < -2 ? '#ece0c2' : '#1d4f7a', 1), [x, .65, -1.72], [-.2, .1, .1]); mesh(g, boxG(.62, .05, .86), std('#1d4f7a', 1), [-1.05, .48, -1.58]);
-  const door = mesh(g, boxG(.95, 2.1, .06), std('#5b3a24', .5), [2.2, 1.05, -2.075]); mesh(g, new THREE.SphereGeometry(.04), std('#d8b04a', .3, {metalness: .8}), [1.85, 1, -2.02]); // the patio slider with teal curtains on a rod, red wood trim round everything, framed photos
-  mesh(g, boxG(1.28, 2.16, .05), wood, [.82, 1.08, -2.135]); mesh(g, boxG(1.12, 2.06, .06), white, [.82, 1.03, -2.13]); for (const x of [.55, 1.09]) mesh(g, boxG(.46, 1.88, .06), new THREE.MeshBasicMaterial({color: '#16233f'}), [x, 1.05, -2.122]); mesh(g, boxG(.03, .2, .06), white, [.84, 1.05, -2.08]);
-  mesh(g, new THREE.CylinderGeometry(.016, .016, 2.3, 10), std('#8d8478', .4, {metalness: .5}), [.55, 2.36, -2.03], [0, 0, Math.PI / 2]); for (let i = 0; i < 11; i++) mesh(g, new THREE.CylinderGeometry(.055, .065, 2.3, 10), teal, [-.55 + i * .085, 1.2, -2.03 + .025 * (i % 2)]);
-  for (const [w, h, x, y] of [[1.09, .07, 2.2, 2.14], [.07, 2.14, 1.69, 1.07], [.07, 2.14, 2.71, 1.07]]) mesh(g, boxG(w, h, .05), wood, [x, y, -2.13]);
-  for (const [x, y, w] of [[-2.35, 1.72, .36], [-2.85, 1.95, .3], [-.98, 1.72, .3], [3.12, 1.75, .36]]) { mesh(g, boxG(w, w * 1.15, .04), std('#1c1512', .5), [x, y, -2.13]); mesh(g, boxG(w * .8, w * .93, .045), std('#e9e2d2'), [x, y, -2.128]); mesh(g, boxG(w * .5, w * .6, .05), std('#77726a'), [x, y, -2.126]); }
-  const clock = mesh(g, new THREE.CylinderGeometry(.2, .2, .04, 30), white, [-1.6, 1.95, -2.12], [Math.PI / 2, 0, 0]); mesh(g, boxG(.015, .13, .02), std('#111'), [-1.6, 2.0, -2.08], [0, 0, 0]); mesh(g, boxG(.015, .1, .02), std('#111'), [-1.56, 1.93, -2.08], [0, 0, 2.2]);
-  mesh(g, new THREE.CylinderGeometry(.02, .02, 1.4, 10), std('#333'), [-3.1, .7, -1.7]); mesh(g, new THREE.ConeGeometry(.26, .34, 24, 1, true), new THREE.MeshBasicMaterial({color: '#ffd99a', side: 2}), [-3.1, 1.5, -1.7]);
-  const toy = ['#e0483a', '#3b82c4', '#f2b632', '#57a65b', '#b05cc0']; for (let i = 0; i < 16; i++) { const a = i * 2.4, r = .8 + .09 * i; mesh(g, i % 3 ? boxG(.09, .09, .09) : new THREE.SphereGeometry(.06, 14, 10), std(toy[i % 5], .5), [Math.cos(a) * r, .05, .4 + Math.sin(a) * r * .8], [0, a, 0]); }
+  g.add(old3d.livingRoom());
   { const a = gfx.addExtra(new THREE.PointLight('#ffb765', 5, 6, 1.8)); a.position.set(-3, 1.5, -1.3); sc.add(a); }
-  bake(g); envDim(sc);
+  envDim(sc);
 }

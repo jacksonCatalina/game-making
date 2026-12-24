@@ -73,7 +73,19 @@ body:has(.duo):has(.toast) #fx{z-index:1}body:has(.duo):has(.toast) #cine,body:h
 @media(max-width:1500px){body:has(.sign.wide,.sign.mapg,.sign.dmap) #np{display:none}}
 .scr .btn,.scr .opt{--ic:none;--sn:none}
 .scr .sign.pp{overflow:clip;overflow-clip-margin:26px}.pi{border-color:#c9a877;background-image:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 45%,rgba(110,66,25,.13))}.pi.on{border-color:var(--c)}
+/* ---- mini-game scores: one slim plank each; the game's name shrinks to fit (party.js says how long it is) ---- */
+.pg{--pw:min(27vw,350px);--pf:20px}.pgs{display:grid;grid-template-columns:1fr auto 1fr;padding:8px 14px 0;gap:12px}
+.pgp{display:flex;align-items:center;gap:9px;min-width:0;width:fit-content;padding:4px 13px 7px 14px;border-bottom-width:4px;background-size:0 0,0 0,100% 100%}.pgp.p1{flex-direction:row-reverse;justify-self:end}
+.pgp em{font-size:17px}.pgp b{font-size:29px}.pgp i{font-size:15px;line-height:1.05;min-height:0;max-width:min(17vw,210px)}.pgp i:empty{display:none}
+.pgt{display:flex;align-items:center;gap:11px;padding:4px 14px 5px}.pgt span{white-space:nowrap;font-size:clamp(11px,calc(var(--pw) / (var(--n,14) * .74)),var(--pf))}.pgt b{font-size:33px;min-width:1.2em}
+.pgp b,.pgp em{white-space:nowrap}@media(max-width:1100px){.pg{--pw:23vw}.pgp b{font-size:25px}.pgt b{font-size:28px}.pgp em{font-size:15px}.pgp i{font-size:14px;max-width:15vw}}
+body:has(.pg):not(:has(#ui>.scr)) #fx{z-index:1}body:has(.pg) #cine,body:has(.pg) #over{z-index:2}
 /* ---- big screens and TVs: everything grows a bit so you can read it from the couch ---- */
 @media(min-width:1700px) and (min-height:940px){.sign:not(.mapg,.dmap,.pp),.talkc,.rdy{zoom:1.22}.rdy{width:min(1180px,100%)}
 .duo .dt span{font-size:20px}.duo .dhappy{font-size:18px}.duo .dm{top:98px;width:250px;font-size:20px;gap:6px}.duo .dm .m{grid-template-columns:70px 1fr}.duo .dm .m i{height:13px}.duo .dm .bf{font-size:17px}.duo .df{top:272px}.duo .dph{top:276px;font-size:21px;width:min(440px,60%)}.duo .dc{font-size:20px;min-height:56px}.ovc p,.ovc span{font-size:23px}
-.pgp em{font-size:24px}.pgp b{font-size:58px}.pgp i{font-size:21px}.pgt span{font-size:27px}.pgk{font-size:24px}.pgm{font-size:50px}.pan{top:150px;font-size:31px}.frz.note{font-size:26px;max-width:230px}.ttl .frz.note{font-size:24px;bottom:186px}.ttl .cube{width:196px;height:163px}}
+.pg{--pw:480px;--pf:29px}.pgp em{font-size:23px}.pgp b{font-size:42px}.pgp i{font-size:19px;max-width:300px}.pgt b{font-size:46px}.pgk{font-size:24px}.pgm{font-size:50px}.pan{top:150px;font-size:31px}.frz.note{font-size:26px;max-width:230px}.ttl .frz.note{font-size:24px;bottom:186px}.ttl .cube{width:196px;height:163px}}
+.scr .opt>img:not(.jk){border:3px solid #6e4219;box-shadow:0 2px 0 rgba(255,244,214,.8)}
+/* ---- no title ever sits under the snow: the cap reaches 17px down, so the words start at 28 (small screens: 11 and 21) ---- */
+.frosty .scr .sign,.frosty .scr .sign.mapg,.frosty .scr .sign.pp,.frosty .scr #cool,.frosty .scr #cart{padding-top:28px}.talkc>div,.rc>div{padding-top:26px}
+@media(max-width:899px),(max-height:560px){.sign:before,.talkc>div:before,.rc>div:before{top:-17px;height:28px}.frosty .scr .sign,.frosty .scr .sign.mapg,.frosty .scr .sign.pp,.frosty .scr #cool,.frosty .scr #cart{padding-top:21px}.talkc>div,.rc>div{padding-top:21px}}
+.shelf{margin-top:15px}@media(max-width:899px),(max-height:560px){.frosty .scr .sign{padding-left:24px;padding-right:24px}}

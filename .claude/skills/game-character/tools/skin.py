@@ -1,4 +1,5 @@
 # skin.py: one clean skin from a repainted 4x2 sheet. New unwrap with padding, view tones levelled, smooth hand-overs on the mesh, baked light removed.
+NEW=('duane','lorna','gary','knutA','knutB','rhA','rhB','rhC','rick','leech','mc')
 import numpy as np,os,shutil,sys
 from PIL import Image
 from scipy import ndimage as nd, sparse as sp
@@ -90,6 +91,7 @@ def skin(n,don,N=2048,local=True,delight=.75):
   # shadowed skin (back and sides of the neck, wrists): paint it the light skin colour instead of leaving the picture's shadow in
   import json;J=json.loads(str(np.load(don+'_rig.npz')['J']));hy,top=J['neck'][1],V[:,1].max();L_=out.mean(1);r_=out[:,0]/np.maximum(out[:,1],1);q_=out[:,1]/np.maximum(out[:,2],1)
   sk=(r_>1.18)&(r_<2.3)&(q_>1.12)&(L_>58);face=sk&(P[:,1]>hy+.03)&(Nn[:,2]>.5)&(P[:,2]>0);ref=np.median(out[face][L_[face]>np.percentile(L_[face],45)],0) if face.sum()>200 else np.array([232,160,118.])
+  if don in NEW:q9=face&(L_>115)&(r_>1.32)&(q_>1.25)&(P[:,1]<J['head'][1]+.09);ref=np.median(out[q9],0) if q9.sum()>200 else ref
   nk0=J['neck'];b0=(np.abs(V[:,1]-(hy+.02))<.02)&(np.abs(V[:,0])<.09);r0=np.percentile(np.hypot(V[b0,0],V[b0,2]-nk0[2]),12);Rp=np.hypot(P[:,0],P[:,2]-nk0[2]);dn=(don in('nikki','kieran','nikkiN','kieranN','grandma','indy','ivy'))
   lo_=np.clip((r0*(1.12 if dn else 1.3)-Rp)/(r0*.1),0,1)*np.clip((P[:,1]-(hy-.045))/.012,0,1)*np.clip((hy+.075-P[:,1])/.02,0,1)*(np.clip((.012-Nn[:,2])/.25+.4,0,1))*(np.abs(P[:,0])<.075)
   wr_=np.zeros(len(P))
@@ -102,7 +104,7 @@ def skin(n,don,N=2048,local=True,delight=.75):
   for s_ in 'LR':  # bare hands: one clean skin tone, only fine drawing kept
     a_=np.array(J['wr'+s_]);h_=np.array(J['ht'+s_]);ax=h_-a_;t_=((P-a_)@ax)/(ax@ax);near=np.linalg.norm(P-a_-np.clip(t_,-.2,1.2)[:,None]*ax,axis=1)<.095;core=near&(t_>.35)&(t_<1.3)
     if core.sum()<50 or (np.linalg.norm(out-ref,axis=1)[core]<95).mean()<.45:continue
-    warm=np.clip((out[:,0]-out[:,2]-22)/25,0,1);w_=near*np.clip((t_-.10)/.14,0,1);w_=np.maximum(w_,near*(t_>-.1)*warm*(t_>.0));lum=out.mean(1);fa=(np.linalg.norm(P-a_-np.clip(t_,-1.6,1.2)[:,None]*ax,axis=1)<.11)&(t_>-1.1)&(t_<-.35);bare=don in('bibs',) and fa.sum()>200 and (np.linalg.norm(out-ref,axis=1)[fa]<75).mean()>.55;hr=np.median(out[fa],0) if bare else ref;print('bare arm',bare,hr.round());tone=np.median(lum[core]);det=np.clip(lum/tone,.55,1.18);det=np.where(det<1,1-(1-det)*.42,1+(det-1)*.5);c_=hr*.985*det[:,None];hands_.append((w_,c_));out=out+(c_-out)*w_[:,None];print('hand',s_,int(core.sum()),'tone',tone.round())
+    warm=np.clip((out[:,0]-out[:,2]-22)/25,0,1);w_=near*np.clip((t_-.10)/.14,0,1);w_=np.maximum(w_,near*(t_>-.1)*warm*(t_>.0));lum=out.mean(1);fa=(np.linalg.norm(P-a_-np.clip(t_,-1.6,1.2)[:,None]*ax,axis=1)<.11)&(t_>-1.1)&(t_<-.35);bare=don in('bibs','lorna','rhC','leech') and fa.sum()>200 and (np.linalg.norm(out-ref,axis=1)[fa]<75).mean()>.55;hr=np.median(out[fa],0) if bare else ref;print('bare arm',bare,hr.round());tone=np.median(lum[core]);det=np.clip(lum/tone,.55,1.18);det=np.where(det<1,1-(1-det)*.42,1+(det-1)*.5);c_=hr*.985*det[:,None];hands_.append((w_,c_));out=out+(c_-out)*w_[:,None];print('hand',s_,int(core.sum()),'tone',tone.round())
   L2=out.mean(1);out=out+(ref*np.clip((np.maximum(L2,1)/ref.mean())**.1,.93,1.03)[:,None]-out)*(nf*np.clip((ref.mean()*.985-L2)/8,0,1))[:,None];print('neck r',rn.round(3),'painted',(nf>.4).mean().round(4))
   O=np.zeros((N,N,3));O[ok]=out;ix=nd.distance_transform_edt(~ok,return_distances=False,return_indices=True);A=O[ix[0],ix[1]].clip(0,255).astype('u1');Image.fromarray(A).save(n+'_t.png');sh.geom=g0
   np.savez(n+'.npz',V=V,T=T,U=U,img=A[:8,:8])

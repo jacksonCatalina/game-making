@@ -24,13 +24,38 @@ float gust=texture2D(uN,vec2(p.x*.09-uT*.1,p.y*.42+.03*sin(p.x*.8+uT*.7))).r*tex
 float tr=0.,dr=0.;gD=vec2(0.);
 #ifdef LAKE
 {vec2 t=(p-uTc.xy)/uTc.zw+.5;vec2 e=smoothstep(vec2(0.),vec2(.04),t)*smoothstep(vec2(0.),vec2(.04),1.-t);float ed=e.x*e.y;if(ed>0.){vec2 o=vec2(1./2048.,0.)*1.2;vec4 q=texture2D(uTr,t);tr=max(q.r,q.g)*ed;vec4 qx=texture2D(uTr,t+o),qy=texture2D(uTr,t+o.yx),rx=texture2D(uTr,t-o),ry=texture2D(uTr,t-o.yx);gD=vec2(max(qx.r,qx.g)-max(rx.r,rx.g),max(qy.r,qy.g)-max(ry.r,ry.g))*ed;}}
-dr=texture2D(uN,vec2(p.x*.026+p.y*.01,p.y*.085)).r;float m=nA.r*.5+dr*.36+nB.r*.14;gI=smoothstep(uIce,uIce+.028,m);gE=smoothstep(uIce-.09,uIce,m)*(1.-gI);
+dr=texture2D(uN,vec2(p.x*.026+p.y*.01,p.y*.085)).r;float m=nA.r*.5+dr*.36+nB.r*.14;gI=smoothstep(uIce,uIce+.028,m);gE=smoothstep(uIce-.09,uIce,m)*(1.-gI);vec3 pic=texture2D(map,vMapUv).rgb;
+
+#ifdef USE_ROUGHNESSMAP
+gI=1.-smoothstep(.36,.66,texture2D(roughnessMap,vRoughnessMapUv).g+(nB.r-.5)*.12);gE=0.;
+#endif
+
 #endif
 vec3 snow=mix(vec3(.76,.85,.98),vec3(.97,.975,.98),nB.r*.45+nA.r*.55)*(.93+.1*nC.g);{vec2 sg=slope(p*.1)*1.05+slope(p*.27+.5)*.55+slope(vec2(p.x*.13,p.y*.4)+.3)*vec2(.35,.7)+slope(p*.61)*.3;float sh=dot(sg,vec2(.55,-.83));snow*=vec3(1.)+clamp(sh*1.15+dot(gD,vec2(.5,-.8))*.35,-.3,.2)*vec3(1.1,1.,.75);}
-snow*=1.-tr*vec3(.42,.34,.2);snow*=mix(vec3(1.),vec3(.58,.66,.82),smoothstep(6.,34.,length(p-uTc.xy))*uL);
+snow*=1.-tr*vec3(.42,.34,.2);
+#ifdef LAKE
+
+#ifdef USE_ROUGHNESSMAP
+snow=mix(snow,snow*clamp(pic*1.2,.25,1.12),.85);
+#else
+snow*=mix(vec3(1.),clamp(pic*1.2,.35,1.1),.35);
+#endif
+
+#endif
+snow*=mix(vec3(1.),vec3(.8,.88,1.),uL);snow*=mix(vec3(1.),vec3(.58,.66,.82),smoothstep(6.,34.,length(p-uTc.xy))*uL);
 if(gI>.003){vec2 k=-gV.xz/max(gV.y*1.35,.22);float c=0.,b=0.;for(int i=0;i<6;i++){float f=float(i)/6.;vec2 q=p+k*f*.16;c+=(texture2D(uN,q*.085).b+.55*texture2D(uN,q.yx*.23+.4).b)*(1.-f)*(1.-f);}
 b=texture2D(uN,(p+k*.05)*.55).a*.8+texture2D(uN,(p+k*.16)*.4+.3).a*.45;b*=smoothstep(.35,.8,nB.r);
-vec3 ice=mix(vec3(.012,.045,.075),vec3(.05,.17,.22),smoothstep(.2,1.,texture2D(uN,(p+k*.3)*.12).r));ice+=vec3(.42,.62,.7)*min(c*.32,.75)+vec3(.45,.6,.66)*b*.6;
+vec3 ice=mix(vec3(.012,.045,.075),vec3(.05,.17,.22),smoothstep(.2,1.,texture2D(uN,(p+k*.3)*.12).r));
+#ifdef LAKE
+#ifdef USE_ROUGHNESSMAP
+ice=ice*.3+pic*pic*vec3(.85,.95,1.05)*1.2;
+#endif
+#endif
+ice+=vec3(.42,.62,.7)*min(c*.32,.75)
+#ifdef USE_ROUGHNESSMAP
+*.45
+#endif
++vec3(.45,.6,.66)*b*.6;
 float fr=smoothstep(uIce+.12,uIce+.03,nA.r*.5+dr*.36+nB.r*.14)*nC.g;ice=mix(ice,vec3(.5,.62,.72),fr*.45);
 gI*=1.-blow*.75;ice*=.55+.45*smoothstep(0.,.75,gI);diffuseColor.rgb=mix(snow*diffuse,ice*mix(vec3(1.),diffuse,.35),gI);}else diffuseColor.rgb=snow*diffuse;
 diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*vec3(1.,1.02,1.06),blow*.3);`;
@@ -49,10 +74,10 @@ const END = `
 {float sn=1.-gI,sp=glint(gW.xz,120.,.3)+glint(gW.xz+3.1,46.,.2)*.9+glint(gW.xz+7.7,17.,.1)*.8;outgoingLight+=sp*sn*reflectedLight.directDiffuse*7.;
 outgoingLight+=sn*vec3(.012,.022,.05)*uL*diffuseColor.rgb;
 if(gI>.003){vec3 n=(vec4(normal,0.)*viewMatrix).xyz;vec4 q=uM*vec4(gW,1.);vec2 u=q.xy/q.w+n.xz*.35,b=vec2(.0016,.0028);vec3 r=texture2D(uR,u).rgb*.28+(texture2D(uR,u+b).rgb+texture2D(uR,u-b).rgb+texture2D(uR,u+b*vec2(-1.,1.)).rgb+texture2D(uR,u+b*vec2(1.,-1.)).rgb)*.12+(texture2D(uR,u+vec2(0.,b.y*3.)).rgb+texture2D(uR,u-vec2(0.,b.y*3.)).rgb)*.12;
-float f=.07+.78*pow(1.-saturate(gV.y),2.6);outgoingLight=mix(outgoingLight,min(r,vec3(6.)),f*gI*(.72+.28*texture2D(uN,gW.xz*.3).g));}}`;
+float f=.06+.5*pow(1.-saturate(gV.y),2.8);outgoingLight=mix(outgoingLight,min(r,vec3(6.)),f*gI*(.72+.28*texture2D(uN,gW.xz*.3).g));}}`;
 const dark = new THREE.DataTexture(new Uint8Array(4), 1, 1); dark.needsUpdate = true;
 function snowMat(p, lake) {
-  const m = new THREE.MeshStandardMaterial({color: p.color, roughness: .95, envMapIntensity: .5, side: lake ? 0 : 2}); if (lake) m.defines.LAKE = ''; m.color = p.color; m.userData.ultra = 1;
+  const m = new THREE.MeshStandardMaterial({color: p.color, roughness: .95, envMapIntensity: .5, side: lake ? 0 : 2}); if (lake) m.defines.LAKE = ''; m.color = p.color; m.userData.ultra = 1; if (lake) { m.map = p.lo.map; m.roughnessMap = p.lo.roughnessMap; }   // the painted lake (ice.webp) and where it is bare (ice_r.webp)
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U, p.u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 gW;').replace('#include <project_vertex>', '#include <project_vertex>\ngW=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + DECL).replace('#include <map_fragment>', MAP).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness,.2,gI);').replace('#include <normal_fragment_maps>', NOR).replace('#include <opaque_fragment>', END + '\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'lake' + (lake ? 1 : 0); return m;
 }
@@ -123,7 +148,7 @@ export function pre(R, scene, cam, w, h) {            // draws the scene upside 
   l.u.uR.value = dark; const was = l.lake.visible, bv = breath?.visible; l.lake.visible = false; if (breath) breath.visible = false; if (l.drift) l.drift.visible = false; const t = R.getRenderTarget(); R.setRenderTarget(mir); R.clear(); R.render(scene, mc); R.setRenderTarget(t); l.lake.visible = was; if (breath) breath.visible = bv; if (l.drift) l.drift.visible = on_; l.u.uR.value = mir.texture; return true;
 }
 // ---- putting it all in ----
-function lake(k, fl, o) { const lo = fl.material, u = {uTr: {value: null}, uR: {value: dark}, uM: {value: new THREE.Matrix4()}, uTc: {value: new THREE.Vector4(...o.c, SZ, SZ)}, uIce: {value: o.ice}, uWind: {value: o.wind ?? .5}}, l = L[k]; l.tr = tracks(k, o.c, o.paths, o.sleds); u.uTr.value = l.tr.texture; l.u = u; l.lake = fl; l.color = new THREE.Color().copy(lo.color); l.k = o.k || '#ffffff'; l.hi = snowMat({color: l.color, u}, true); l.heap = snowMat({color: l.color, u}, false); swaps.push(b => { if (b) { l.color.copy(lo.color).multiply(cTmp.set(l.k)); fl.material = l.hi; } else { lo.color.copy(l.color); cTmp.set(l.k); lo.color.r /= cTmp.r; lo.color.g /= cTmp.g; lo.color.b /= cTmp.b; fl.material = lo; } }); }
+function lake(k, fl, o) { const lo = fl.material, u = {uTr: {value: null}, uR: {value: dark}, uM: {value: new THREE.Matrix4()}, uTc: {value: new THREE.Vector4(...o.c, SZ, SZ)}, uIce: {value: o.ice}, uWind: {value: o.wind ?? .5}}, l = L[k]; l.tr = tracks(k, o.c, o.paths, o.sleds); u.uTr.value = l.tr.texture; l.u = u; l.lake = fl; l.color = new THREE.Color().copy(lo.color); l.k = o.k || '#ffffff'; l.hi = snowMat({color: l.color, u, lo}, true); l.heap = snowMat({color: l.color, u}, false); swaps.push(b => { if (b) { l.color.copy(lo.color).multiply(cTmp.set(l.k)); fl.material = l.hi; } else { lo.color.copy(l.color); cTmp.set(l.k); lo.color.r /= cTmp.r; lo.color.g /= cTmp.g; lo.color.b /= cTmp.b; fl.material = lo; } }); }
 // a soft collar of drifted snow round whatever stands on the ice
 function skirt(x, z, hx, hz, ry, h, sd) { const n = 44, P = [], I = [], s = Math.sin(ry), c = Math.cos(ry); for (let j = 0; j < 5; j++) for (let i = 0; i < n; i++) { const t = i / n * 6.283, C = Math.cos(t), S = Math.sin(t), w = .5 + .5 * Math.sin(t * 2 + sd) * Math.sin(t * 5 + sd * 2), sq = 1 / Math.max(Math.abs(C), Math.abs(S)) * .55 + .45 * 1.1, out = [-.16, 0, .12 + .1 * w, .32 + .3 * w, .6 + .55 * w][j], X_ = C * (hx * sq + out), Z_ = S * (hz * sq + out), y = [.9, 1, .72, .26, -.06][j] * h * (.45 + .75 * w); P.push(x + X_ * c + Z_ * s, y, z - X_ * s + Z_ * c); } for (let j = 0; j < 4; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + (i + 1) % n; I.push(a, b, a + n, b, b + n, a + n); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g; }
 function dune(x, z, w, d, h, ry, sd) { const g = new THREE.PlaneGeometry(1, 1, 36, 18).rotateX(-Math.PI / 2), P = g.attributes.position, s = Math.sin(ry), c = Math.cos(ry); for (let i = 0; i < P.count; i++) { const u = P.getX(i) * 2, v = P.getZ(i) * 2, e = Math.max(0, 1 - u * u) * Math.max(0, 1 - v * v), r = v + .25 * Math.sin(u * 3 + sd), y = h * (Math.min(1, e * 1.6) * (r > 0 ? Math.pow(Math.max(0, 1 - r), .7) : Math.pow(Math.max(0, 1 + r), 1.6)) * (.8 + .2 * Math.sin(u * 7 + sd))) - .025, X_ = u * w / 2, Z_ = v * d / 2; P.setXYZ(i, x + X_ * c + Z_ * s, y, z - X_ * s + Z_ * c); } g.computeVertexNormals(); return g; }
