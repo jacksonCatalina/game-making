@@ -137,3 +137,8 @@ body.playing .pg:has(.teab) .pgm small{display:block;color:#fff;margin-top:3px}
 
 /* the ending: put the game's panels away, or they sit there as empty black boxes */
 body:has(#cine>*) .pg{visibility:hidden}
+/* games where the usual spots are taken */
+body:has(.lane) .bub.cap{bottom:calc(11vh + clamp(58px,9vh,84px) + 12px + var(--up,0px))}
+body:has(.pg[data-g=mary]) .bub.cap{left:20px;transform:none;max-width:36vw}
+body.playing .pg:has(>.gbar) .pgm:not(.big){top:98px}
+.qz:has(.big4){top:44%}
