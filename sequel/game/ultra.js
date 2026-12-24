@@ -1,6 +1,6 @@
 // The rest of "Ridiculous": the lake itself (snow, bare ice, cracks, mirror), sky, breath, fires, lamp posts, footprints. Loaded the first time somebody picks it.
 import * as THREE from 'three'; import * as W from './world.js'; import * as ICE from './ice.js';
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), U = {uT: {value: 0}, uN: {value: null}, uG: {value: null}, uL: {value: 1}}, swaps = [], shown = [];
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), U = {uT: {value: 0}, uN: {value: null}, uG: {value: null}, uL: {value: 1}, uK: {value: 1}}, swaps = [], shown = [];
 let on_ = false, built = false; const L = {}; export const stats = L; export const bright = stage => stage === 'ice' && /day|storm|sunset/.test(ICE.look);   // L[scene] = what that place has
 // ---- one pair of tiling noise pictures feeds everything: R soft lumps, G fine grain, B cracks, A bubbles, and the slopes of R and G ----
 function noise() {
@@ -15,7 +15,7 @@ function noise() {
   const tx = d => { const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 16; t.needsUpdate = true; return t; }; U.uN.value = tx(a); U.uG.value = tx(g);
 }
 // ---- the ground. `flat`: the lake (ice shows through). Otherwise a heap of the same snow. ----
-const DECL = `varying vec3 gW;uniform sampler2D uN,uG,uTr,uR;uniform mat4 uM;uniform vec4 uTc;uniform float uT,uIce,uWind,uL;
+const DECL = `varying vec3 gW;uniform sampler2D uN,uG,uTr,uR;uniform mat4 uM;uniform vec4 uTc;uniform float uK,uT,uIce,uWind,uL;
 float gI=0.,gE=0.;vec3 gV;vec2 gD;
 vec2 slope(vec2 q){return texture2D(uG,q).rg-.5;}
 float glint(vec2 q,float den,float rad){q*=den;vec2 id=floor(q);vec3 h=fract(sin(vec3(dot(id,vec2(127.1,311.7)),dot(id,vec2(269.5,183.3)),dot(id,vec2(419.2,371.9))))*43758.5453);vec2 o=fract(q)-.5-(h.xy-.5)*.5;float fw=length(fwidth(q));return step(.72,h.x)*smoothstep(.93,1.,sin(h.z*6.283+dot(gV,h*70.-35.)))*smoothstep(rad,rad*.3,length(o))*(1.-smoothstep(.5,1.3,fw));}`;
@@ -42,7 +42,7 @@ snow*=mix(vec3(1.),clamp(pic*1.2,.35,1.1),.35);
 #endif
 
 #endif
-snow*=mix(vec3(1.),vec3(.8,.88,1.),uL);snow*=mix(vec3(1.),vec3(.58,.66,.82),smoothstep(6.,34.,length(p-uTc.xy))*uL);
+snow*=mix(vec3(1.),vec3(.8,.88,1.),uL)*uK;snow*=mix(vec3(1.),vec3(.58,.66,.82),smoothstep(6.,34.,length(p-uTc.xy))*uL);
 if(gI>.003){vec2 k=-gV.xz/max(gV.y*1.35,.22);float c=0.,b=0.;for(int i=0;i<6;i++){float f=float(i)/6.;vec2 q=p+k*f*.16;c+=(texture2D(uN,q*.085).b+.55*texture2D(uN,q.yx*.23+.4).b)*(1.-f)*(1.-f);}
 b=texture2D(uN,(p+k*.05)*.55).a*.8+texture2D(uN,(p+k*.16)*.4+.3).a*.45;b*=smoothstep(.35,.8,nB.r);
 vec3 ice=mix(vec3(.012,.045,.075),vec3(.05,.17,.22),smoothstep(.2,1.,texture2D(uN,(p+k*.3)*.12).r));
@@ -53,13 +53,13 @@ ice=ice*.3+pic*pic*vec3(.85,.95,1.05)*1.2;
 #endif
 ice+=vec3(.42,.62,.7)*min(c*.32,.75)
 #ifdef USE_ROUGHNESSMAP
-*.45
+*.12
 #endif
-+vec3(.45,.6,.66)*b*.6;
++vec3(.45,.6,.66)*b*.12;
 float fr=smoothstep(uIce+.12,uIce+.03,nA.r*.5+dr*.36+nB.r*.14)*nC.g;ice=mix(ice,vec3(.5,.62,.72),fr*.45);
 gI*=1.-blow*.75;ice*=.55+.45*smoothstep(0.,.75,gI);diffuseColor.rgb=mix(snow*diffuse,ice*mix(vec3(1.),diffuse,.35),gI);}else diffuseColor.rgb=snow*diffuse;
 diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*vec3(1.,1.02,1.06),blow*.3);`;
-const NOR = `{float nr=1.-smoothstep(12.,45.,length(cameraPosition-gW));vec2 q=gW.xz,g=slope(q*.1)*.6+slope(q*.27+.5)*.4+slope(vec2(q.x*.13,q.y*.4)+.3)*vec2(.25,.6)+slope(q*.61)*.45*nr+(texture2D(uG,q*1.9).ba-.5)*.42*nr;g+=gE*slope(q*.043+.13)*-1.6-gD*3.;
+const NOR = `{float nr=1.-smoothstep(12.,45.,length(cameraPosition-gW));vec2 q=gW.xz,g=slope(q*.1)*.6+slope(q*.27+.5)*.4+slope(vec2(q.x*.13,q.y*.4)+.3)*vec2(.25,.6)+slope(q*.61)*.45*nr+(texture2D(uG,q*1.9).ba-.5)*.42*nr;g*=.45;g+=gE*slope(q*.043+.13)*-1.6-gD*3.;
 g=mix(g,slope(q*.31)*.05,gI);
 #ifdef LAKE
 normal=normalize((viewMatrix*vec4(normalize(vec3(-g.x,1.,-g.y)),0.)).xyz);
@@ -82,14 +82,7 @@ function snowMat(p, lake) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + DECL).replace('#include <map_fragment>', MAP).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness,.2,gI);').replace('#include <normal_fragment_maps>', NOR).replace('#include <opaque_fragment>', END + '\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'lake' + (lake ? 1 : 0); return m;
 }
 // ---- pines: lobed skirts that droop, each carrying a fat pad of snow ----
-export function pine(h = 4.4, tiers = 8, seg = 22, rings = 3, sd = 5) {
-  const P = [], C = [], I = [], r = (s => () => (s = s * 16807 % 2147483647) / 2147483647)(sd * 7919), c = new THREE.Color(), G1 = new THREE.Color('#0f2b24'), G2 = new THREE.Color('#2f5a41'), S1 = new THREE.Color('#9db6d6'), S2 = new THREE.Color('#f2f7ff');
-  const skirt = (y, R, dr, lob, ph, a, b, k0, tk, off) => { const s0 = P.length / 3; for (let j = 0; j <= rings; j++) for (let i = 0; i < seg; i++) { const t = i / seg * 6.283, k = j / rings, w = Math.cos(t * lob + ph), u = 1 + k * (.2 * w + .1 * Math.sin(t * 3 + ph * 2)) * (tk ? 1.25 : 1), q = R * k * u * k0; P.push(Math.cos(t) * q + off[0], y - dr * k ** 1.35 * (1 + .12 * w) + (tk ? tk * (1 - k ** 5) - (k === 1 ? tk * .55 : 0) : 0), Math.sin(t) * q + off[1]); c.copy(a).lerp(b, tk ? 1 - k ** 3 : k ** 1.6 * (.75 + .25 * w)); C.push(c.r, c.g, c.b); }
-    for (let j = 0; j < rings; j++) for (let i = 0; i < seg; i++) { const A = s0 + j * seg + i, B = s0 + j * seg + (i + 1) % seg; I.push(A, A + seg, B, B, A + seg, B + seg); } };
-  for (let i = 0; i < tiers; i++) { const k = i / tiers, y = h * (.27 + .73 * k + .02), R = h * .25 * (1 - k) ** .8 + h * .03, dr = h * .17 * (1 - k * .55), lob = Math.max(5, Math.round(9 - k * 4)), ph = r() * 6, off = [(r() - .5) * R * .12, (r() - .5) * R * .12]; skirt(y, R, dr, lob, ph, G1, G2, 1, 0, off); if (r() < .93) skirt(y + .012 * h, R, dr, lob, ph, S1, S2, .62 + r() * .22, h * .021, [off[0] + (r() - .5) * R * .16, off[1] + (r() - .5) * R * .16]); }
-  { const s0 = P.length / 3; for (const [y, q] of [[0, .032], [h * .3, .022]]) for (let i = 0; i < 7; i++) { P.push(Math.cos(i * .8976) * q * h, y, Math.sin(i * .8976) * q * h); C.push(.05, .03, .02); } for (let i = 0; i < 7; i++) { const a = s0 + i, b = s0 + (i + 1) % 7; I.push(a, a + 7, b, b, a + 7, b + 7); } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
-}
+import {pine} from './pine.js'; export {pine};
 const treeMat = () => new THREE.MeshStandardMaterial({color: '#fff', vertexColors: true, roughness: .95, side: 2, envMapIntensity: .3});
 // ---- sky ----
 const SKYF = `varying vec3 d;uniform vec3 top,low,cc;uniform float st,cl,uT,wm;uniform sampler2D uN;
@@ -166,7 +159,7 @@ export function build() {
 export function on(b) { build(); if (b === on_) return; on_ = b; for (const f of swaps) f(b); for (const o of shown) o.visible = b; if (breath) breath.visible = false; for (const k of ['ice', 'out']) W.S[k].traverse(o => o.userData.hot?.(b)); if (!b && mir) { mir.dispose(); mir = null; } }
 let sc_ = 0;
 export function tick(dt, t, stage) {
-  if (!on_) return; U.uT.value = t % 3600; const l = L[stage], ice = stage === 'ice', lk = ice ? ICE.look : 'night'; U.uL.value = /day|storm|sunset/.test(lk) ? 0 : 1;
+  if (!on_) return; U.uT.value = t % 3600; const l = L[stage], ice = stage === 'ice', lk = ice ? ICE.look : 'night'; U.uK.value = lk === 'aurora' ? .72 : 1; U.uL.value = /day|storm|sunset/.test(lk) ? 0 : 1;
   if (l?.sky) { const u = l.sky.uniforms, [st_, cl, cc] = SKY[lk] || SKY.night, Q = ICE.LOOK[lk]; u.st.value = st_; u.cl.value = cl; u.cc.value.set(cc); if (ice) { u.top.value.set(Q[0]); u.low.value.set(Q[1]); if (lk === 'night') u.low.value.set('#22335a'); if (lk === 'day') { u.top.value.set('#1c63c0'); u.low.value.set('#94c6ee'); } } u.wm.value = lk === 'night' || lk === 'aurora' ? 1 : 0; } if (l?.u && ice) l.u.uWind.value = lk === 'storm' ? 1 : lk === 'day' ? .3 : .5;
   if ((sc_ -= dt) < 0 && (ice || stage === 'out')) { sc_ = .5; W.S[stage].traverse(o => { if (o.tickFire) fire(o); }); if (ice && l.town && l.town.children.length !== l.n) heaps('ice', l.town); } fireGlow.uniforms.c.value.set('#ff8a3a').multiplyScalar(.26 + .05 * Math.sin(t * 11) + .03 * Math.sin(t * 27));
   if (stage === 'out' || ice) { walk(dt, stage); } if (ice || stage === 'out' || stage === 'run') breathe(dt, stage);

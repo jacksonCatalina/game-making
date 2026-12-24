@@ -88,4 +88,4 @@ body:has(.pg):not(:has(#ui>.scr)) #fx{z-index:1}body:has(.pg) #cine,body:has(.pg
 /* ---- no title ever sits under the snow: the cap reaches 17px down, so the words start at 28 (small screens: 11 and 21) ---- */
 .frosty .scr .sign,.frosty .scr .sign.mapg,.frosty .scr .sign.pp,.frosty .scr #cool,.frosty .scr #cart{padding-top:28px}.talkc>div,.rc>div{padding-top:26px}
 @media(max-width:899px),(max-height:560px){.sign:before,.talkc>div:before,.rc>div:before{top:-17px;height:28px}.frosty .scr .sign,.frosty .scr .sign.mapg,.frosty .scr .sign.pp,.frosty .scr #cool,.frosty .scr #cart{padding-top:21px}.talkc>div,.rc>div{padding-top:21px}}
-.shelf{margin-top:15px}@media(max-width:899px),(max-height:560px){.frosty .scr .sign{padding-left:24px;padding-right:24px}}
+.shelf{margin-top:15px}@media(max-width:899px),(max-height:560px){.frosty .scr .sign,.frosty .scr #cart,.frosty .scr #cool{padding-left:24px;padding-right:24px}}
