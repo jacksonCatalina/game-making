@@ -1,8 +1,10 @@
 // The neighbors, the dogs and the junk: painted pictures puffed up into solid 3D. They bend, bounce and talk.
-import * as THREE from 'three';
+import * as THREE from 'three'; import {PROPS, propActor, propStill} from './props3d.js';
 const base = new URL('./folk/', import.meta.url).href, TL = new THREE.TextureLoader();
 export const SHEET = await fetch(base + 'puff.json').then(r => r.json()).catch(() => ({}));
-export const isFolk = n => n.split('_')[0] in SHEET;
+// everybody in this list has a real model in people/ now, so the flat version is never used
+export const REAL = new Set(['duane', 'lorna', 'gary', 'skeeter', 'clerk', 'knutA', 'knutB', 'rhA', 'rhB', 'rhC', 'rick', 'leech', 'mc']);
+export const isFolk = n => n.split('_')[0] in PROPS || n.split('_')[0] in SHEET && !REAL.has(n.split('_')[0]);
 export const NAMES = {duane: 'Duane', knutA: 'Arne Knutson', knutB: 'Barne Knutson', lorna: 'Big Lorna', gary: 'Gadget Gary', skeeter: 'Uncle Skeeter', rhA: 'Curly', rhB: 'Moose', rhC: 'Goalie', rick: 'Pastor Rick', leech: 'The Leech Lady', clerk: 'Stump Lake Steve', mc: 'Chip Dazzle', charlie: 'Charlie', peanut: 'Peanut', peanutB: 'Peanut', beanS: 'Bean', wayne: 'Mayor Wayne', mary: 'Grandma Mary', alex: 'Alex Peterson', warden: 'The Warden', raccoon: 'The Raccoon', bibs: 'Grandpa', coat: 'Grandpa'};
 // name -> how many faces we painted: 0 happy, 1 mad, 2 shocked or scheming, 3 other
 export const FACES = {duane: 4, knut: 4, lorna: 4, gary: 4, skeeter: 2, raccoon: 2, rhA: 1, rhB: 1, rhC: 1, rick: 2, leech: 2, clerk: 2, mc: 2, charlie: 2, bean: 2, peanut: 4};
@@ -21,10 +23,11 @@ function mat(map, u) {
     { float k = clamp(transformed.y / uH, 0., 1.), q = k * k; transformed.x += uB.x * q * uH; transformed.z += uB.y * q * uH; float a = uB.z * smoothstep(.2, 1., k), c = cos(a), s2 = sin(a); transformed.xz = mat2(c, -s2, s2, c) * transformed.xz; float st = uB.w * smoothstep(.45, 0., k); transformed.z += st * sign(transformed.x) * uH * .16; transformed.y += abs(st) * step(0., st * sign(transformed.x)) * uH * .04; }`); };
   m.onBeforeCompile = s => { bend(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float rf=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.);outgoingLight+=diffuseColor.rgb*(.13+rf*.35*vec3(1.,.85,.69));\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'puff'; dm.onBeforeCompile = bend; dm.customProgramCacheKey = () => 'puffd'; return [m, dm];
 }
-export async function puff(id) { const map = await load(id), g = geo(id), u = {uB: {value: new THREE.Vector4()}, uH: {value: SHEET[id].t}}, [m, dm] = mat(map, u), o = new THREE.Mesh(g, m); o.customDepthMaterial = dm; o.castShadow = true; o.receiveShadow = false; o.userData.u = u; return o; }
+export async function puff(id) { if (id in PROPS) return propStill(id); const map = await load(id), g = geo(id), u = {uB: {value: new THREE.Vector4()}, uH: {value: SHEET[id].t}}, [m, dm] = mat(map, u), o = new THREE.Mesh(g, m); o.customDepthMaterial = dm; o.castShadow = true; o.receiveShadow = false; o.userData.u = u; return o; }
 const S = Math.sin;
 // looks enough like one of the people for the rest of the game not to notice
 export async function folkActor(n) {
+  if (n.split('_')[0] in PROPS) return propActor(n);
   const id = n.split('_')[0], body = await puff(id), root = new THREE.Group(), H = SHEET[id].t, u = body.userData.u, ph = Math.random() * 9, B = u.uB.value; root.add(body); root.name = n; const dog = /charlie|peanut|bean/.test(id) && id !== 'peanutB', small = H < 1; let stp = 0;
   const P = {puff: true, pose: null, mood: 'idle', talk: 0, over: null, faceLock: null, tall: H, B: {}, snap() {}, hand: () => null, grip: null, o: root, mouthWorld: () => root.localToWorld(new THREE.Vector3(0, H * .84, H * .12)), tick(dt, T) {
     const t = T + ph, m = P.mood; let x = .012 * S(t * 1.1), z = .01 * S(t * 1.7), tw = .1 * S(t * .5), st = 0, y = 0, sq = .006 * S(t * 2.1), roll = 0, pitch = 0;

@@ -1,11 +1,12 @@
 // The 3D side: places, people, cameras. Everything is in metres.
+import {isBeast, beastActor} from './beasts.js';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {makeTruck} from './lib/truck.js';
-import {makeCooler, makeSled} from './lib/sled.js';
+import {makeTruck, WHEELS} from './truck3d.js';
+import {makeCooler} from './lib/sled.js'; import {makeLazy, park} from './sleds3d.js'; import * as old3d from './old3d.js'; import * as home from './home3d.js';
 import {makeFish} from './fishmodels.js'; import * as gfx from './gfx.js'; import {buildShore, iceTexture} from './shore.js';
 import {tvCanvas, tv} from './tv.js'; import {person} from './people.js'; import {isFolk, folkActor} from './folk.js';
 export {THREE, makeFish};
@@ -26,7 +27,7 @@ const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); const
 const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer;
 // ---- the painted people. A name in the scenes is a person standing one way: who, how. ----
 const WHO = {sit: [0, 'sitrod'], stand: [0, 'stand'], cheer: [0, 'cheer'], hold: [0, 'hold'], gun: [0, 'gulp'], fall: [0, 'drink'], aug: [0, 'crank'], ex: [0, 'stand']};
-export const TALL = {jackson: 1.8, sam: 1.79, nikki: 1.67, kieran: 1.66, grandpa: 1.77, bibs: 1.77, coat: 1.77, grandma: 1.66, mary: 1.6, wayne: 1.74, randy: 1.8, randyo: 1.8, warden: 1.84, alex: 1.86, indy: 1.06, ivy: .94};
+export const TALL = {jackson: 1.8, sam: 1.79, nikki: 1.67, kieran: 1.66, grandpa: 1.77, bibs: 1.77, coat: 1.77, grandma: 1.66, mary: 1.6, wayne: 1.74, randy: 1.8, randyo: 1.8, warden: 1.84, alex: 1.86, indy: 1.06, ivy: .94, duane: 1.86, lorna: 2.06, skeeter: 1.76, clerk: 1.78, gary: 1.92, knutA: 1.58, knutB: 1.58, rhA: 1.85, rhB: 1.95, rhC: 1.74, rick: 1.84, leech: 1.58, mc: 1.84};
 const SAME = {homeJ: ['jackson', 'stand'], homeS: ['sam', 'stand'], randy: ['randyo', 'stand']};
 export let crew = ['jackson', 'sam']; let castN = 'jackson,sam'; const CASTS = {};
 export const whoIs = n => { const m = /^(sit|stand|cheer|hold|gun|fall|aug|ex)([12])$/.exec(n); if (m) return [crew[m[2] - 1], WHO[m[1]][1]]; if (SAME[n]) return SAME[n]; const mad = n.endsWith('_mad'), id = n.replace(/_mad$|_\d$/, ''); return [id, mad ? 'hips' : 'stand']; };
@@ -36,6 +37,7 @@ export const model = n => cache[n] ??= DOGS[n] ? grab(DOGS[n]).then(o => rig(n, 
 export const morph = {}; const shape = a => { const m = stage === 'shack' ? null : morph[crew.indexOf(a.id)], w = m || a.mz; if (!w || !a.P) return; a.o.scale.setScalar(m?.s || 1); if (!a.hid) a.P.B.head?.scale.setScalar(m?.h || 1); a.mz = !!m; };
 const DOGS = {bean: 'bean'}, HAIR = {nikki: 1, kieran: 1, grandpa: 1, bibs: 1, coat: 1};   // long hair hangs off the shoulders, so it can't just shrink with the head
 async function folk(n) {
+  if (isBeast(n)) { const a = actors[n] = await beastActor(n); a.o.userData.actor = a; return a.o; }
   if (isFolk(n)) { const a = actors[n] = await folkActor(n); a.o.userData.actor = a; return a.o; }
   const [id, pose] = whoIs(n), P = await person(id, TALL[id] || 1.76), root = P.o; root.name = n; P.pose = pose; P.quick = 9; P.snap();
   const H = P.J.top.y * P.tall, a = actors[n] = {n, id, o: root, P, H, home: pose, nod: 0, lean: 0, sway: 0, turn: 0, squash: 0, mood: 'idle', ph: P.phase, base: V(0, 0, 0), talk: 0, drunk: 0, hid: false, hide: h => { a.hid = h; for (const k of ['neck', 'head']) P.B[k]?.scale.setScalar(k === 'head' && h && !HAIR[id] ? .001 : 1); }};
@@ -120,17 +122,17 @@ const boxG = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 
 // ---- inside the shack ----
 export const tvTex = new THREE.CanvasTexture(tvCanvas); tvTex.colorSpace = THREE.SRGBColorSpace;
-export async function buildShack() {
+export async function buildShack() { home.install(); old3d.install();
   const [g1, g2, bean] = await Promise.all([model('sit1'), model('sit2'), model('bean')]), seat = g => { const q = new THREE.Group(); q.add(g, makeChair(THREE)); const h = new THREE.Object3D(); h.name = 'grip'; h.position.set(-.185, .695, .39); h.quaternion.set(-.010536, .194915, 0, .980764); h.add(makeRod(THREE)); g.add(h); return q; };
-  const s = makeShack(THREE, {guy1: seat(g1), guy2: seat(g2), bean}); S.shack.add(s); G.shack = s; S.shack.background = new THREE.Color('#05070c'); s.getObjectByName('snow').visible = false;
+  const s = makeShack(THREE, {guy1: seat(g1), guy2: seat(g2), bean}); home.dress(s); S.shack.add(s); G.shack = s; S.shack.background = new THREE.Color('#05070c'); s.getObjectByName('snow').visible = false;
   const bp = bean.position.clone(), br = bean.rotation.y; actors.bean.base.copy(bp); actors.bean.ry = br; for (const n of ['sit1', 'sit2']) { const a = actors[n]; a.base.set(0, 0, 0); a.ry = 0; }
-  const c = G.cooler = makeCooler(THREE, makeBeer); c.position.set(-.83, .005, -.86); c.rotation.y = .12; c.getObjectByName('handle').rotation.x = 1.35; s.add(c);
+  const c = G.cooler = home.cooler(makeCooler(THREE, makeBeer)); c.position.set(-.83, .005, -.86); c.rotation.y = .12; c.getObjectByName('handle').rotation.x = 1.35; s.add(c);
   s.updateMatrixWorld(true); G.rods = [1, 2].map(i => s.getObjectByName('rod_' + i)); G.lines = [1, 2].map(i => s.getObjectByName('line_' + i)); G.rods.forEach(r => { r.userData.q = r.quaternion.clone(); r.userData.kind = 'reliable'; });
   G.lineM = [0, 1].map(i => { G.lines[i].visible = false; const m = mesh(s, new THREE.CylinderGeometry(.0011, .0011, 1, 5), std('#eaf6c8', .5, {emissive: '#b9d060', emissiveIntensity: .8})); m.castShadow = false; m.geometry.translate(0, .5, 0); m.removeFromParent(); return m; });
   G.holes = [V(-.43, 0, -.2), V(.43, 0, -.2)]; G.eyes = s.userData.eyes;
   s.traverse(o => { if (o.isPointLight && o.castShadow) { o.shadow.mapSize.set(small ? 512 : 1024, small ? 512 : 1024); o.shadow.autoUpdate = false; o.shadow.needsUpdate = true; } });
   const sc = s.getObjectByName('screen'); sc.material = new THREE.MeshBasicMaterial({map: tvTex, toneMapped: false}); G.tv = sc;
-  G.shelter = s.getObjectByName('shelter').clone(true);
+  G.shelter = home.outside(); G.style = home.STYLE; bake(s.getObjectByName('shell'));
   G.empties = new THREE.Group(); s.add(G.empties);
   // looking down the hole: ice walls, green-black water, and room for a fish to come up
   const ic = document.createElement('canvas'); ic.width = 64; ic.height = 128; { const x = ic.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, '#f2fbff'); g.addColorStop(.35, '#8fd0dc'); g.addColorStop(1, '#0a3540'); x.fillStyle = g; x.fillRect(0, 0, 64, 128); for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .25})`; x.fillRect(Math.random() * 64, Math.random() * 80, 1 + Math.random() * 6, 1); } } const it = new THREE.CanvasTexture(ic); it.colorSpace = THREE.SRGBColorSpace;
@@ -138,7 +140,7 @@ export async function buildShack() {
   buildVexUnit(s);
   const water = G.water = [0, 1].map(i => { const w = mesh(s, new THREE.CircleGeometry(.122, 30), std('#1b6a78', .06, {metalness: .2, transparent: true, opacity: .32, emissive: '#1d7f8c', emissiveIntensity: .25}), [G.holes[i].x, -.09, G.holes[i].z], [-Math.PI / 2, 0, 0]); w.castShadow = false; return w; });
   const spl = G.splash = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(180), 3)), new THREE.PointsMaterial({color: '#cfeef5', size: .022, map: flake(), transparent: true, opacity: .9, depthWrite: false})); spl.frustumCulled = false; spl.visible = false; spl.userData = {v: Array.from({length: 60}, () => V(0, 0, 0)), t: 0}; s.add(spl);
-  bake(s, ['seat_1', 'seat_2', 'bean', 'screen', 'cooler', 'lights', 'line_1', 'line_2', 'vexunit']); G.lineM.forEach(m => s.add(m)); water.forEach(w => s.add(w)); s.add(spl);
+  bake(s, ['shell', 'seat_1', 'seat_2', 'bean', 'screen', 'cooler', 'lights', 'line_1', 'line_2', 'vexunit']); G.lineM.forEach(m => s.add(m)); water.forEach(w => s.add(w)); s.add(spl);
   // one light rides with the camera to show off fish
   S.shack.add(cam); const L = G.heroLight = new THREE.PointLight('#fff1da', 0, 4, 2); L.position.set(.25, .3, .1); cam.add(L);
   G.hero = new THREE.Group(); cam.add(G.hero);
@@ -168,7 +170,7 @@ export function eyeShot(i, glide = 6, lean = false) { const e = G.eyes[i], h = e
 export const tvLook = {k: 0};
 // two guys, one screen: each half looks out of its own head
 export const split = {on: false, v: [{tv: 0, lean: 0, kick: 0}, {tv: 0, lean: 0, kick: 0}]}; const camS = new THREE.PerspectiveCamera(70, 1, .05, 60), sp = V(0, 0, 0), sq = V(0, 0, 0);
-function drawSplit() { const w = innerWidth / 2, h = innerHeight; R.setScissorTest(true); for (let i = 0; i < 2; i++) { const e = G.eyes[i], H = e.hole, L = split.v[i], d = live.drunk[i], ph = i * 2.1; camS.aspect = w / h; camS.near = crew[i] === 'sam' ? .05 : .3; camS.fov = 74 * (1 + .05 * d * Math.sin(T * .9 + ph)); camS.updateProjectionMatrix(); sp.set(e.at[0] * .92, e.at[1] - .06 * L.lean, e.at[2] - .02 - .2 * L.lean); sq.set(H[0] * .8, .34 - .22 * L.lean, H[2] - .16); if (L.tv > 0) { G.tv.getWorldPosition(v3); sq.lerp(v3, L.tv); } sq.x += .05 * d * Math.sin(T * 1.1 + ph); sq.y += .035 * d * Math.sin(T * 1.7 + 1 + ph); if (L.kick > 0) { L.kick = Math.max(0, L.kick - .03); sp.x += .09 * L.kick * Math.sin(T * 47); sp.y += .06 * L.kick * Math.sin(T * 39); } camS.position.copy(sp); camS.up.set(0, 1, 0); camS.lookAt(sq); camS.rotateZ(.09 * d * Math.sin(T * .8 + ph) + .12 * L.kick * Math.sin(T * 31)); camS.updateMatrixWorld(true); heads(i); R.setViewport(i * w, 0, w, h); R.setScissor(i * w, 0, w, h); R.render(S.shack, camS); } R.setScissorTest(false); R.setViewport(0, 0, w * 2, h); heads(-1); }
+function drawSplit() { const w = innerWidth / 2, h = innerHeight; R.setScissorTest(true); for (let i = 0; i < 2; i++) { const e = G.eyes[i], H = e.hole, L = split.v[i], d = live.drunk[i], ph = i * 2.1; camS.aspect = w / h; camS.near = crew[i] === 'sam' ? .05 : .3; camS.fov = 74 * (1 + .05 * d * Math.sin(T * .9 + ph)); camS.updateProjectionMatrix(); sp.set(e.at[0] * .92, e.at[1] - .06 * L.lean, e.at[2] - .02 - .2 * L.lean); sq.set(H[0] * .8, .34 - .22 * L.lean, H[2] - .16); if (L.tv > 0) { G.tv.getWorldPosition(v3); sq.lerp(v3, L.tv); } sq.x += .05 * d * Math.sin(T * 1.1 + ph); sq.y += .035 * d * Math.sin(T * 1.7 + 1 + ph); if (L.kick > 0) { L.kick = Math.max(0, L.kick - .03); sp.x += .09 * L.kick * Math.sin(T * 47); sp.y += .06 * L.kick * Math.sin(T * 39); } camS.position.copy(sp); camS.up.set(0, 1, 0); camS.lookAt(sq); camS.rotateZ(.09 * d * Math.sin(T * .8 + ph) + .12 * L.kick * Math.sin(T * 31)); camS.updateMatrixWorld(true); heads(i); if (gfx.half(i, S.shack, camS)) continue; R.setViewport(i * w, 0, w, h); R.setScissor(i * w, 0, w, h); R.render(S.shack, camS); } R.setScissorTest(false); R.setViewport(0, 0, w * 2, h); heads(-1); }
 const q1 = new THREE.Quaternion(), v1 = V(0, 0, 0), v2 = V(0, 0, 0), v3 = V(0, 0, 0);
 export const project = v => { v1.copy(v).project(cam); return {x: (v1.x + 1) / 2 * innerWidth, y: (1 - v1.y) / 2 * innerHeight, ok: v1.z < 1}; };
 export const headOf = n => { const a = actors[n]; if (!a || !a.o.visible || !a.o.parent) return null; return a.o.localToWorld(v3.set(0, a.H + .04, 0)); };
@@ -202,17 +204,18 @@ export const heads = i => { if (i < 0 && G.vexunit) G.vexunit.visible = false; a
 export const reshadow = () => S.shack.traverse(o => { if (o.isPointLight && o.castShadow) o.shadow.needsUpdate = true; });
 
 // ---- outside at night, home, and what the mini games need ----
-function pine(h = 4) { const g = new THREE.Group(), n = std('#16302a', .95), s = std('#dfe9f2', .9), t = std('#3a2a1d'); mesh(g, new THREE.CylinderGeometry(.07 * h / 4, .12 * h / 4, h * .3, 7), t, [0, h * .12, 0]); for (let i = 0; i < 4; i++) { const r = (1 - i * .21) * h * .27, y = h * (.3 + i * .2); mesh(g, new THREE.ConeGeometry(r, h * .34, 9), n, [0, y, 0]); mesh(g, new THREE.ConeGeometry(r * .8, h * .2, 9), s, [0, y + h * .085, 0]); } return g; }
-export const pineGeo = () => bake(pine());
+export const pineGeo = () => old3d.pine();
 function sky(sc, top = '#070d1f', low = '#2a3b5e') { const c = document.createElement('canvas'); c.width = 512; c.height = 512; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 280); g.addColorStop(0, top); g.addColorStop(1, low); x.fillStyle = g; x.fillRect(0, 0, 512, 512); for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .9})`; x.fillRect(Math.random() * 512, Math.random() * 220, 1.4, 1.4); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.SphereGeometry(180, 24, 16), new THREE.MeshBasicMaterial({map: t, side: 1, fog: false, depthWrite: false})); m.renderOrder = -1; sc.add(m); return m; }
 export function nightLights(sc, o = {}) { sc.environment = env; sc.add(new THREE.HemisphereLight('#a9c2ff', '#5b6a86', o.h ?? .9)); const m = new THREE.DirectionalLight('#cfdcff', o.m ?? 1.3); m.position.set(-6, 11, 7); sc.add(m); sc.fog = new THREE.Fog(o.fog || '#1b2845', o.near ?? 18, o.far ?? 90); sky(sc, '#070d1f', o.fog || '#1b2845'); return m; }
 export const envDim = sc => sc.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.envMapIntensity === 1) m.envMapIntensity = .3; });
+// a different shack, same holes: swaps the walls, roof and floor inside and the whole thing outside
+export function setShack(k) { home.setStyle(k); if (G.style === home.STYLE) return; G.style = home.STYLE; const wipe = g => g.traverse(o => o.isMesh && o.geometry.dispose()); const was = G.shack.getObjectByName('shell'), now = bake(home.shell()); was.removeFromParent(); wipe(was); G.shack.add(now); const out = bake(home.outside()); wipe(G.shelter); G.shelter.clear(); G.shelter.add(...out.children); envDim(now); envDim(G.shelter); G.shack.traverse(o => { if (o.isPointLight && o.castShadow) o.shadow.needsUpdate = true; }); }
 export function buildOut() {
   const sc = S.out; const moon = nightLights(sc, {near: 30, far: 150}); moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024); Object.assign(moon.shadow.camera, {left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40}); moon.shadow.bias = -.002; moon.shadow.normalBias = .03;
-  const it = new THREE.CanvasTexture(iceTexture()); it.wrapS = it.wrapT = THREE.RepeatWrapping; it.repeat.set(16, 16); it.anisotropy = 8; it.colorSpace = THREE.SRGBColorSpace; mesh(sc, new THREE.CircleGeometry(170, 40), std('#fff', .8, {map: it}), [0, 0, 0], [-Math.PI / 2, 0, 0]); buildShore(sc); { const a = gfx.addExtra(new THREE.SpotLight('#ffe3b0', 60, 26, .5, .6, 1.6)); a.position.set(4.1, .8, -.6); a.target.position.set(7.5, 0, 8); sc.add(a, a.target); const b = gfx.addExtra(new THREE.PointLight('#7fa8ff', 14, 14, 1.8)); b.position.set(-3.5, 3.4, -5); sc.add(b); } const m = mesh(sc, new THREE.CircleGeometry(5, 32), new THREE.MeshBasicMaterial({color: new THREE.Color('#fff6da').multiplyScalar(1.7), fog: false}), [-40, 46, -120]); m.castShadow = false;
+  const it = new THREE.CanvasTexture(iceTexture()); it.wrapS = it.wrapT = THREE.RepeatWrapping; it.repeat.set(16, 16); it.anisotropy = 8; it.colorSpace = THREE.SRGBColorSpace; mesh(sc, new THREE.CircleGeometry(170, 40), std('#fff', .8, {map: it}), [0, 0, 0], [-Math.PI / 2, 0, 0]); buildShore(sc); { const a = gfx.addExtra(new THREE.SpotLight('#ffe3b0', 60, 26, .5, .6, 1.6)); a.position.set(5.3, .85, -.2); a.target.position.set(7.5, 0, 8); sc.add(a, a.target); const b = gfx.addExtra(new THREE.PointLight('#7fa8ff', 14, 14, 1.8)); b.position.set(-3.5, 3.4, -5); sc.add(b); } const m = mesh(sc, new THREE.CircleGeometry(5, 32), new THREE.MeshBasicMaterial({color: new THREE.Color('#fff6da').multiplyScalar(1.7), fog: false}), [-40, 46, -120]); m.castShadow = false;
   G.shelter.position.set(-2.6, 0, -1.5); G.shelter.rotation.y = .5; sc.add(G.shelter); bake(G.shelter); const glow = new THREE.PointLight('#ffb35a', 7, 6, 2); glow.position.set(-2.6, 1, -1.5); sc.add(glow);
-  const t = G.truck = makeTruck(THREE); t.position.set(3.4, 0, -3); t.rotation.y = .5; bake(t, ['steering_wheel']); sc.add(t);
-  const s = G.sled = makeSled(THREE); bake(s); s.position.set(1, 0, .8); s.rotation.y = .9; sc.add(s); s.visible = false;
+  const t = G.truck = makeTruck(THREE); t.position.set(3.4, 0, -3); t.rotation.y = .5; bake(t, ['steering_wheel', ...WHEELS]); sc.add(t);
+  const s = G.sled = makeLazy(ticks); s.position.set(1, 0, .8); s.rotation.y = .9; sc.add(s); s.visible = false; park({S, actors, ticks, get stage() { return stage; }});
   envDim(sc); snowfall(sc);
   // black paint is only as good as what it reflects: a night sky, a line of town lights, and a whole lot of snow
   const rs = new THREE.Scene(), cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const cx = cv.getContext('2d'), gr = cx.createLinearGradient(0, 0, 0, 256); for (const [k, c] of [[0, '#24365f'], [.3, '#3d5688'], [.47, '#8fa6cf'], [.495, '#ffd9a0'], [.515, '#5a6786'], [.56, '#8d9cb8'], [.72, '#4a566e'], [1, '#2b3448']]) gr.addColorStop(k, c); cx.fillStyle = gr; cx.fillRect(0, 0, 512, 256); cx.fillStyle = '#0d1622'; for (let i = 0; i < 90; i++) { const x = i * 5.8, h = 6 + (i * 37 % 17); cx.beginPath(); cx.moveTo(x - 4, 131); cx.lineTo(x, 131 - h); cx.lineTo(x + 4, 131); cx.fill(); } cx.fillStyle = '#fff'; for (const x of [60, 190, 330, 450]) cx.fillRect(x, 22, 46, 12); const ct = new THREE.CanvasTexture(cv); ct.colorSpace = THREE.SRGBColorSpace; rs.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 20), new THREE.MeshBasicMaterial({map: ct, side: 1, color: new THREE.Color(1.5, 1.5, 1.5)})));
