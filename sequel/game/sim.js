@@ -28,11 +28,12 @@ export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imu
 const mix = (r, k) => r[0] + (r[1] - r[0]) * k, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
 // a run that will really pop the line if you keep reeling (little ones just wiggle)
-export const letGo = q => q.run > 0 && (q.s.big > 0 || .16 + q.F * (.32 + .68 * q.stam) / q.hold * 2.9 > 1.1);
+export const letGo = q => false;
 
+const WAY = {pike: 'dart', perch: 'sink', crappie: 'float', walleye: 'smooth', bluegill: 'smooth', catfish: 'sink', burbot: 'sink', laker: 'sink'};
 export class Fishing {
-  constructor({bait = 'spike', rod = 'reliable', drunk = 0, fun = 0, halluc = 0, spot = {}, buff = null, rand = Math.random, secs = 90} = {}) {
-    Object.assign(this, {spot, buff: buff || {}, bait, rod, drunk, fun, halluc, r: rand, left: secs, t: 0, lure: 0, v: 0, act: 0, recent: 0, fish: [], fight: null, bite: null, busy: 0, busyWhy: '', ev: [], next: .6, ghost: 3, jerk: 0, dir: 0, go: 0, wob: rand() * 99, odd: 0, tease: 5});
+  constructor({bait = 'spike', rod = 'reliable', drunk = 0, fun = 0, halluc = 0, spot = {}, buff = null, rand = Math.random, secs = 90, hard = false} = {}) {
+    Object.assign(this, {hard, spot, buff: buff || {}, bait, rod, drunk, fun, halluc, r: rand, left: secs, t: 0, lure: 0, v: 0, act: 0, recent: 0, fish: [], fight: null, bite: null, busy: 0, busyWhy: '', ev: [], next: .6, ghost: 3, jerk: 0, dir: 0, go: 0, wob: rand() * 99, odd: 0, tease: 5});
     this.hot = .2 + rand() * .6;
   }
   emit(k, o = {}) { this.ev.push({k, ...o}); }
@@ -103,20 +104,20 @@ export class Fishing {
     this.fight = {k: f.k, size: f.size, d: Math.max(3, this.lure), max: this.lure, F: mix(s.pull, f.size), stam: 1, ten: .3, over: 0, slack: 0, run: 0, calm: .7 + this.r(), runs: 0, last: false, t: 0, hold: rod.hold * (this.buff.hold ?? 1), s};
     this.emit('hook', {fish: f.k, size: f.size, big: s.big, pull: this.fight.F / this.fight.hold});
   }
+  // How each one fights: darts all over, glides, dives for the bottom, floats up, or a bit of everything.
+  // Landing him: he swims up and down the bar, hold to float the green up, let go and it sinks. Keep him in the green and he comes in; lose him and he works loose.
+  // fp = where he is, zp = middle of the green, zh = half its height (all 0 top .. 1 bottom), stam = how much of him is left to land (0 = got him, 1 = gone)
   pull(dt, inp) {
-    const q = this.fight, big = q.s.big, D = this.drunk; q.t += dt;
-    if (q.s.junk) q.run = 0;
-    else if (q.run > 0) { q.run -= dt; if (q.run <= 0) { q.calm = (big ? 1.5 : 1.2) + this.r() * 1.6 + (1 - q.stam) * 1.2; this.emit('tired'); } }
-    else if ((q.calm -= dt) <= 0) { q.run = big > 1 ? 1.1 + this.r() * 1.3 : big ? .75 + this.r() * .8 : .25 + this.r() * .3; q.runs++; this.emit('run', {big}); }
-    if (big && !q.last && q.d < 4.5 && q.stam > .2) { q.last = true; q.run = big > 1 ? 1.7 : 1; this.emit('run', {big, last: 1}); }     // sees the light and goes nuts
-    const st = .32 + .68 * q.stam, F = q.F * st, load = F / q.hold, run = q.run > 0;
-    const goal = (inp.reel ? .16 + load * (run ? 2.9 : .95) : run ? Math.min(.8, .2 + load * .5) : .07) + this.jerk * .5 + (.08 * D + .3 * D * D * D) * Math.sin(this.t * 5) * (inp.reel ? 1 : 0);
-    q.ten += (goal - q.ten) * (1 - Math.exp(-dt / (goal > q.ten ? .34 : .24)));
-    if (inp.reel) q.d -= dt * (run ? 1.2 : 7.6 / (1 + 1.5 * F ** .75)) * RODS[this.rod].reel; else if (run) q.d = Math.min(BOTTOM, q.d + dt * (1.4 + 1.5 * big)); else q.d += dt * .25;
-    q.stam = Math.max(0, q.stam - dt * ((run ? .1 : .03) + .1 * Math.min(1, q.ten)) / (big > 1 ? 1.5 : big ? .85 : .4));
-    q.over = q.ten > 1 ? q.over + dt * (q.ten > 1.5 ? 2 : 1) : Math.max(0, q.over - dt * 1.5); q.slack = q.ten < .13 ? q.slack + dt : 0;
-    if (q.over > .42) { this.fight = null; this.emit('snap', {fish: q.k, size: q.size}); this.lure = 0; this.busy = 5; this.busyWhy = 'tie'; return; }
-    if (q.slack > 3.2 && !q.s.junk && this.r() < dt * .8) { this.fight = null; this.emit('slack', {fish: q.k, size: q.size}); return; }
-    if (q.d <= 0) { this.fight = null; this.lure = 0; const s = q.s, pts = Math.round(mix(s.pts, q.size)), len = mix(s.len, q.size), lb = s.lb[0] + (s.lb[1] - s.lb[0]) * q.size ** 1.6; this.emit('catch', {fish: q.k, size: q.size, pts, len: Math.round(len * 4) / 4, lb: Math.round(lb * 10) / 10, big: s.big, junk: !!s.junk}); }
+    const q = this.fight, big = q.s.big, D = this.drunk, junk = q.s.junk; q.t += dt;
+    if (q.fp == null) { q.load = q.F / q.hold; q.fp = q.goal = .55; q.zp = .62; q.fv = q.zv = 0; q.stam = .66; q.turn = .9; q.zh = Math.max(.115, .225 - .09 * q.load) * (1 - .22 * D) + Math.min(.05, (inp.late || 0) * .2); if (this.hard) q.zh *= .88; }
+    if (q.t < .7) return;   // a beat to see what just happened
+    if (!junk && (q.turn -= dt) <= 0) { const way = WAY[q.k] || 'mix', wild = big && this.r() < (way === 'dart' ? .42 : way === 'smooth' ? .14 : big > 1 ? .38 : .26), amp = wild ? .55 : [.2, .32, .4][big]; let g = q.fp + (this.r() * 2 - 1 + (way === 'sink' ? .45 : way === 'float' ? -.45 : 0)) * amp; if (g < .08 || g > .92) g = q.fp - (g - q.fp); q.goal = Math.min(.93, Math.max(.07, g)); q.turn = (wild ? .55 : .8) + this.r() * [1.3, .9, .7][big]; q.run = wild ? .7 : 0; if (wild) { q.runs++; this.emit('run', {big}); } }
+    if (big && !q.last && q.stam < .22 && q.t > 2) { q.last = true; q.goal = q.fp > .5 ? .12 : .9; q.turn = 1; q.run = .9; this.emit('run', {big, last: 1}); }     // sees the light and goes nuts
+    q.run = Math.max(0, q.run - dt); const k = q.run > 0 ? 9 : 5; q.fv += ((q.goal - q.fp) * k - q.fv * 4.2) * dt * (1 + .25 * big); q.fp = Math.min(.96, Math.max(.04, q.fp + q.fv * dt));
+    q.zv += ((inp.reel ? -1.75 : 1.65) + this.jerk * .3 + 1.1 * D * D * Math.sin(this.t * 3.1)) * dt * (q.in ? .7 : 1); q.zv *= 1 - dt * .7; q.zv = Math.min(1.1, Math.max(-1.1, q.zv)); q.zp += q.zv * dt; const e = this.hard ? .03 : q.zh; if (q.zp > 1 - e) { q.zp = 1 - e; q.zv *= -.45; } if (q.zp < e) { q.zp = e; q.zv *= -.3; }
+    q.in = Math.abs(q.fp - q.zp) < q.zh + .025; q.off = q.in ? 0 : Math.sign(q.fp - q.zp);
+    q.stam += dt * (1 + q.t / 18) * (q.in ? -[.3, .15, .11][big] * RODS[this.rod].reel : q.t < 1.1 ? 0 : [.11, .13, .105][big] * (this.fish.length < 3 ? .65 : 1)); q.ten += ((q.in ? .5 + .35 * Math.min(1, q.load) : .3) + (q.run > 0 ? .25 : 0) - q.ten) * Math.min(1, dt * 6); q.d = Math.max(0, q.max0 ??= Math.max(4, q.max)) * Math.max(0, q.stam);
+    if (q.stam >= 1) { this.fight = null; const why = q.load > .3 ? 'snap' : 'slack'; this.emit(why, {fish: q.k, size: q.size}); if (why === 'snap') { this.lure = 0; this.busy = 4; this.busyWhy = 'tie'; } return; }
+    if (q.stam <= 0) { this.fight = null; this.lure = 0; const s = q.s, pts = Math.round(mix(s.pts, q.size)), len = mix(s.len, q.size), lb = s.lb[0] + (s.lb[1] - s.lb[0]) * q.size ** 1.6; this.emit('catch', {fish: q.k, size: q.size, pts, len: Math.round(len * 4) / 4, lb: Math.round(lb * 10) / 10, big: s.big, junk: !!s.junk}); }
   }
 }

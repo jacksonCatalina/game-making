@@ -48,6 +48,7 @@ function pose(m, f, s = 1) {                           // s = -1: the same swim 
 }
 // Places are written for the left chair the way he sees them: across (-1 left, 1 right), up (-1 bottom, 1 top), metres away. The clear bit is between his gauges and the fish finder, above the rod tip.
 const EYE = V(-.541, 1.23, .541), F_ = V(-.344, .34, -.36).sub(EYE).normalize(), R_ = V().crossVectors(F_, UP).normalize(), U_ = V().crossVectors(R_, F_), at = (u, v, a, to = V()) => to.copy(EYE).addScaledVector(F_, a).addScaledVector(R_, u * .67 * a).addScaledVector(U_, v * .754 * a);
+const TIP = V(-.43, .605, -.2).sub(EYE).normalize();   // where his rod tip is, from his eye: fish get lifted off it
 const TL = V(-.98, 1.5, -.12), TR = V(.72, 1.55, -.62), TM = V(-.3, 1.55, -.5), GAZE = at(-.52, .02, .74), OFF = V(.95, 1.6, -.66);   // just overhead is out of sight
 const ROUTE = {stray: [[TL, at(-.7, .3, .95), at(-.25, .36, .98), at(.25, .5, 1.06), TR], [TR, at(.35, .5, 1.1), at(-.1, .42, .98), at(-.6, .15, .92), TL]], muskie: [[TL, at(-.85, .34, .82), at(-.15, .47, .82), at(.6, .52, .92), OFF], [OFF, at(.6, .52, .92), at(-.1, .47, .82), at(-.8, .28, .82), V(-1, 1.6, 0)]], hat: [[TR, at(.35, .52, 1.08), at(-.2, .44, .96), at(-.7, .12, .88), at(-.62, -.02, .8), at(-.2, .42, .92), at(.25, .52, 1.04), OFF]], stare: [[TL, at(-.8, .3, .92), GAZE]], out: [GAZE, at(-.85, .2, .85), V(-1.02, 1.65, 0)]};
 const mk = () => ({h: 0, a: rand(0, 6), solo: 0, T: 0, gap: 3, rest: 0, stay: 0, f: CAST.map(([k, s], i) => Object.assign(swim(k, s, i < 6 ? .4 : i === MUSKIE ? .3 : .24), {slot: i})), next: [rand(1, 3), rand(5, 9), rand(2, 5), rand(9, 14)], vp: new THREE.Matrix4(), seen: false}), st = [mk(), mk()];
@@ -68,15 +69,16 @@ function tick1(i, L, dt) {
     else if (k < n) { const w = ring(S, k, fi); go(f, w, sp * cl(.45 + 3.6 * f.p.distanceTo(w), .5, 1.7), dt, 3.2); }
     else { go(f, f.p.x < -.35 ? TL : TR, sp * 1.25, dt, 1.8); f.v.y += dt * .25; if (out(S, f.p, f.size * .7, s)) f.on = 0; }
     for (let j = 0; j < F.length; j++) if (j !== k && F[j].on) { d.copy(f.p).sub(F[j].p); const long = j === MUSKIE; if (long) d.addScaledVector(F[j].h, -cl(d.dot(F[j].h), -.34, .34)); const r = long ? .17 + f.size * .42 : (f.size + (k === MUSKIE ? 0 : F[j].size)) * .36, q = d.length(); if (q < r && q > .001) f.v.addScaledVector(d, dt * (long ? 5 : k > 5 ? .25 : 2.4) * (r - q) / r / q); }   // elbow room
+    d.copy(f.p).sub(EYE); { const a = d.dot(TIP), x = d.dot(R_) - a * TIP.dot(R_), y = d.dot(U_) - a * TIP.dot(U_), r = .06 + f.size * .24, w = f.size * .5 + .08; if (abs(x) < w && y < r) f.v.y += dt * 15 * (r - y) * (1 - abs(x) / w); }
     d.copy(f.p).sub(EYE); { const q = d.length(); if (q < .52 + f.size * .3) f.v.addScaledVector(d, dt * 1.6 / q); } if (f.p.x < -1.02 && f.v.x < 0) f.v.x *= 1 - min(1, dt * 6); if (f.p.y < .62) f.v.y += dt * .8; if (f.p.y < 1.36 && f.p.z < -.6 && f.v.z < 0) f.v.z = f.v.z * (1 - min(1, dt * 14)) + (f.p.z < -.68 ? dt * 3 : 0); finish(f, dt); }
 }
 const HOLES = [[-.86, .34, -.72], [.02, .72, -.68], [-.98, .3, -.28]];   // where the bubbles come from
 export function tick(dt) {
   if (!W) return; const {live, split} = W, L0 = split.on ? live.duo?.[0] : live.on && live.i === 0 ? live : null, L1 = split.on ? live.duo?.[1] : live.on && live.i === 1 ? live : null;
   if (!ready) { const soon = [L0, L1].some(L => L && (L.hal || 0) + (L.due || 0) > .1); wait += dt; if (!soon && (small || W.gfx.g.level === 0 || wait < 4)) return; if ((step2 = (step2 + 1) % (soon ? 4 : 14)) === 0) build(); return; }
-  if (L0?.hal != null) tick1(0, L0, dt); if (L1?.hal != null) tick1(1, L1, dt);
+  [L0, L1].forEach((L, i) => { if (L?.hal != null) { gone[i] = 0; tick1(i, L, dt); } else if (gone[i] < 1 && (gone[i] += dt) >= 1) st[i] = mk(); });   // he got up: next time he sits down it starts from nothing, so nobody inherits last night's fish
 }
-let step2 = 0;
+let step2 = 0; const gone = [1, 1];
 // world.js calls this right before drawing someone's view (i = whose), and with -1 for everything else
 export function show(i, cam) {
   if (!G) return; const S = st[i]; if (!S) { G.visible = false; return; } S.vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); S.seen = true; const s = i ? -1 : 1, on = S.f.some(f => f.on), b = W.gfx.g.level ? sm(.55, .8, S.h) * (1 - .6 * (S.fi || 0)) : 0; G.visible = on || b > .01; if (!G.visible) return;

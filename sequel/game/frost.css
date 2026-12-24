@@ -110,5 +110,12 @@ body:has(.film) #np{display:none}
 .dn>b{display:block;font-weight:400;color:var(--gd);font-size:1.15em}.dn>b+span{font-size:.8em}
 
 /* big-fish shouts stay on the side of whoever hooked it, clear of both fishing bars */
-.slam.sd{top:auto;bottom:22vh;transform:none;width:calc(50% - min(190px,14vw));padding:0}.slam.sd.s0{left:10px;right:auto}.slam.sd.s1{right:10px;left:auto}.slam.sd b{font-size:clamp(22px,min(calc(var(--z,15vw)*.4),8vh),62px)!important;transform:rotate(-3deg)}.slam.sd em{font-size:clamp(13px,1.5vw,22px)}
+.slam.sd{top:auto;bottom:29vh;transform:none;width:calc(50% - min(190px,14vw));padding:0}.slam.sd.s0{left:10px;right:auto}.slam.sd.s1{right:10px;left:auto}.slam.sd b{font-size:clamp(22px,min(calc(var(--z,15vw)*.4),8vh),62px)!important;transform:rotate(-3deg)}.slam.sd em{font-size:clamp(13px,1.5vw,22px)}
 body:has(#cine>*) #np{top:auto;bottom:calc(5vh + 12px)}
+
+/* big "press this" prompts that leave once you've done it */
+.learn{position:absolute;bottom:64px;display:flex;flex-direction:column;gap:7px;max-width:36vw;pointer-events:none}.learn.l0{left:14px;align-items:flex-start}.learn.l1{right:14px;align-items:flex-end}.learn p{margin:0;display:flex;align-items:center;gap:10px;padding:5px 12px 5px 7px;font:400 clamp(14px,1.35vw,20px)/1 var(--big);text-transform:uppercase;color:#fff;text-shadow:0 2px 0 #000;background:rgba(24,18,14,.86);border:1px solid rgba(243,223,180,.5);border-radius:10px;opacity:0;transform:scale(.7);transition:opacity .25s,transform .25s}.learn p.on{opacity:1;transform:none;}
+.dn.go>span{display:block;font-size:.72em;color:#fff}.duo .df .hp,.duo .df .tn{display:none}
+
+/* fish on: the bar swells up gold and the rest of his half steps back */
+.dv{transition:width .16s cubic-bezier(.2,1.9,.4,1)}.reel .dv{width:min(225px,16vw);border-color:#ffc93a!important;box-shadow:0 0 0 3px #7a4a10,0 0 34px 6px rgba(255,190,50,.6);animation:rl .3s;z-index:2}@keyframes rl{40%{transform:scale(1.12)}}.reel:before{content:"";position:absolute;inset:0;background:rgba(6,8,14,.42);pointer-events:none}.reel .dn{width:calc(100% - min(225px,16vw) - 50px)}
