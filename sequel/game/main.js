@@ -127,6 +127,6 @@ async function boot() {
     const ld = screen('<div class="slam"><em>Packing the truck...</em></div>', 'mid plaid'); W.clear('out'); if (!wives.on) await setTom(tomS && g.kind !== 'gran' ? tomS - 1 : null, tomF); ld.remove(); const r = await playGame(g); if (r === 'again') { again = fresh(g.mode, g.rounds, true); again.kind = g.kind; again.best = g.best; } else { D2.leave(); } game = null;
   }
 }
-pads.live.f = i => { if (!game?.duo) return; toast(`${T.NAME[i].toUpperCase()}’S CONTROLLER QUIT. TURN IT ON, PRESS A.`, 4000); pauseMenu(); };
+pads.live.f = i => { if (!game?.duo) return; if (pads.slot[i] !== 'net') toast(`${T.NAME[i].toUpperCase()}’S CONTROLLER QUIT. TURN IT ON, PRESS A.`, 4000); pauseMenu(); };
 pads.live.back = i => { if (!game?.duo) return; pads.rumble(i, 250, .9); toast(`${T.NAME[i].toUpperCase()}’S BACK`, 1400); };
 window.__t = {net, setGame: g => { game = g; }, ICE, PM, N, A, MO, setTom, tom, book, duoRound, setWives, wives, pads, D2, duoFish, startAuger, fillCart, pickSpot, SPOTS, runner, runInput, pissMatch, temuDig, W, input, run, C, T, F, get game() { return game; }, set game(g) { game = g; }, fresh, now, playGame, turn, fishTurn, cooler, awards}; boot().catch(e => { console.error(e); $('ui').innerHTML = `<div class="scr mid plaid"><div class="sign"><h2>The ice broke</h2><p>Something didn’t load. Check your internet and refresh.</p></div></div>`; });
