@@ -119,3 +119,7 @@ body:has(#cine>*) #np{top:auto;bottom:calc(5vh + 12px)}
 
 /* fish on: the bar swells up gold and the rest of his half steps back */
 .dv{transition:width .16s cubic-bezier(.2,1.9,.4,1)}.reel .dv{width:min(225px,16vw);border-color:#ffc93a!important;box-shadow:0 0 0 3px #7a4a10,0 0 34px 6px rgba(255,190,50,.6);animation:rl .3s;z-index:2}@keyframes rl{40%{transform:scale(1.12)}}.reel:before{content:"";position:absolute;inset:0;background:rgba(6,8,14,.42);pointer-events:none}.reel .dn{width:calc(100% - min(225px,16vw) - 50px)}
+
+/* gone to pee: his half shows the scene, this is just a caption */
+.duo .ovc.leak{top:auto;bottom:86px;transform:translateX(-50%);animation:none;color:#fff;text-shadow:0 2px 0 #000,0 0 10px #000}.ovc.leak p{margin:0;font:400 clamp(17px,1.6vw,24px)/1.15 var(--big)}
+.dh:has(.leak) .dn{visibility:hidden}
