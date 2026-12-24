@@ -62,7 +62,8 @@ function rig(n, o0) { let o = o0;                                // lets a froze
   root.userData.actor = a; return root;
 }
 // st: which place. o.pose changes how they stand, o.face pins a face
-export async function put(n, st, x, z, ry = 0, y = 0, mood = 'idle', pose) { await model(n); const a = actors[n]; S[st].add(a.o); a.o.visible = true; a.base.set(x, y, z); a.o.position.set(x, y, z); a.o.rotation.set(0, ry, 0); a.ry = ry; a.mood = mood; a.spin = 0; a.tilt = 0; if (a.P) { a.P.pose = pose || a.home; a.P.mood = mood; a.P.over = null; a.P.faceLock = null; a.P.snap(); } return a; }
+export async function put(n, st, x, z, ry = 0, y = 0, mood = 'idle', pose) { await model(n); const a = actors[n]; S[st].add(a.o); a.o.visible = true; a.base.set(x, y, z); a.o.position.set(x, y, z); a.o.rotation.set(0, ry, 0); a.ry = ry; a.mood = mood; a.spin = 0; a.tilt = 0; if (a.P) { a.P.pose = pose || a.home; a.P.mood = mood; a.P.over = null; a.P.faceLock = null; a.P.snap(); } if (seat.f) seat.f(a, st === 'ice' && pose === 'sit' && y >= .05 && y <= .2, y); return a; }
+export const seat = {f: null};
 export const pose = (n, p, o = {}) => { const a = actors[n]; if (a?.P) { a.P.pose = p || a.home; if (o.snap) a.P.snap(); if ('face' in o) a.P.faceLock = o.face; } return a; };
 export const handOf = (n, s = 'R') => actors[n]?.P?.hand(s);
 export const mouthAt = n => { const a = actors[n]; a.o.updateMatrixWorld(true); return a.P.mouthWorld(); };
