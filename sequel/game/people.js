@@ -153,6 +153,7 @@ export async function person(id, tall = 1.78) {
       }
       inner.rotation.set(cur.flat * Math.PI / 2, 0, cur.roll); inner.position.set(0, Math.abs(cur.flat) * tall * .1, cur.flat * -tall * .45);
       // face: blinks, talking, moods
+      const ph = P.pose === 'phone' && !P.over; if (ph && !P.ph) { P.ph = new THREE.Mesh(new THREE.BoxGeometry(.074, .152, .011), new THREE.MeshStandardMaterial({color: '#15171b', roughness: .35})); const sc = new THREE.Mesh(new THREE.PlaneGeometry(.066, .14), new THREE.MeshBasicMaterial({color: '#bfe3ff'})); sc.position.z = .0062; P.ph.add(sc); P.hand('R').add(P.ph); } if (P.ph) P.ph.visible = ph;
       const has = f => T.faces[f]; let f = P.faceLock || FACE[P.mood] || 'rest'; if (P.talk > 0 && (f === 'rest' || f === 'sad' || f === 'sick')) f = (sin(t * 23) + sin(t * 37) > -.1) ? (sin(t * 5.3) > .75 && has('yell') ? 'yell' : 'talk') : f; P.blinkAt -= dt; if (P.blinkAt < 0) { if (P.blinkAt < -.13) P.blinkAt = 1.4 + Math.random() * 3.6; if (f === 'rest' && has('blink')) f = 'blink'; }
       if (!has(f)) f = (ALT[f] || []).find(has) || 'rest'; if (fm.map !== T.faces[f]) { fm.map = T.faces[f]; P.faceName = f; }
     }};

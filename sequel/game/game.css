@@ -147,3 +147,4 @@ body:has(.pan) #np{display:none}
 @media(min-width:900px){.ttl{gap:1.6vh!important}.ttl h1.two2{font-size:min(6.4vw,11.4vh)!important;margin:0}.ttl h1.rev{font-size:min(6vw,10vh)!important;margin:0}.ttl .tag{margin-top:.8vh!important;font-size:min(1.9vw,3vh)!important}.ttl .m2{gap:.9vh;width:min(640px,43vw)}.ttl .m2 .row{gap:.9vh}.ttl .m2 .btn{font-size:min(1.65vw,2.8vh);padding:1vh 8px 1.1vh}.ttl .m2 .btn.big{font-size:min(3vw,5vh)}.ttl .m2 .btn small{font-size:min(1.05vw,1.9vh)}.ttl .m2 .r4{grid-template-columns:repeat(4,1fr)}.ttl .m2 .btn.s{font-size:min(1.1vw,1.95vh);padding:.9vh 2px}}
 .ttl .m2 .row.one{grid-template-columns:1fr}@media(min-width:900px){.ttl h1.two2{font-size:min(5.8vw,10.2vh)!important;margin-top:1.5vh!important}}
 body:has(.dhappy) #np,body:has(.dt) #np{display:none}
+body:has(.pgs) #np{display:none}

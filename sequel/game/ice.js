@@ -37,6 +37,7 @@ export const kit = {
 // ---- the place ----
 export const LOOK = {night: ['#070d1f', '#2a3b5e', '#1b2845', .6, 1.05, '#cfdcff'], sunset: ['#2b2a55', '#f08a4a', '#8d5a5a', .85, 1.7, '#ffc58a'], day: ['#5f9bd0', '#dbeaf4', '#b9cfe0', 1.1, 1.7, '#fff4dc'], storm: ['#46525f', '#8a99a8', '#8796a6', .95, .6, '#dfe8f2'], aurora: ['#04121f', '#17544f', '#143a3e', .62, .95, '#b9ffe2']};
 let I = null; export let look = 'night'; export const lakeNow = () => look;
+export const townOn = v => { if (I) I.town.visible = v; };
 export function buildIce() {
   if (I) return; const sc = S.ice; I = {sc}; const m = I.moon = W.nightLights(sc, {near: 26, far: 140}); m.castShadow = true; m.shadow.mapSize.set(1024, 1024); Object.assign(m.shadow.camera, {left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 45}); m.shadow.bias = -.002; m.shadow.normalBias = .03; I.hemi = sc.children.find(o => o.isHemisphereLight); I.sky = sc.children.find(o => o.isMesh && o.renderOrder === -1);
   const it = new THREE.CanvasTexture(iceTexture()); it.wrapS = it.wrapT = THREE.RepeatWrapping; it.repeat.set(16, 16); it.anisotropy = 8; it.colorSpace = THREE.SRGBColorSpace; const fl = new THREE.Mesh(new THREE.CircleGeometry(170, 40), new THREE.MeshStandardMaterial({map: it, roughness: .8, envMapIntensity: .5})); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; sc.add(fl); I.fl = fl; buildShore(sc, {r: 62});
