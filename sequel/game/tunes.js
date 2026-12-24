@@ -3,7 +3,7 @@ import {el, $, run} from './ui.js'; import {opt, setOpt, setVol, setKind, nextSo
 // every song on the station, and who's to blame for it
 const HITS = {
   mus_rock: ['Gas Station Burrito', 'The Check Engine Lights'], mus_truck: ['Left Blinker On Since Tuesday', 'Rusty Muffler'], mus_south: ['Gator in the Bathtub', 'The Moist Towelettes'], mus_banjo: ['Possum in the Pantry', 'The Dingle Brothers'],
-  mus_boss: ['Oh No, He’s a Big One', 'Chunky Walleye'], mus_sad: ['The Couch Is Cold Tonight', 'Sad Dad Brad'],
+  mus_polka: ['Mayor Wayne’s Big Entrance', 'Ole & The Lutefisk Five'], mus_boss: ['Oh No, He’s a Big One', 'Chunky Walleye'], mus_sad: ['The Couch Is Cold Tonight', 'Sad Dad Brad'],
   lyr_hours: ['Couple Hours (It’s Been Nine)', 'The Lyin’ Husbands'], lyr_ice: ['Thin Ice, Tight Pants', 'Mötley Perch'], lyr_truck: ['Girl, I Mean Sam', 'Cody Dirtroad & The Lift Kits'], lyr_jug: ['What’s in That Jar?', 'Cletus & The Missing Teeth'],
   lyr_hook: ['Six Whole Inches', 'Lead Sinker'], lyr_cord: ['Pull That Damn Cord', 'The Flooded Carburetors'], lyr_polka: ['The I Gotta Go Polka', 'Stosh & The Full Bladders'], lyr_loko: ['Who Turned On the Lake?', 'DJ Bad Decision'], lyr_wives: ['Watch the Damn Kids', 'The Box Wine Bandits']};
 // the Now Playing tag: big for a few seconds when a song starts, then small on a computer and gone on a phone
