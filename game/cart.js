@@ -1,5 +1,5 @@
 // Fill the cart: take turns grabbing stuff at Stump Lake Liquor until it won't fit in the cooler.
-import * as W from './world.js'; import {el, tidy, $, wait, scene, say, slam, toast, rnd, clamp, run, pick} from './ui.js'; import {fx, play, music} from './audio.js'; import {drinkModel} from './drinks.js'; import * as T from './data.js'; import {game, dumb} from './main.js'; import {ready} from './store.js'; import {P, nav, key, both, rumble} from './pads.js'; import {until} from './duo.js'; import {fightFor} from './fight.js'; import {wives} from './wives.js';
+import * as W from './world.js'; import {el, tidy, $, wait, scene, say, slam, toast, rnd, clamp, run, pick} from './ui.js'; import {fx, play, cue} from './audio.js'; import {drinkModel} from './drinks.js'; import * as T from './data.js'; import {game, dumb} from './main.js'; import {ready} from './store.js'; import {P, nav, key, both, rumble} from './pads.js'; import {until} from './duo.js'; import {fightFor} from './fight.js'; import {wives} from './wives.js';
 const {THREE, S, put, shot, actors, clear} = W, NAME = T.NAME, WHO = T.WHO;
 // size: how much cooler it eats. n: how many drinks in it (4-round game).
 export const SHELF = [
@@ -26,7 +26,7 @@ function pack(q) {
 const slots = () => { const L = []; for (const y of [.43, .66, .88, 1.08, 1.27]) for (const [z, o] of [[-.14, 0], [.15, .04]]) L.push({y, z, x: -.44 + o, end: .46}); return L; };
 export async function fillCart() {   // sets game.stock, and a few points
   const SH = SHELF.filter(q => !q.gal || wives.on), own = {}, cnt = [0, 0];
-  ready(); if (!cart) build(); W.setStage('store'); clear('store'); cart.visible = true; cart.position.set(0, 0, 3); for (const b of boxes) b.removeFromParent(); boxes = []; music('mus_80s');
+  ready(); if (!cart) build(); W.setStage('store'); clear('store'); cart.visible = true; cart.position.set(0, 0, 3); for (const b of boxes) b.removeFromParent(); boxes = []; cue('lyr_ice');
   await Promise.all([put('stand1', 'store', -.98, 2.35, .35), put('stand2', 'store', .98, 2.35, -.35)]); const port = W.cam.aspect < 1; shot([0, port ? 1.9 : 2, port ? 6.6 : 6.3], [0, port ? -1.25 : .3, 2.7], 42, {st: 'store', fit: port ? 2.9 : 2.3, max: 95, drift: [0, 0, 0]});
   const cap = 22 + Math.random() * 8, lo = 22, hi = 30, sc = Math.max(.5, game.rounds / 4), L = slots(); let used = 0, i = Math.random() * 2 | 0, turnN = 0, got = [0, 0], stock = {}, bust = -1, last = null, left = SH.map(q => q.size > 3 && !q.w ? 3 : q.w || q.gma ? 1 : 2), usual = false; for (const k in T.DRINKS) stock[k] = 0; const start = i;
   const s = el('<div class="scr"><div style="flex:1;min-height:14vh"></div><div class="sign wide" id="cart"></div></div>', $('ui')), box = s.querySelector('#cart');

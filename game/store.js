@@ -1,5 +1,5 @@
 // The night before: a beer run to Stump Lake Liquor in Rice Lake.
-import * as W from './world.js'; import {wait, say, slam, run} from './ui.js'; import {fx, play, music} from './audio.js';
+import * as W from './world.js'; import {wait, say, slam, run} from './ui.js'; import {fx, play, music, load, opt} from './audio.js';
 const {THREE, S, G, put, clear, shot, actors} = W; let built = null;
 const std = (c, r = .8, o = {}) => new THREE.MeshStandardMaterial({color: c, roughness: r, envMapIntensity: .3, ...o}), glow = c => new THREE.MeshBasicMaterial({color: c, toneMapped: false});
 const sign = (w, h, bg, lines, o = {}) => { const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * h / w); const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); if (o.edge) { x.strokeStyle = o.edge; x.lineWidth = 16; x.strokeRect(16, 16, c.width - 32, c.height - 32); } x.textAlign = 'center'; x.textBaseline = 'middle'; for (const [t, y, s, col, f] of lines) { x.font = `900 ${s}px ${f || '"Alfa Slab One",serif'}`; if (o.neon) { x.shadowColor = col; x.shadowBlur = 40; } x.fillStyle = col; x.fillText(t, 512, c.height * y, 960); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshBasicMaterial({map: t, toneMapped: false}); };
@@ -42,7 +42,7 @@ function build() {
 export const ready = () => { if (!built) build(); };
 export async function beerRun(part) {   // part 0: drive there. part 1: come out with the haul
   if (!built) build(); const t = G.truck, home = {p: t.parent, pos: t.position.clone(), r: t.rotation.y}, haul = built.haul; let x0 = 0; const wheels = []; t.traverse(o => { if (/^wheel_/.test(o.name)) wheels.push(o); });
-  S.store.add(t); t.visible = true; haul.visible = false; W.setStage('store'); music('mus_country'); let mv = null; const f = dt => { if (!run.paused) mv?.(dt); }; W.ticks.add(f);
+  S.store.add(t); t.visible = true; haul.visible = false; W.setStage('store'); music('mus_country'); if (opt.kind !== 'plain') load('lyr_ice'); let mv = null; const f = dt => { if (!run.paused) mv?.(dt); }; W.ticks.add(f);
   try {
     if (!part) {
     // rolling into town
