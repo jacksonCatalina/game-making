@@ -160,7 +160,7 @@ const q1 = new THREE.Quaternion(), v1 = V(0, 0, 0), v2 = V(0, 0, 0), v3 = V(0, 0
 export const project = v => { v1.copy(v).project(cam); return {x: (v1.x + 1) / 2 * innerWidth, y: (1 - v1.y) / 2 * innerHeight, ok: v1.z < 1}; };
 export const headOf = n => { const a = actors[n]; if (!a || !a.o.visible || !a.o.parent) return null; return a.o.localToWorld(v3.set(0, a.H + .04, 0)); };
 export function size() { const w = innerWidth, h = innerHeight; R.setPixelRatio(ratio); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (C.eye != null) eyeShot(C.eye, 0); }
-addEventListener('resize', size);
+addEventListener('resize', size); addEventListener('settle', () => { if (R.domElement.width !== Math.floor(innerWidth * R.getPixelRatio()) || R.domElement.height !== Math.floor(innerHeight * R.getPixelRatio())) size(); });   // iPhones report the new size late
 // what the fishing screen asks of the 3D: rod bend, line and who is drunk
 export const live = {i: 0, on: false, bend: 0, jig: 0, drunk: [0, 0], spin: 0, reel: 0, reveal: 0};
 let T = 0, slow = 0; export const ticks = new Set();
