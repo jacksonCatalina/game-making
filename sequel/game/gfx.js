@@ -7,6 +7,8 @@ let R, bloom, grade, C = null, busy = false, rt, rtA, qs, qc, aoM, comp, W_ = 0,
 export const init = r => { R = r; };
 export const maxRatio = small => [small ? 1 : 1, small ? 1.5 : 2, 2, 2][g.level];
 export const pick = small => { const d = devicePixelRatio || 1; return g.level > 2 && !small && !window.NOSS ? Math.min(2, Math.max(d, 1.5)) : Math.min(d, maxRatio(small)); };   // the top setting draws extra pixels on plain screens
+// how many pixels it is worth drawing: past this a laptop just gets hot
+export const fit = (r, w, h) => g.level > 2 ? r : Math.min(r, Math.max(1, Math.sqrt([1.6e6, 2.8e6, 3.4e6][g.level] / (w * h))));
 export const setLevel = (n, faces = g.faces) => { g.level = n; g.faces = faces; try { localStorage.setItem('bb2g_gfx', n); localStorage.setItem('bb2g_faces', faces ? 1 : 0); } catch (e) {} };
 const GRADE = {uniforms: {tDiffuse: {value: null}}, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform sampler2D tDiffuse;varying vec2 v;void main(){vec4 c=texture2D(tDiffuse,v);vec2 d=v-.5;float l=dot(c.rgb,vec3(.3,.6,.1));c.rgb=mix(vec3(l),c.rgb,1.1);c.rgb+=vec3(-.012,0.,.022)*(1.-smoothstep(0.,.45,l))+vec3(.02,.008,-.012)*smoothstep(.55,1.,l);c.rgb*=1.-.36*dot(d,d);
 #ifdef TOP

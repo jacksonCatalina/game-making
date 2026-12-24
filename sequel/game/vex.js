@@ -15,9 +15,6 @@ function drawRed(x, W, H, q, o) {
   for (let d = 0; d <= BOTTOM; d += 4) { x.fillStyle = 'rgba(120,150,170,.17)'; x.fillRect(L, Y(d / BOTTOM), cw, 1); } for (const [v, h, c] of [[.012, 6, '#ff2f1f'], [.988, 8, '#ff2f1f'], [.955, 3, '#ff9a1a']]) { x.globalAlpha = .55 * fl; x.fillStyle = c; x.fillRect(L, Y(v) - h / 2, cw, h); }
   const y = Y(q.fp), h = q.zh * 2 * bh; x.globalAlpha = .2; x.fillStyle = '#ff2f1f'; x.fillRect(L - 3, y - h / 2 - 5, cw + 6, h + 10); x.globalAlpha = (on ? .95 : .6) * fl; x.fillRect(L, y - h / 2, cw, h); x.globalAlpha = (on ? .8 : .35) * fl; x.fillStyle = '#ff9a1a'; x.fillRect(L, y - h / 2, cw, 5); x.fillRect(L, y + h / 2 - 5, cw, 5); x.globalAlpha = 1;
   const l = Y(q.zp); x.fillStyle = '#000'; x.fillRect(L - 2, l - 5, cw + 4, 10); x.fillStyle = on ? '#fff27a' : '#ffd23a'; x.fillRect(L, l - 3, cw, 6); x.fillStyle = '#fff'; for (const [a, b] of [[L + cw + 6, -11], [L - 6, 11]]) { x.beginPath(); x.moveTo(a, l - 7); x.lineTo(a + b, l); x.lineTo(a, l + 7); x.fill(); }
-  x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; const say = (s, y, z, c) => { x.font = `400 ${z}px "Alfa Slab One",Impact`; x.lineWidth = z * .3; x.strokeStyle = '#000'; x.strokeText(s, L + cw / 2, y); x.fillStyle = c; x.fillText(s, L + cw / 2, y); };
-  if (o.teach && q.t > .8) { const up = q.fp < q.zp, z = Math.min(20, cw / 5); say('FISH', y + (up ? -h / 4 : h / 4), z, '#fff'); say('YOU', l + (up ? 17 : -17), z, '#ffe45a'); }
-  if (!on && q.t > .8) { const up = q.off < 0, b = 5 * Math.sin(t * 12); say(up ? '▲' : '▼', l + (up ? -24 - b : 24 + b), 26, '#fff'); }
   meter(x, W, H, q, k, top, bh, t);
 }
 // how close he is to being on the ice, and the FISH ON! flash

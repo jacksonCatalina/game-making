@@ -1,7 +1,7 @@
 // House vs. house. Two computers, two whole nights at once, one score to brag about. Nobody's buttons cross the internet here, only the numbers,
 // so there's nothing to lag. Nothing in here goes online until somebody presses "House vs. house".
 import {el, $, run, screen, toast, pick, clamp, scene, slam, wait, rnd} from './ui.js'; import {fx, wake, music} from './audio.js'; import * as W from './world.js'; import {setLook} from './ice.js'; import {tom} from './tom.js'; import * as home from './home3d.js'; import * as T from './data.js'; import {SPECIES} from './sim.js';
-const VER = '1.2', SAFE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', ID = c => 'bluegills2vs-' + c.toLowerCase(), rand = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => SAFE[b % SAFE.length]).join('');
+const VER = '1.3', SAFE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', ID = c => 'bluegills2vs-' + c.toLowerCase(), rand = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => SAFE[b % SAFE.length]).join('');
 const opts = () => ({debug: 0, ...(window.NETOPT || {})});
 // the wives' game rewrites names as it goes; an invisible mark inside the word keeps the other house's names the way they are
 const J = '\u2060', keep = t => String(t).replace(/[A-Za-z\u00c0-\u024f]{3,}/g, w => w.slice(0, 2) + J + w.slice(2)), safe = t => String(t ?? '').replace(/[&<>"'`]/g, '').slice(0, 60);
