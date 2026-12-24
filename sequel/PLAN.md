@@ -77,6 +77,15 @@ Extras: Trophy Wall, Ending Book (shows how many you've found), Lake Neighbors b
 7. **Last call.** One big final event, picked by how the night went.
 8. **The way home**, the **Temu door**, the **homecoming**, then an ending and awards.
 
+### Play as Tom
+
+Either player can pick Tom in place of Jackson or Sam in Guys' Night, the Ice Classic, Marketplace Addiction, Quick Night and Party Pack. The one left out stays home and calls all night, mad about it. One Tom per game.
+- **Good:** it's his Jiffy, so it behaves for him. Starts with a roll of cash. Knows one secret spot. Randy gives him the "friend price" (still a rip-off).
+- **Bad:** old-man bladder. Buys an ice shack whenever he sees one, whether you want to or not. Falls asleep if you leave him alone too long. Everybody on the lake wants to talk to him.
+- **His own stuff:** both crazy outfits, his own lines for every visitor and mini game, a trip to his own basement, and Grandma Temu calling in place of a wife (she wants to know where the credit card went).
+- **Endings only he can get:** Twelve Shacks, No House. Indy's Inheritance.
+- Guys open as Jackson and Sam. Tom is there from the start, no unlocking.
+
 ### Making it harder to both lose
 - Passing out costs that player the night, not both. The other one drags them home on the sled for a shot at winning.
 - A wrecked ride home becomes a **walk of shame** mini game: whoever gets there first still wins.
@@ -114,6 +123,11 @@ Extras: Trophy Wall, Ending Book (shows how many you've found), Lake Neighbors b
 12. **Spear Shack.** Something huge swims by. One throw each.
 13. **Shack Shake.** The heater's tipping, the ice is popping, hold everything up.
 14. **Runaway Shack.** Wind takes it. Both of you hang on and steer.
+
+**The Mayor's games**
+- **Tax Dodge.** Hide the beers before the recliner gets there.
+- **The Debate.** Pick the dumbest answer that gets the crowd cheering. Dodge the tater tots.
+- **Recliner Chase.** He stole the ballot bucket. Catch a recliner going nine miles an hour.
 
 ### New at home and in town
 15. **Escape Grandma Mary.** She will not stop talking. Nod at the right time, find a gap, back toward the door. Miss it and you lose an hour. Miss it twice and you don't get to go fishing: that's its own ending.
@@ -200,7 +214,7 @@ New running bit: **"Wait till you see THIS."** He brings out something worse eve
 
 **Family:** Jackson, Sam, Nikki, Kieran, Ivy, Indy, Grandpa (Tom), Grandma Temu, Grandma Mary.
 **Dogs:** Bean, Charlie (brown), Peanut (small and tan with a black back, black muzzle, white chest and toes, and one ear that's always flipped inside out; sits up and begs to get out of trouble).
-**Friends and enemies:** Alex Peterson (redhead, final boss), Randy, the game warden.
+**Friends and enemies:** Alex Peterson (short red hair, red beard; lake menace and final boss), Randy, the game warden.
 **The lake (all made up):**
 | Who | Quirk |
 |---|---|
@@ -211,6 +225,7 @@ New running bit: **"Wait till you see THIS."** He brings out something worse eve
 | Uncle Skeeter | Three teeth, bathrobe, raccoon, mystery jerky. |
 | Roundhouse crew | Hockey helmets, blaze orange, walk in curves, steal your stuff. |
 | Pastor Rick | Quick gag only, a few seconds, and not every night. Shows up uninvited, blesses your hole, stands too close. Jackson and Sam get uncomfortable and stare at the ice till he leaves. No mini game, no story. |
+| **Mayor Wayne** | Elected himself Mayor of the Ice. Beer can crown, plunger scepter, one bowling shoe, rides a motorized recliner on skis. See 9b. |
 | The Leech Lady | Names every leech. Asks how they're doing. |
 
 ### Kid and dog scenes
@@ -219,6 +234,33 @@ New running bit: **"Wait till you see THIS."** He brings out something worse eve
 - Charlie poops on Ivy. Ivy tries to feed it to Indy. Kieran gets there just in time.
 - Ivy gets busted for hitting the dogs. Time-out. The dogs take her snack and make eye contact.
 - Bean and Charlie run the house once everybody's asleep.
+
+## 9b. Mayor Wayne (a main part of the night)
+
+There is no such job. He won an election with one vote. He takes it very, very seriously.
+
+- **Early:** he putters up on the recliner to collect the **Ice Tax**, payable in beer. Pay it, talk him down, or refuse.
+- **Pay:** you get "protection" (nothing) and a **permit** that sometimes works on the warden. You're down beers.
+- **Refuse:** he writes new laws about you. *No sitting facing north. Bluegills must be addressed as sir. Sam is now a county.* Break one in front of him and you're fined.
+- **Middle:** somebody finally tells him it's an election year. Jackson, Sam or both can run against him.
+- **Campaign:** talk to the neighbors, make stupid promises, take bribes. How you treated everybody earlier decides their votes. Lorna's vote counts as three.
+- **Late:** the debate, then the count, with everybody yelling.
+- **Win:** you wear the crown and make one law the other player has to follow all night. You also get every complaint on the lake, all night. That's the catch.
+- **Lose:** Wayne gives a forty-minute victory speech and you owe back taxes.
+- **Overthrown:** he cries, then lives in your shack for a while as "the government in exile."
+
+He doesn't show up every night, and his laws, promises and speeches are picked from a big pile so it's different each time.
+
+## 9c. Alex Peterson, menace
+
+Besides the rare boss fight, he turns up once or twice on some nights just to cause trouble, then he's gone:
+- Buzzes the shack on the sled and buries your door in snow.
+- Does donuts around your tip-ups. All six flags go up. There are no fish.
+- Leans in, drinks your beer, says "you didn't see me," leaves. The warden pulls up ten seconds later.
+- Ties your sled to his and takes off.
+- Waves from way across the lake. Just waves. It's worse.
+
+Each one lasts a few seconds and gives you a quick chance to get him back. The more you get him, the madder he is if the boss fight happens.
 
 ## 10. Rice Lake
 
@@ -234,12 +276,12 @@ New running bit: **"Wait till you see THIS."** He brings out something worse eve
 - Get caught and you wear the **Walleye of Shame** costume for a round.
 - Prizes: a trophy taller than Sam, a ham, or Randy's boat (no bottom).
 
-## 12. Endings (target: 24)
+## 12. Endings (target: 28)
 
 **Good:** Clean Win. Hero of the Lake. The Legend. Tournament Champ. Wives Are Impressed (suspicious).
-**Funny:** Grandma Mary Wins (you never left). Sold on Marketplace. Shack Floats to Canada. The Fish Won. Bean Drives Home. Married to Big Lorna, Legally. Hired as Warden. The Ham. Grandpa's Basement Forever. Randy's Couch.
+**Funny:** Grandma Mary Wins (you never left). Sold on Marketplace. Shack Floats to Canada. The Fish Won. Bean Drives Home. Married to Big Lorna, Legally. Hired as Warden. The Ham. Grandpa's Basement Forever. Randy's Couch. Mayor of Nothing. Government in Exile. Twelve Shacks, No House (Tom). Indy's Inheritance (Tom).
 **Bad:** Called Home. Walk of Shame. Passed Out, Frozen to the Bucket. Jail With the Warden. Truck Number Five. Grandma's on the Roof.
-**Rare:** Alex Peterson Beaten. Alex Peterson Wins (you live on his sled now). The Dolls Come Fishing.
+**Rare:** Alex Peterson Beaten. Alex Peterson Wins (you live on his sled now). The Dolls Come Fishing (Grandpa brought them).
 The Ending Book tracks them, with a hint for each one missing.
 
 ## 12b. Stupid Deaths
