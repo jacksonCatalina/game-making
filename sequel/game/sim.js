@@ -91,7 +91,7 @@ export class Fishing {
       const b = this.bite; b.t += dt;
       if (!b.hot && b.t > b.nib) { b.hot = true; this.emit('bite', {big: SPECIES[b.f.k].big}); }
       if (inp.set) { if (b.hot) this.hook(b.f); else { this.emit('early'); b.f.i = .35; this.bite = null; } }
-      else if (b.hot && b.t > b.nib + b.win) { b.f.i = .3; this.bite = null; if (this.r() < .3) { this.emit('stolen'); this.busy = 2.2; this.busyWhy = 'bait'; } else this.emit('miss'); }
+      else if (b.hot && b.t > b.nib + b.win + (inp.late || 0)) { b.f.i = .3; this.bite = null; if (this.r() < .3) { this.emit('stolen'); this.busy = 2.2; this.busyWhy = 'bait'; } else this.emit('miss'); }
     }
     if (this.fight) this.pull(dt, inp);
   }
