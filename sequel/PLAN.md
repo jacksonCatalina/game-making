@@ -281,7 +281,10 @@ Besides the rare boss fight, he turns up once or twice on some nights just to ca
 - **Crippling debt.** He owes everybody: Randy, Mayor Wayne, the Leech Lady, both Knutsons separately, and the raccoon. He'll ask you for forty bucks in the middle of a boss fight. Yelling "the bank called!" makes him flinch and gives you a free throw.
 - **The dumpster fire.** He lit one once. It comes up constantly. He says it was already warm.
 - **The ketchup.** He ate a whole bowl and thought it was applesauce. Swears it was "a weird batch." Throw ketchup at him in the boss fight and he stops to eat it.
-- **He's jacked.** Beats everybody at arm wrestling except Big Lorna, and he doesn't want to talk about it.
+- **He's jacked.** He started doing steroids. He got them from Randy, out of a cooler, and the label has a horse on it. He says it's "just eggs." Beats everybody at arm wrestling except Big Lorna, and he doesn't want to talk about it.
+- **Steroid side effects:** gets bigger every time you see him that night. Rips his sleeves waving. Can't scratch his own back or fit in the shack door. Rages at a folding chair. Cries at a dog food commercial. Whinnies once and nobody says anything.
+- **Boss fight:** he can go into **Horse Rage**: faster and stronger, but he can't turn. Get him to charge and step aside.
+- Always the butt of the joke: it never works out for him. Players can't take them.
 
 New mini games: **Dumpster Fire** (put it out with whatever's handy; half of it makes it worse) and **Ketchup or Applesauce** (blind taste test, and he's very confident).
 
