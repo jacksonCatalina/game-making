@@ -145,7 +145,7 @@ Your phone has a Marketplace feed all night. Things you buy show up later and **
 | Snow cannon | Snowball War |
 | Police scanner | Hear the warden coming, but you can't stop listening |
 | Turkey fryer | Don't Burn the Shack Down |
-| Haunted doll, "free, please" | It's now one of Grandpa's |
+| Creepy doll, "free, please" | It's now one of Grandpa's |
 | Metal detector | Lost Treasure: find what fell off the bridge |
 
 **Grandpa buys too.** Mostly ice shacks. "It's for Indy." She has eleven. New shacks keep turning up in the yard, on the lake and on the roof, and you can borrow them: each one has a perk and a problem.
