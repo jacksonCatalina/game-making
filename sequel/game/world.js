@@ -7,7 +7,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {makeTruck} from './lib/truck.js';
 import {makeCooler, makeSled} from './lib/sled.js';
 import {makeFish} from './fishmodels.js'; import * as gfx from './gfx.js'; import {buildShore, iceTexture} from './shore.js';
-import {tvCanvas, tv} from './tv.js'; import {person} from './people.js';
+import {tvCanvas, tv} from './tv.js'; import {person} from './people.js'; import {isFolk, folkActor} from './folk.js';
 export {THREE, makeFish};
 window.createImageBitmap = undefined;               // textures load as plain images, which pages in a sandbox allow
 const V = (x, y, z) => new THREE.Vector3(x, y, z), $ = id => document.getElementById(id);
@@ -17,7 +17,7 @@ R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMap
 gfx.init(R); export let ratio = Math.min(devicePixelRatio || 1, gfx.maxRatio(small)); export const setGfx = (n, faces) => { gfx.setLevel(n, faces); slow = 0; ratio = Math.min(devicePixelRatio || 1, gfx.maxRatio(small)); gfx.apply(S); size(); redress(); }; export {gfx};
 export const cam = new THREE.PerspectiveCamera(60, 1, .05, 400);
 const env = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(R), .04).texture;
-export const S = {}; for (const k of ['shack', 'out', 'home', 'run', 'porch', 'store']) { S[k] = new THREE.Scene(); S[k].name = k; }
+export const S = {}; for (const k of ['shack', 'out', 'home', 'run', 'porch', 'store', 'ice']) { S[k] = new THREE.Scene(); S[k].name = k; }
 export let stage = 'shack'; export const setStage = k => { stage = k; };
 export const G = {};                                // named things other files need
 
@@ -34,6 +34,7 @@ const grab = async n => { const m = await import(`./models/${n}.js`), g = await 
 export const model = n => cache[n] ??= DOGS[n] ? grab(DOGS[n]).then(o => rig(n, o)) : folk(n);
 const DOGS = {bean: 'bean'};
 async function folk(n) {
+  if (isFolk(n)) { const a = actors[n] = await folkActor(n); a.o.userData.actor = a; return a.o; }
   const [id, pose] = whoIs(n), P = await person(id, TALL[id] || 1.76), root = P.o; root.name = n; P.pose = pose; P.quick = 9; P.snap();
   const H = P.J.top.y * P.tall, a = actors[n] = {n, id, o: root, P, H, home: pose, nod: 0, lean: 0, sway: 0, turn: 0, squash: 0, mood: 'idle', ph: P.phase, base: V(0, 0, 0), talk: 0, drunk: 0, hid: false, hide: h => { a.hid = h; for (const k of ['neck', 'head']) P.B[k]?.scale.setScalar(k === 'head' && h ? .001 : 1); }};
   root.userData.actor = a; return root;
