@@ -1,0 +1,6 @@
+// node pv.js out.png WxH scale "query"
+const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright');const S='/tmp/claude-0/s/343681856574/scratchpad/';
+const ty={'.html':'text/html','.js':'text/javascript','.jpg':'image/jpeg','.css':'text/css'};
+const sv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);const f=u.startsWith('/three/')?S+'n/node_modules'+u:u.startsWith('/game/')?'/home/user/game-making/sequel'+u:S+'s2'+u;fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':ty[path.extname(f)]||'application/octet-stream'});r.end(b||'')})}).listen(0,async()=>{
+const [o,wh,sc,...qs]=process.argv.slice(2),[w,h]=wh.split('x').map(Number);const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:+sc});p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()==='error'&&console.log(m.text().slice(0,300)));
+let i=0;for(const q of qs){await p.goto(`http://localhost:${sv.address().port}/pv.html?${q}`);await p.waitForFunction(()=>document.title==='ok',null,{timeout:40000}).catch(e=>console.log('timeout'));await p.screenshot({path:qs.length>1?o.replace('.png',i+++'.png'):o})}await b.close();sv.close()});
