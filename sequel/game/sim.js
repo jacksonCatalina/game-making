@@ -4,7 +4,7 @@ export let BOTTOM = 19; export const setBottom = d => { BOTTOM = d; };
 export const SPECIES = {
   bluegill: {n: 'Bluegill', pts: [1, 4], len: [4, 10.5], lb: [.1, 1.1], pull: [.22, .5], like: [.7, 4.5], scare: 9.5, at: [.45, .85], see: 4.5, big: 0},
   perch: {n: 'Perch', pts: [1, 5], len: [5, 14], lb: [.1, 1.6], pull: [.22, .6], like: [.7, 5], scare: 10.5, at: [.84, .985], see: 4.5, big: 0},
-  crappie: {n: 'Crappie', pts: [2, 6], len: [6, 15.5], lb: [.2, 2.2], pull: [.25, .7], like: [.25, 3], scare: 7.5, at: [.3, .7], see: 5, big: 0},
+  crappie: {n: 'Crappie', pts: [2, 6], len: [6, 15.5], lb: [.2, 2.2], pull: [.25, .7], like: [.2, 2.2], scare: 7, at: [.3, .7], see: 5, big: 0},
   walleye: {n: 'Walleye', pts: [8, 20], len: [14, 31], lb: [1, 11], pull: [1.5, 3.9], like: [.8, 5], scare: 10.5, at: [.8, .97], see: 6, big: 1, pause: 1},
   pike: {n: 'Northern pike', pts: [10, 25], len: [18, 42], lb: [1.8, 21], pull: [2, 5], like: [1.6, 9], scare: 16, at: [.35, .9], see: 8, big: 1, chase: 1},
   muskie: {n: 'Muskie', pts: [40, 75], len: [34, 55], lb: [11, 48], pull: [5.2, 9.5], like: [1.8, 10], scare: 18, at: [.25, .8], see: 9, big: 2, chase: 1},
@@ -61,13 +61,13 @@ export class Fishing {
     if (this.busy > 0 && !this.fight) { this.busy -= dt; this.lure = 0; this.v = 0; this.act *= .9; if (this.busy <= 0) this.emit('ready', {why: this.busyWhy}); }
     // ---- your hand: a little late and a little wobbly when you have had a few ----
     if (!this.fight && this.busy <= 0) {
-      this.wob += dt; const w = this.wob, sway = D * D * (1 + 2.6 * D) * (1.5 * Math.sin(w * 1.7) + .9 * Math.sin(w * 2.9 + 1)) + this.jerk * 2.4 * Math.sin(w * 31), goal = clamp(inp.want + sway, 0, BOTTOM);
-      const old = this.lure, k = 1 - Math.exp(-dt / (.05 + .16 * D)); let d = (goal - old) * k; d = clamp(d, -26 * dt, B.sink * 1.55 * dt); this.lure = clamp(old + d, 0, BOTTOM - .15);
+      this.wob += dt; const w = this.wob, sway = 1.5 * Math.max(0, D - .08) * (.7 + 1.3 * D) * (1.5 * Math.sin(w * 1.7) + .9 * Math.sin(w * 2.9 + 1)) + this.jerk * 2.4 * Math.sin(w * 31), goal = clamp(inp.want + sway, 0, BOTTOM);
+      const old = this.lure, k = 1 - Math.exp(-dt / (.05 + .2 * D)); let d = (goal - old) * k; d = clamp(d, -26 * dt, B.sink * 1.55 * dt); this.lure = clamp(old + d, 0, BOTTOM - .15);
       this.v = (this.lure - old) / dt; const sg = Math.sign(this.v); this.go = sg && sg !== this.dir ? 0 : this.go + Math.abs(this.v) * dt; this.dir = sg || this.dir; this.act += (Math.abs(this.v) * (this.go > 2.6 ? .3 : 1) - this.act) * (1 - Math.exp(-dt / .38)); this.recent += (this.act - this.recent) * (1 - Math.exp(-dt / 1.5));
     }
     // ---- who is down there ----
     const small = RODS[this.rod].small, p = this.pick(); this.next -= dt * p.sum / 1 * (this.fight ? .5 : 1);
-    if (this.next <= 0) { this.spawn(); this.next = -Math.log(1 - this.r() * .95) * 60 / B.rate * 1.25; if (this.fish.length > 5) this.next += 2; }
+    if (this.next <= 0) { this.spawn(); this.next = -Math.log(1 - this.r() * .95) * 60 / B.rate * 1.08; if (this.fish.length > 5) this.next += 2; }
     if ((this.tease -= dt) <= 0) { this.tease = 3.5 + this.r() * 6; if (this.fish.length < 2) { const k = this.r() < .6 ? 'perch' : 'crappie'; this.add(k, this.r() < .3 ? {size: this.r() * .3} : {shy: 1, life: 7 + this.r() * 6}); } }   // some only sniff, some are real but tiny
     if (this.halluc > .05 && (this.ghost -= dt) <= 0) { this.ghost = (9 - 6.5 * this.halluc) * (.6 + this.r() * .8); this.add(this.r() < .5 ? 'muskie' : 'pike', {fake: 1, size: .5 + this.r() * .5, life: 5 + this.r() * 5, i: .7}); }
     for (const f of this.fish) {
@@ -76,10 +76,10 @@ export class Fishing {
       if (near && !f.fake) {
         const a = this.act, [lo, hi] = s.like; let g = 0;
         if (a > s.scare) { f.i -= dt * 1.5; if (!f.spook && this.r() < dt * .8) { f.life = Math.min(f.life, 1.2); f.spook = 1; this.emit('spook'); } }
-        else if (a > hi) g = -.2; else if (a >= lo) g = s.big > 1 ? .2 : s.big ? .26 : .29 * RODS[this.rod].keen; else g = s.pause && this.recent > .9 ? .4 : -.07;
+        else if (a > hi) g = -.2; else if (a >= lo) g = s.big > 1 ? .2 : s.big ? .26 : .5 * RODS[this.rod].keen; else g = s.pause && this.recent > .9 ? .4 : -.07;
         if (s.pause && a < .5 && this.recent > .8) g = .4; if (s.chase && this.v < -.8 && a < hi) g += .16;
         if (gap > .8) g *= .55; if (g > 0) g *= 1 - .8 * D * D;                                               // they like it just over their heads
-        f.i = clamp(f.i + g * dt, 0, f.shy ? .7 : 1); if (f.shy && f.i >= .7 && !f.gone) { f.gone = 1; f.life = Math.min(f.life, 1.6); this.emit('sniff'); } if (f.i > .5 && !f.spook && !f.gone) f.life = Math.max(f.life, 2.5);
+        f.good = g > .1; f.i = clamp(f.i + g * dt, 0, f.shy ? .7 : 1); if (f.shy && f.i >= .7 && !f.gone) { f.gone = 1; f.life = Math.min(f.life, 1.6); this.emit('sniff'); } if (f.i > .5 && !f.spook && !f.gone) f.life = Math.max(f.life, 2.5);
       } else if (f.fake) f.i = .7 + .3 * Math.sin(f.age * 3); else f.i = Math.max(.1, f.i - .05 * dt);
       f.ph += dt; const goal = near && f.i > .3 && !f.shy ? this.lure + .35 : f.home + .8 * Math.sin(f.ph * .8), sp = (.8 + 4.2 * f.i) * (1 + s.big * .35); f.y = clamp(f.y + clamp(goal - f.y, -sp * dt, sp * dt), 1, BOTTOM - .2);
     }
@@ -88,16 +88,24 @@ export class Fishing {
     if (!this.fight && !this.bite && this.busy <= 0) {
       for (const f of this.fish) if (!f.fake && !f.shy && f.i > .97 && Math.abs(this.lure - f.y) < 1.1 && this.r() < dt * 2.4) {
         let k = f.k; if (this.odd < 2 && this.r() < .034 * (this.spot.odd ?? 1)) { k = ['eelpout', 'eelpout', 'bass', 'bass', 'boot', 'rod', 'tangle'][this.r() * 7 | 0]; this.odd++; f.k = k; }
-        this.bite = {f, t: 0, nib: this.r() < .55 ? .35 + this.r() * .55 : .12, win: 1.1 - .25 * D - .4 * D * D, hot: false}; this.emit('nibble'); break;
+        this.bite = this.tempt(f); this.emit('nibble'); break;
       }
     }
     if (this.bite) {
-      const b = this.bite; b.t += dt;
-      if (!b.hot && b.t > b.nib) { b.hot = true; this.emit('bite', {big: SPECIES[b.f.k].big}); }
-      if (inp.set) { if (b.hot) this.hook(b.f); else if (b.t > .3 + (inp.late || 0)) { this.emit('early'); b.f.i = .35; this.bite = null; } }
-      else if (b.hot && b.t > b.nib + b.win + (inp.late || 0)) { b.f.i = .3; this.bite = null; if (this.r() < .3) { this.emit('stolen'); this.busy = 2.2; this.busyWhy = 'bait'; } else this.emit('miss'); }
+      const b = this.bite, e = b.q[b.k], late = inp.late || 0; b.t += dt; b.u += dt; const top = e.up + e.hold, end = top + (e.red ? b.win : 0);
+      b.heat = b.u < e.up ? e.pk * b.u / e.up : b.u < top ? e.pk : e.red && b.u < end ? 1 : Math.max(0, e.pk * (1 - (b.u - end) / .28));
+      if (!b.hot && e.red && b.u >= top) { b.hot = true; this.emit('bite', {big: SPECIES[b.f.k].big}); }
+      if (inp.set) { if (b.hot) this.hook(b.f); else if (b.t > .3 + late) { this.emit('early'); b.f.i = .15; b.f.life = Math.min(b.f.life, 1.3); b.f.spook = 1; this.bite = null; } }
+      else if (e.red) { if (b.u > end + .06 + late) { b.f.i = .3; this.bite = null; if (this.r() < .3) { this.emit('stolen'); this.busy = 2.2; this.busyWhy = 'bait'; } else this.emit('miss'); } }
+      else if (b.u > end + .28 + e.gap) { b.k++; b.u = 0; this.emit('bump'); }
     }
     if (this.fight) this.pull(dt, inp);
+  }
+  // He bumps it. Every bump goes green, then yellow, and most of them quit right there. One goes all the way to red: that's the one.
+  tempt(f) {
+    const s = SPECIES[f.k], D = this.drunk, r = this.r, n = s.big > 1 ? 2 + (r() * 3 | 0) : s.big ? 1 + (r() * 3 | 0) : r() < .25 ? 0 : r() < .6 ? 1 : 2, q = [];
+    for (let i = 0; i <= n; i++) q.push({up: .34 + .2 * r(), hold: .06 + .26 * r(), pk: .6 + .14 * r(), gap: .18 + .4 * r(), red: i === n});
+    return {f, t: 0, u: 0, k: 0, q, heat: 0, win: (.68 - .16 * D - .14 * D * D - (s.big ? .05 : 0)) * (this.hard ? .85 : 1), hot: false};
   }
   hook(f) {
     const s = SPECIES[f.k], rod = RODS[this.rod]; this.fish = this.fish.filter(g => g !== f); this.bite = null; for (const g of this.fish) g.i *= .5;
