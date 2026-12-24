@@ -1,5 +1,5 @@
 // The rules every mini game plays by: the get-ready card, the score, the clock, both players' buttons, and pretend players for testing.
-import * as W from './world.js'; import {$, el, run, wait, scene, slam, say, toast, float, rnd, clamp, screen, bubble} from './ui.js'; import * as T from './data.js'; import {fx, play, music, mumble} from './audio.js'; import {P, late, lateMax, nav, key, stick, rumble, onBtn} from './pads.js'; import {kit, setLook, look} from './ice.js'; import {wives} from './wives.js'; import {face, NAMES} from './folk.js';
+import * as W from './world.js'; import {$, el, run, wait, scene, slam, say, toast, float, rnd, clamp, screen, bubble, inplay} from './ui.js'; import * as T from './data.js'; import {fx, play, music, mumble} from './audio.js'; import {P, late, lateMax, nav, key, stick, rumble, onBtn} from './pads.js'; import {kit, setLook, look} from './ice.js'; import {wives} from './wives.js'; import {face, NAMES} from './folk.js';
 const {THREE, actors, ticks} = W; export const COL = ['#ff6a13', '#2bb7b0'], ME = i => 'stand' + (i + 1), nm = i => T.NAME[i], who = i => ME(i);
 export const GAMES = {}, def = (id, o) => { GAMES[id] = {id, t: 30, look: 'night', music: 'mus_banjo', st: 'ice', group: 'lake', ...o}; };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), D2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z); export {V, D2};
@@ -15,7 +15,7 @@ export const fill = (t, i) => (/\{(me|you)\}/.test(t) ? her(t) : String(t)).repl
 // ---- one game ----
 export async function playMini(id, ctx = {}) {
   const d = GAMES[id]; if (!d) throw Error('no game ' + id); const g = {id, d, ctx, score: [0, 0], live: false, over: false, left: d.t, objs: [], offs: [], T: 0, W, test: run.test, who: ME}, st = d.st, wasLook = look; if (st === 'ice') { setLook(ctx.look || d.look); W.clear('ice'); }
-  cur.g = g; const track = f => { ticks.add(f); g.offs.push(() => ticks.delete(f)); return f; }; g.tick = f => track(dt => { if (!run.paused && !g.over) f(dt, g.T); });
+  cur.g = g; { const f = () => { const on = !!g.live && !g.over && !g.hold && !$('cine').firstChild; if (inplay.on !== on) { inplay.on = on; document.body.classList.toggle('playing', on); } }; ticks.add(f); g.offs.push(() => { ticks.delete(f); inplay.on = false; document.body.classList.remove('playing'); }); } const track = f => { ticks.add(f); g.offs.push(() => ticks.delete(f)); return f; }; g.tick = f => track(dt => { if (!run.paused && !g.over) f(dt, g.T); });
   g.add = (o, x = 0, y = 0, z = 0, ry = 0) => { if (typeof o === 'string') o = kit[o](); o.position.set(x, y, z); o.rotation.y = ry; W.S[st].add(o); g.objs.push(o); return o; }; g.rm = o => { o.removeFromParent(); const k = g.objs.indexOf(o); if (k >= 0) g.objs.splice(k, 1); };
   g.cast = async (n, x, z, ry = 0, mood = 'idle', pose) => { const a = await W.put(n, st, x, z, ry, 0, mood, pose); (g.names ??= new Set()).add(n); return a; }; g.a = n => actors[typeof n === 'number' ? ME(n) : n];
   // buttons. drunk people don't always go where they mean to

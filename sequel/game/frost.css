@@ -123,3 +123,10 @@ body:has(#cine>*) #np{top:auto;bottom:calc(5vh + 12px)}
 /* gone to pee: his half shows the scene, this is just a caption */
 .duo .ovc.leak{top:auto;bottom:86px;transform:translateX(-50%);animation:none;color:#fff;text-shadow:0 2px 0 #000,0 0 10px #000}.ovc.leak p{margin:0;font:400 clamp(17px,1.6vw,24px)/1.15 var(--big)}
 .dh:has(.leak) .dn{visibility:hidden}
+
+/* in play: captions along the bottom, messages up under the score, nothing over the action */
+.bub.cap{left:50%;top:auto;bottom:calc(10px + var(--up,0px));transform:translateX(-50%);width:max-content;max-width:min(860px,64vw);display:flex;align-items:center;gap:11px;padding:6px 15px 6px 9px;font-size:clamp(17px,1.65vw,25px);line-height:1.1;color:#fff6e4;background:rgba(28,20,14,.9);border:2px solid #d9b98a;border-radius:9px;box-shadow:0 3px 8px rgba(0,0,0,.4);animation:none;text-align:left;z-index:4}
+.bub.cap:before,.bub.cap:after{display:none}.bub.cap small{flex:none;margin:0;transform:none;font-size:clamp(13px,1.1vw,17px);padding:4px 8px 3px}
+body.playing:has(.bub.cap) .pgk{visibility:hidden}
+body.playing .pgm:not(.big){top:84px;font-size:clamp(20px,2.5vw,38px);line-height:1.05}body.playing .pgm:not(.big) small{font-size:.62em}
+body.playing .toast{top:clamp(110px,19%,170px);font-size:clamp(20px,2.6vw,38px);padding:9px 20px 8px}
