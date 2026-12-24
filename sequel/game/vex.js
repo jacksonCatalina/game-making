@@ -1,7 +1,7 @@
 // The Vexilar: a tall zoomed strip you fish with, and the round dial spinning beside it like the real one.
 import {BOTTOM, SPECIES, letGo} from './sim.js';
 const HC = b => b.hot ? '#ff2f1f' : b.heat > .42 ? '#ffd23a' : '#3df06a';   // the bite: green, yellow, RED
-const c = i => i > .8 ? '#ff2f1f' : i > .5 ? '#ff9a1a' : '#3df06a';
+const c = i => i > .5 ? '#ff9a1a' : '#3df06a';
 // Fish on: the same strip turns into him against your green. Float it with the button, keep him in it, fill the meter.
 function drawReel(x, W, H, q, o) {
   const t = performance.now() / 1000, L = 25, top = 8, bh = H - 16, cw = W - L - 7, Y = v => top + v * bh, k = 1 - q.stam, big = q.s.big, zt = Y(q.zp - q.zh), zh = q.zh * 2 * bh, sx = L + 2, on = q.in; x.clearRect(0, 0, W, H);
@@ -33,7 +33,7 @@ export function drawVex(x, W, H, g, o = {}) {
   const bar = (d, h, col, w = 1, a = 1) => { x.globalAlpha = a; x.fillStyle = col; const y = Y(d); x.fillRect(L + cw * (1 - w) / 2, y - h / 2, cw * w, h); x.globalAlpha = a * .22; x.fillRect(L + cw * (1 - w) / 2 - 3, y - h / 2 - 4, cw * w + 6, h + 8); x.globalAlpha = 1; };
   const fl = .86 + .14 * Math.sin(t * 40); bar(.25, 7, '#ff2f1f', 1, fl); bar(.8, 3, '#3df06a', .9, .5 * fl); bar(BOTTOM - .1, 9, '#ff2f1f', 1, fl); bar(BOTTOM - .65, 4, '#ff9a1a', 1, .8 * fl); for (let i = 0; i < 4; i++) bar(BOTTOM - 1 - i * .4 - .2 * Math.sin(t * 3 + i * 9), 2, '#3df06a', .3 + .5 * Math.abs(Math.sin(i * 7 + t)), .3);
   if (g && !o.off) {
-    for (const f of g.fish) { if (g.bite?.f === f) continue; const s = SPECIES[f.k], str = f.fake ? .9 : Math.max(0, 1 - f.x) * .5 + f.i * .6, h = (4 + s.big * 4 + f.size * 5) * (H > 420 ? 1.25 : 1), a = Math.min(1, Math.max(0, 1.15 - f.x) * 1.25) * (f.fake ? (Math.sin(t * 23 + f.ph) > -.25 ? .85 : .15) : .8 + .2 * Math.sin(t * 27 + f.ph)); bar(f.y, h, c(Math.min(1, str)), .5 + .5 * Math.min(1, str), a); if (str > .62) bar(f.y, h * .42, '#ff2f1f', .42 + .4 * f.i, a); }
+    for (const f of g.fish) { if (g.bite?.f === f) continue; const s = SPECIES[f.k], str = f.fake ? .9 : Math.max(0, 1 - f.x) * .5 + f.i * .6, h = (4 + s.big * 4 + f.size * 5) * (H > 420 ? 1.25 : 1), a = Math.min(1, Math.max(0, 1.15 - f.x) * 1.25) * (f.fake ? (Math.sin(t * 23 + f.ph) > -.25 ? .85 : .15) : .8 + .2 * Math.sin(t * 27 + f.ph)); bar(f.y, h, c(Math.min(1, str)), .5 + .5 * Math.min(1, str), a); if (str > .8) bar(f.y, h * .42, '#ffd23a', .42 + .4 * f.i, a); }
     if (g.bite && !g.fight) { const b = g.bite, s = SPECIES[b.f.k], h = (13 + s.big * 5) * (H > 420 ? 1.3 : 1) * (.8 + .5 * b.heat); bar(Math.min(BOTTOM - .3, g.lure + .5), h, HC(b), .7 + .3 * b.heat, .95); }   // him, right on your lure
     if (g.fight) { const q = g.fight; bar(q.d, 13 + q.s.big * 6, '#ff2f1f', 1, .75 + .25 * Math.sin(t * 40)); bar(q.d + .5, 5, '#ff9a1a', .8, .8); }
     else if (g.busy <= 0) { const y = Y(g.lure) + (g.bite ? 3 * Math.sin(t * 45) : 0); bar(g.lure + (y - Y(g.lure)) / bh * BOTTOM, 4, g.bite ? '#fff' : '#5cff8b', 1); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(L + cw + 6, y - 7); x.lineTo(L + cw - 5, y); x.lineTo(L + cw + 6, y + 7); x.fill(); x.beginPath(); x.moveTo(L - 4, y - 5); x.lineTo(L + 5, y); x.lineTo(L - 4, y + 5); x.fill(); }
