@@ -28,7 +28,7 @@ export async function duoMap() {
   game.spot = v; game.fresh = freshness(v); (game.fished ??= {})[v] = (game.fished[v] ?? 0) + 1; await scene(() => slam(SPOTS[v].n.toUpperCase().replace(/ (?=\S+$)/, '<br>'), sel[0] === sel[1] ? 'Nobody even had to cry.' : `${T.NAME[sel.indexOf(v)]} gets his way.`, 1400));
 }
 export async function armWrestle(sub) {   // the real thing: two arms, one barrel
-  await scene(() => slam('ARM<br>WRESTLE!', sub, 1500, {boss: 1})); const {playMini} = await import('./party.js'), r = await playMini('arm', {noTie: 1, stakes: sub}); W.setStage('shack'); bothShot(); dumb(game.p[1 - r.w], 'lost an arm wrestle over where to drill'); music(game.song); return r.w;
+  await scene(() => slam('ARM<br>WRESTLE!', sub, 1500, {boss: 1})); const {playMini} = await import('./party.js'), r = await playMini('arm', {noTie: 1, one: 1, how: 'One pull. Winner picks the spot. Mash, but save some for the second wind.', stakes: sub}); W.setStage('shack'); bothShot(); dumb(game.p[1 - r.w], 'lost an arm wrestle over where to drill'); music(game.song); return r.w;
 }
 // ---- drinks, rod, bait: side by side ----
 export async function duoPrep() {
