@@ -6,6 +6,7 @@ import {packager} from '@electron/packager'; const [,, plat, arch] = process.arg
 await packager({dir: '$A', out: '$O', name: '$N', platform: plat, arch, electronVersion: '$E', overwrite: true, asar: true, icon: '$H/icon', appBundleId: 'com.bluegills.two', appCategoryType: 'public.app-category.games', win32metadata: {ProductName: '$N', FileDescription: '$N'}, quiet: true, prune: false}); console.log('packed', plat, arch);
 X
 cd "$T"; for p in "win32 x64" "darwin arm64" "darwin x64"; do node pack.mjs $p & done; wait
+# the game's own files go in uncompressed (they already are), so all the installers can share them on the website
 # only English is needed
 find "$O/$N-win32-x64/locales" -name '*.pak' ! -name 'en-US.pak' -delete; find "$O"/*darwin*/*.app -name '*.lproj' ! -name 'en.lproj' -prune -exec rm -r {} +
 # an "ad hoc" signature: free, and new Macs won't open an app without one
@@ -19,7 +20,7 @@ Name "$N"
 OutFile "$O/Brews-and-Bluegills-2-Windows-Setup.exe"
 InstallDir "\$LOCALAPPDATA\\Programs\\$N"
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
+SetCompressor lzma
 !define MUI_ICON "$H/icon.ico"
 !define MUI_UNICON "$H/icon.ico"
 !define MUI_WELCOMEPAGE_TITLE "Brews and Bluegills 2"
@@ -34,7 +35,12 @@ SetCompressor /SOLID lzma
 !insertmacro MUI_LANGUAGE "English"
 Section
   SetOutPath "\$INSTDIR"
-  File /r "$O/$N-win32-x64/*.*"
+  File /r /x app.asar "$O/$N-win32-x64/*.*"
+  SetOutPath "\$INSTDIR\\resources"
+  SetCompress off
+  File "$O/$N-win32-x64/resources/app.asar"
+  SetCompress auto
+  SetOutPath "\$INSTDIR"
   File "$H/icon.ico"
   CreateShortCut "\$DESKTOP\\$N.lnk" "\$INSTDIR\\$N.exe" "" "\$INSTDIR\\icon.ico"
   CreateShortCut "\$SMPROGRAMS\\$N.lnk" "\$INSTDIR\\$N.exe" "" "\$INSTDIR\\icon.ico"
@@ -50,5 +56,5 @@ Section "Uninstall"
   DeleteRegKey HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\BrewsAndBluegills2"
 SectionEnd
 X
-for a in arm64 x64; do ( "$R" sign --entitlements-xml-path "$O/ent.plist" "$O/$N-darwin-$a/$N.app" >"$O/sign-$a.log" 2>&1; cd "$O/$N-darwin-$a"; Z="$O/Brews-and-Bluegills-2-Mac-$([ $a = arm64 ] && echo Apple-chip || echo Intel).zip"; rm -f "$Z"; zip -qry "$Z" "$N.app"; echo "mac $a done" ) & done
+for a in arm64 x64; do ( "$R" sign --entitlements-xml-path "$O/ent.plist" "$O/$N-darwin-$a/$N.app" >"$O/sign-$a.log" 2>&1; cd "$O/$N-darwin-$a"; Z="$O/Brews-and-Bluegills-2-Mac-$([ $a = arm64 ] && echo Apple-chip || echo Intel).zip"; rm -f "$Z"; zip -qry -n .asar "$Z" "$N.app"; echo "mac $a done" ) & done
 makensis -V2 "$O/setup.nsi" & wait; ls -la "$O"/*.zip "$O"/*.exe
