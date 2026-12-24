@@ -55,3 +55,6 @@ export function mumble(who = 'sam', n = 6) { if (!ac || !opt.sound || performanc
 // phones only let sound start on a finger coming back up, and cut it off when you leave and come back
 for (const e of ['touchend', 'click', 'keydown']) addEventListener(e, () => wake());
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && !held) ac.resume(); });
+
+// a copy of everything you hear, for the buddy at the other house
+export const tap = () => { if (!ac) return null; const d = ac.createMediaStreamDestination(); out.connect(d); return {stream: d.stream, off: () => { try { out.disconnect(d); } catch (e) {} }}; };

@@ -23,16 +23,24 @@ export function poll() {
   const seen = new Set(), put = (n, x, y, ry, held) => { const s = src[n] ??= idle(); seen.add(n); s.hit = {}; for (const b in held) if (held[b] && !s.held[b]) s.hit[b] = 1; if (s.hit.a) lastA[n] = performance.now(); s.held = held; s.x = x; s.y = y; s.ry = ry; };
   for (const g of gps()) { const n = 'p' + g.index; let h = {}, ry = g.axes[3]; if (!g.connected) continue; ps[n] = SONY.test(g.id); if (ps[n] && g.mapping !== 'standard') ({h, ry} = sony(g)); else g.buttons.forEach((b, i) => { if (BTN[i]) h[BTN[i]] = b.pressed || b.value > .45; }); put(n, dz(g.axes[0]) || (h.right ? 1 : 0) - (h.left ? 1 : 0), dz(g.axes[1]) || (h.down ? 1 : 0) - (h.up ? 1 : 0), dz(ry), h); }
   for (const n in KB) { const h = {}; for (const b in KB[n]) h[b] = down.has(KB[n][b]) || tapped.has(KB[n][b]); put(n, (h.right ? 1 : 0) - (h.left ? 1 : 0), (h.down ? 1 : 0) - (h.up ? 1 : 0), 0, h); } tapped.clear();
+  if (far) { const h = {...far.h}; for (const b in taps) { h[b] = true; if (src.net?.held[b]) delete src.net.held[b]; } taps = {}; put('net', far.x, far.y, far.r, h); }   // a tap that came and went between two frames still counts
+  for (const n in src) for (const b in src[n].hit) if (n !== 'net') outbox.length < 16 && outbox.push(b);
   for (const n in src) if (!seen.has(n)) { delete src[n]; if (slot.includes(n)) live.f?.(slot.indexOf(n)); }
   for (let i = 0; i < 2; i++) if (slot[i] && !src[slot[i]]) for (const n in src) if (src[n].hit.a && !slot.includes(n) && !twin(n)) { slot[i] = n; src[n].hit = {}; live.back?.(i); break; }   // it can come back under a new number
   for (let i = 0; i < 2; i++) for (const b in P[i].hit) for (const f of [...watchers]) f(i, b); menus();
 }
-export const rumble = (i, ms = 120, k = .6) => { const n = slot[i]; if (n?.[0] !== 'p') return; try { gps().find(g => g.index === +n.slice(1))?.vibrationActuator?.playEffect?.('dual-rumble', {duration: ms, strongMagnitude: k, weakMagnitude: k})?.catch?.(() => {}); } catch (e) {} };
+export const rumble = (i, ms = 120, k = .6) => { const n = slot[i]; if (n === 'net') return remote.buzz(ms, k); if (n?.[0] !== 'p') return; try { gps().find(g => g.index === +n.slice(1))?.vibrationActuator?.playEffect?.('dual-rumble', {duration: ms, strongMagnitude: k, weakMagnitude: k})?.catch?.(() => {}); } catch (e) {} };
 // a little picture of the button to press, right for whatever that player is holding
+// ---- somebody at another house (net.js) ----
+let far = null, taps = {}; const farKind = () => far?.w || 'pad';
+export const remote = {buzz: () => {}, set: (x, y, r, h, t, w) => { far = {x, y, r, h, w}; for (const b of t) taps[b] = 1; }, off: () => { far = null; taps = {}; }, get here() { return !!far; }};
+// what this player is doing right now, whichever controller or half of the keyboard he picked up; the other house gets this
+let mineOf = 'k1'; export function mine() { for (const n in src) if (n !== 'net' && (Object.keys(src[n].held).some(b => src[n].held[b]) || src[n].x || src[n].y)) { mineOf = n; break; } const s = src[mineOf] || idle(), t = outbox.splice(0); return {x: +s.x.toFixed(2), y: +s.y.toFixed(2), r: +s.ry.toFixed(2), h: Object.keys(s.held).filter(b => s.held[b]), t, w: mineOf[0] === 'k' ? mineOf : ps[mineOf] ? 'ps' : 'pad'}; }
+const outbox = []; export const rumbleAll = (ms, k) => { for (const g of gps()) try { g.vibrationActuator?.playEffect?.('dual-rumble', {duration: ms, strongMagnitude: k, weakMagnitude: k})?.catch?.(() => {}); } catch (e) {} };
 const PSN = {a: '✕', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', start: 'OPTIONS'};
-export const key = (i, b) => { const n = slot[i], t = n?.[0] === 'k' ? (KB[n][b] || '?').replace('escape', 'ESC') : ps[n] ? PSN[b] || b : b === 'start' ? 'START' : b; return `<kbd class="k_${b}">${t.toUpperCase()}</kbd>`; };
+export const key = (i, b) => { let n = slot[i]; const w = n === 'net' ? farKind() : ''; if (w[0] === 'k') n = w; const t = n?.[0] === 'k' ? (KB[n][b] || '?').replace('escape', 'ESC') : ps[n] || w === 'ps' ? PSN[b] || b : b === 'start' ? 'START' : b; return `<kbd class="k_${b}">${t.toUpperCase()}</kbd>`; };
 export const both = b => { const a = key(0, b), c = key(1, b); return a === c ? a : `${a}/${c}`; };
-export const stick = i => slot[i] === 'k1' ? '<kbd>W/S</kbd>' : slot[i] === 'k2' ? '<kbd>↑/↓</kbd>' : '<kbd>STICK</kbd>';
+export const stick = i => (slot[i] === 'net' ? farKind() : slot[i]) === 'k1' ? '<kbd>W/S</kbd>' : (slot[i] === 'net' ? farKind() : slot[i]) === 'k2' ? '<kbd>↑/↓</kbd>' : '<kbd>STICK</kbd>';
 // ---- walking around menus without a mouse ----
 let enter = false; addEventListener('keydown', e => { if (e.key === 'Enter' && !e.repeat && !/^(BUTTON|A|INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) enter = true; });
 let cur = null, sig = '', rep = 0, lastT = 0; const sigOf = e => e.tagName + JSON.stringify(e.dataset), ok = e => !e.disabled && e.offsetParent !== null && getComputedStyle(e).pointerEvents !== 'none' && e.getBoundingClientRect().width > 4;
