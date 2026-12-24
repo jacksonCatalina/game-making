@@ -210,7 +210,7 @@ New running bit: **"Wait till you see THIS."** He brings out something worse eve
 | Gadget Gary | Every gadget made. Zero fish. |
 | Uncle Skeeter | Three teeth, bathrobe, raccoon, mystery jerky. |
 | Roundhouse crew | Hockey helmets, blaze orange, walk in curves, steal your stuff. |
-| Pastor Rick | Blesses your hole, then stays. |
+| Pastor Rick | Nobody invited him. Blesses your hole without asking, sits way too close, asks personal questions and won't take a hint. Jackson and Sam are visibly uncomfortable: stiff smiles, long silences, whispering "is he still here?", faking phone calls. The joke is always on him, and his blessings never do anything. Getting rid of him politely is its own little game. |
 | The Leech Lady | Names every leech. Asks how they're doing. |
 
 ### Kid and dog scenes
