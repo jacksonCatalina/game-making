@@ -105,3 +105,5 @@ body:has(.pg) #vs,body:has(.askb) #vs,body:has(#ui .sign[style*="margin-top:auto
 /* big title cards: slim painted strips instead of black slabs, and the words sit under the face */
 .boss:before,.boss:after{background:linear-gradient(180deg,#22314f,#141c30)}.boss:before{height:15%;top:-8%;border-bottom:7px solid var(--or)}.boss:after{height:33%;bottom:-14%}.boss .slam{top:auto;bottom:7vh;transform:none}.boss .slam b{font-size:clamp(24px,min(calc(var(--z,15vw)*.8),14vh),124px)!important}.boss .slam em{font-size:clamp(17px,3.6vh,34px);max-width:92vw}
 .bars2:before,.bars2:after{height:5%}
+.scr.film{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#070b14;pointer-events:auto;z-index:9}.scr.film video{width:min(96vw,calc(86vh*16/9));height:auto;border:4px solid #4a2608;border-radius:10px;box-shadow:0 0 0 3px #d9b98a}
+body:has(.film) #np{display:none}
