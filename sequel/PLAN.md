@@ -27,6 +27,12 @@ Every model gets checked next to its photo or game 1 model before it goes in.
 
 ---
 
+## Rule: nothing spiritual
+
+No ghosts, spirits, hauntings, curses, seances or anything like that being real in the game, in the story, words, pictures or items. Weird, spooky-looking stuff is fine when it's a **drunk hallucination** or somebody pulling a prank, and the game makes that clear.
+
+---
+
 ## 1. What makes it better than game 1
 
 1. **No two nights are the same.** Every night deals a different hand of visitors, calls, disasters and side trips.
