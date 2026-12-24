@@ -1,5 +1,5 @@
 // The four-legged cast: real models with bones. Paws are placed first, then the legs are solved to reach them.
-import * as THREE from 'three';
+import * as THREE from './lib/three/build/three.module.js';
 const base = new URL('./people/', import.meta.url).href, TL = new THREE.TextureLoader(), sin = Math.sin, cos = Math.cos, abs = Math.abs, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // name -> model file, height in metres, how it sits at rest
 export const BEASTS = {charlie: ['charlie', .72], beanS: ['beanS', .6], bean: ['beanS', .6, 1], peanut: ['peanut', .5], peanutB: ['peanut', .5, 1], raccoon: ['raccoon', .55]};

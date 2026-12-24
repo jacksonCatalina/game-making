@@ -1,6 +1,6 @@
 // The lake, cut open so you can see the fish, and a second spot on the snow for peekaboo.
-import * as THREE from 'three'; import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {person} from './people.js'; import {beastActor} from './beasts.js'; import {pine} from './pine.js'; import * as SH from './shacks.js'; import {buildShore, iceMat} from './shore.js'; import {painted, barrel, bx, cv, tx, dabs} from './sets3d.js'; import {makeFish} from './fishmodels.js'; import {makeRod} from './rod.js'; import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import * as THREE from './lib/three/build/three.module.js'; import {RoomEnvironment} from './lib/three/examples/jsm/environments/RoomEnvironment.js';
+import {person} from './people.js'; import {beastActor} from './beasts.js'; import {pine} from './pine.js'; import * as SH from './shacks.js'; import {buildShore, iceMat} from './shore.js'; import {painted, barrel, bx, cv, tx, dabs} from './sets3d.js'; import {makeFish} from './fishmodels.js'; import {makeRod} from './rod.js'; import {mergeVertices} from './lib/three/examples/jsm/utils/BufferGeometryUtils.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), sin = Math.sin, cos = Math.cos;
 const canvas = document.getElementById('view');
 export const R = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'low-power'}); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.25;

@@ -1,6 +1,6 @@
 // Every shack on the lake, one of a kind, plus the water tower. All of it is built here: no files to load.
 // A shack is a single merged mesh with one painted sheet (atlas) and vertex colors, plus its sign. That is 2 draw calls.
-import * as THREE from 'three';
+import * as THREE from './lib/three/build/three.module.js';
 const rng = i => () => { i = (i * 16807) % 2147483647; return i / 2147483647; }, TAU = Math.PI * 2, {sin, cos, abs, max, min, PI, sqrt, sign: sgn} = Math, mix = (a, b, k) => a + (b - a) * k, sm = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 // ---- the painted sheet: 4 x 4 tiles. Light paint, so vertex colors can tint it ----
 const PLANK = 0, RAW = 1, TIN = 2, SNOW = 3, CLOTH = 4, METAL = 5, RUST = 6, BARK = 7, RINGS = 8, PAINT = 9, SCALE = 10, WIN = 11, GLOW = 12, CAMO = 13, SHINGLE = 14, ICE = 15, Q = 512;

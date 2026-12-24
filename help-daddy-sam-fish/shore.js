@@ -1,5 +1,5 @@
 // What you see from out on Rice Lake at 5 a.m.: open ice, a low black tree line, and town glowing across the way.
-import * as THREE from 'three'; import {pine} from './pine.js'; import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'; import * as SH from './shacks.js';
+import * as THREE from './lib/three/build/three.module.js'; import {pine} from './pine.js'; import {mergeGeometries} from './lib/three/examples/jsm/utils/BufferGeometryUtils.js'; import * as SH from './shacks.js';
 const col = (g, c) => { const C = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([C.r, C.g, C.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); if (!g.index) g.setIndex([...Array(n).keys()]); return g; };
 export function buildShore(sc, o = {}) {
   const solid = [], glow = [], r = (i => () => { i = (i * 16807) % 2147483647; return i / 2147483647; })(4711), R0 = o.r || 74, at = (g, x, y, z, ry = 0) => { g.rotateY(ry); g.translate(x, y, z); return g; }, box = (w, h, d, x, y, z, c, a = 0, L = solid) => L.push(col(at(new THREE.BoxGeometry(w, h, d), x, y, z, a), c));

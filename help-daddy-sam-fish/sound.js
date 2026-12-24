@@ -17,7 +17,7 @@ export function hush() { turn++; talking = false; if (cur) { try { cur.stop(); }
 export async function say(...keys) {
   hush(); const my = turn; if (!ac || !opt.sound) { await new Promise(r => setTimeout(r, 900)); return my === turn; }
   talking = true; tune.gain.setTargetAtTime(opt.music ? .13 : 0, ac.currentTime, .1);
-  for (const k of keys.filter(Boolean)) { const b = await decode(k); if (my !== turn) return false; if (!b) continue; const s = ac.createBufferSource(); s.buffer = b; s.connect(voice); s.start(); cur = s; const v = {s, at: ac.currentTime}; onTalk(v, b.duration); await Promise.race([new Promise(r => { s.onended = r; }), new Promise(r => setTimeout(r, b.duration * 1000 + 700))]); if (my !== turn) return false; await new Promise(r => setTimeout(r, 90)); if (my !== turn) return false; }
+  for (const k of keys.filter(Boolean)) { const b = await decode(k); if (my !== turn) return false; if (!b) continue; const s = ac.createBufferSource(); s.buffer = b; s.connect(voice); s.start(); cur = s; const v = {s, at: ac.currentTime}; onTalk(v, b.duration); await new Promise(r => { let left = b.duration + .7; const end = () => { clearInterval(iv); r(); }, iv = setInterval(() => { if (my !== turn || !document.hidden && (left -= .1) < 0) end(); }, 100); s.onended = end; }); try { s.stop(); } catch (e) {} if (my !== turn) return false; await new Promise(r => setTimeout(r, 90)); if (my !== turn) return false; }
   hush(); return true;
 }
 export async function clip(k, vol = .8, rate = 1) { if (!ac || !opt.sound) return; const b = await decode(k); if (!b) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(out); s.start(); }

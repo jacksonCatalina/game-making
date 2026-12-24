@@ -1,5 +1,5 @@
 // What the neighbors do with themselves. Runs after the mood, so every scene they stand in gets it. The main cast never comes through here.
-import * as THREE from 'three';
+import * as THREE from './lib/three/build/three.module.js';
 const sin = Math.sin, max = Math.max, abs = Math.abs, CALM = new Set(['idle', 'talk', 'still']);
 // 0..1..0 bump that lasts len seconds, once every per seconds
 const bump = (t, per, len) => { const q = ((t % per) + per) % per; return q < len ? sin(q / len * Math.PI) ** 2 : 0; }, on = (t, per, len) => ((t % per) + per) % per < len;

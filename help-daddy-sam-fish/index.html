@@ -5,14 +5,13 @@
 <meta name="theme-color" content="#14110f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Daddy Sam">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="stylesheet" href="wood.css"><link rel="stylesheet" href="game.css">
-<script type="importmap">{"imports":{"three":"./lib/three/build/three.module.js","three/addons/":"./lib/three/examples/jsm/"}}</script>
 </head><body>
 <canvas id="view" aria-label="Daddy Sam fishing on the ice"></canvas>
 <div id="ask" hidden></div><div id="big"></div><div id="hand" hidden></div><div id="fx"></div>
-<button id="home" class="rnd" aria-label="Home" hidden></button>
+<button id="home" class="rnd" aria-label="Home: hold" hidden></button>
 <button id="gear" class="rnd" aria-label="Grown-ups: hold for two seconds"><i></i></button>
 <div id="title"><h1>Help Daddy<b>Sam Fish</b></h1><button id="play" aria-label="Play"></button><div id="pick"></div></div>
 <div id="load"><b>Getting the bait...</b><i><u></u></i></div>
 <div id="grown" hidden></div>
-<script type="module" src="main.js"></script>
+<script type="module" src="main.js" onerror="document.querySelector('#load b').textContent='Check the internet and open it again.'"></script>
 </body></html>

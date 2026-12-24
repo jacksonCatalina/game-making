@@ -1,5 +1,5 @@
 // Snow-loaded pines: lobed skirts that droop, each carrying a fat pad of snow.
-import * as THREE from 'three';
+import * as THREE from './lib/three/build/three.module.js';
 export function pine(h = 4.4, tiers = 8, seg = 22, rings = 3, sd = 5) {
   const P = [], C = [], I = [], r = (s => () => (s = s * 16807 % 2147483647) / 2147483647)(sd * 7919), c = new THREE.Color(), G1 = new THREE.Color('#0f2b24'), G2 = new THREE.Color('#2f5a41'), S1 = new THREE.Color('#9db6d6'), S2 = new THREE.Color('#f2f7ff');
   const skirt = (y, R, dr, lob, ph, a, b, k0, tk, off) => { const s0 = P.length / 3; for (let j = 0; j <= rings; j++) for (let i = 0; i < seg; i++) { const t = i / seg * 6.283, k = j / rings, w = Math.cos(t * lob + ph), u = 1 + k * (.2 * w + .1 * Math.sin(t * 3 + ph * 2)) * (tk ? 1.25 : 1), q = R * k * u * k0; P.push(Math.cos(t) * q + off[0], y - dr * k ** 1.35 * (1 + .12 * w) + (tk ? tk * (1 - k ** 5) - (k === 1 ? tk * .55 : 0) : 0), Math.sin(t) * q + off[1]); c.copy(a).lerp(b, tk ? 1 - k ** 3 : k ** 1.6 * (.75 + .25 * w)); C.push(c.r, c.g, c.b); }

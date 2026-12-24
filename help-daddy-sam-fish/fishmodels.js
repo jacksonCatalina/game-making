@@ -1,6 +1,6 @@
 // The fish, in the same chunky hand-painted look as the people: real markings, fat lips, big daft eyes. Each one is 4 meshes, under 5k triangles.
 // About 1 long, nose at +X, belly down.
-import * as THREE from 'three';
+import * as THREE from './lib/three/build/three.module.js';
 const lerp = (a, b, k) => a + (b - a) * k, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 function rng(n) { let s = n * 7919 + 13; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
 const curve = pts => x => { let i = 0; while (i < pts.length - 2 && x > pts[i + 1][0]) i++; const p = pts, a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(p.length - 1, i + 2)], t = cl((x - b[0]) / (c[0] - b[0])), h = c[0] - b[0], m1 = (c[1] - a[1]) / ((c[0] - a[0]) || 1) * h, m2 = (d[1] - b[1]) / ((d[0] - b[0]) || 1) * h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * b[1] + (t3 - 2 * t2 + t) * m1 + (3 * t2 - 2 * t3) * c[1] + (t3 - t2) * m2; };

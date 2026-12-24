@@ -1,5 +1,5 @@
 // Sam's own ice rod, same one as in Brews and Bluegills
-import * as T from 'three';
+import * as T from './lib/three/build/three.module.js';
 const cache = {};
 const mat = (c, rough = .7, o = {}) => cache[c + '|' + rough + JSON.stringify(o)] ??= new T.MeshStandardMaterial({color: c, roughness: rough, ...o});
 const v3 = p => new T.Vector3(...p);

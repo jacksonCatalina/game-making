@@ -1,6 +1,6 @@
 // The places: the pong table and the party round it, Grandma's living room, the liquor store. Chunky, bevelled, brushed on by hand.
 // Everything here is built from code. Parts that share a paint end up as one mesh.
-import * as THREE from 'three'; import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import * as THREE from './lib/three/build/three.module.js'; import {mergeGeometries} from './lib/three/examples/jsm/utils/BufferGeometryUtils.js';
 const {sin, cos, abs, min, max, PI, sqrt} = Math, TAU = PI * 2, clamp = (v, a = 0, b = 1) => min(b, max(a, v)), mix = (a, b, k) => a + (b - a) * k;
 let sd = 11; const rn = (a = 1, b) => { sd = (sd * 16807) % 2147483647; const r = sd / 2147483647; return b === undefined ? r * a : a + r * (b - a); };
 // ---- paint ----
