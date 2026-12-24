@@ -19,7 +19,7 @@ The pictures in `refs/` were made by AI and get details wrong (the truck changes
 | Heater, chairs, cooler, sled, rods | Game 1 versions, restyled. |
 | Stump Lake Liquor | The photo: log siding, sign, roof shape. |
 | Roundhouses | The photo: pale blue siding, flat round roof, upstairs deck. |
-| Bean and Charlie | The photos: markings, ears, build. |
+| Bean, Charlie and Peanut | The photos: markings, ears, build. |
 | The people | The photos first, then the cards. |
 | Fish | Real markings and fins for each kind. |
 
@@ -193,7 +193,7 @@ New running bit: **"Wait till you see THIS."** He brings out something worse eve
 ## 9. The cast
 
 **Family:** Jackson, Sam, Nikki, Kieran, Ivy, Indy, Grandpa (Tom), Grandma Temu, Grandma Mary.
-**Dogs and pets:** Bean, Charlie (brown), Peanut.
+**Dogs:** Bean, Charlie (brown), Peanut (small and tan with a black back, black muzzle, white chest and toes, and one ear that's always flipped inside out; sits up and begs to get out of trouble).
 **Friends and enemies:** Alex Peterson (redhead, final boss), Randy, the game warden.
 **The lake (all made up):**
 | Who | Quirk |
@@ -238,13 +238,13 @@ The Ending Book tracks them, with a hint for each one missing.
 
 ## 12b. Stupid Deaths
 
-Cartoon only: no blood. They float up as an annoyed see-through ghost, get one last line, and the game moves on. The girls and the dogs always survive.
+Cartoon only: no blood, **no ghosts**. A quick dumb cutscene, one last line, cut to black, and a gravestone with something rude but true on it. The girls and the dogs always survive.
 - **Jackson and Sam:** licked the auger. Used the heater as a pillow. Argued with a muskie. Fell in the hole they had just warned the other one about. Shotgunned the wrong can. Held a firework to "see if it's wet."
 - **Grandma Temu:** buried by her own packages. Rode a robot vacuum down the stairs. Eyebrows caught the wind.
 - **Grandpa:** cannon. Just the cannon. Also: collapsed under shack number twelve. Dolls.
 - **Nikki and Kieran:** laughed too hard at the guys. Doomscrolled into a snowbank. Died of secondhand embarrassment. Sat down for one minute of peace and the couch ate them.
 - **Neighbors:** Duane, truck, again. He's fine. He's always fine.
-- A dead player keeps playing as a **ghost** who can prank the living one, and can win a **second chance** by beating Death at bar dice.
+- If a player dies mid-night, they just turn up in the next scene in a neck brace. Nobody explains it. It costs them some points, and everybody brings it up all night.
 - The **Obituary Wall** collects every one you've found, with a terrible newspaper write-up.
 
 ## 12c. Being drunk
