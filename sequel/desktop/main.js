@@ -1,14 +1,13 @@
 // The desktop app. One window, everything on the disk, no internet needed.
-const {app, BrowserWindow, protocol, net, ipcMain, Menu, powerSaveBlocker, session} = require('electron'), path = require('path'), fs = require('fs'), {pathToFileURL} = require('url');
+const {app, BrowserWindow, protocol, net, ipcMain, Menu, powerSaveBlocker, session} = require('electron'), path = require('path'), {pathToFileURL} = require('url');
 const ROOT = path.join(__dirname, 'game'); app.setName('Brews and Bluegills 2 Online');
 protocol.registerSchemesAsPrivileged([{scheme: 'game', privileges: {standard: true, secure: true, supportFetchAPI: true, stream: true}}]);
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required'); app.commandLine.appendSwitch('force_high_performance_gpu'); app.commandLine.appendSwitch('ignore-gpu-blocklist');
 if (!app.requestSingleInstanceLock()) app.quit();
-let win; const file = path.join(app.getPath('userData'), 'window.json'); let st = {full: true}; try { st = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) {}
-const save = () => { try { fs.writeFileSync(file, JSON.stringify({full: win.isFullScreen()})); } catch (e) {} };
+let win;
 function open() {
-  win = new BrowserWindow({width: 1280, height: 760, minWidth: 900, minHeight: 562, backgroundColor: '#0b0d10', title: 'Brews and Bluegills 2 Online', icon: path.join(__dirname, 'icon.png'), show: false, fullscreen: !process.env.BB_WINDOW && st.full !== false, autoHideMenuBar: true, webPreferences: {preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, backgroundThrottling: false}});
-  win.setMenuBarVisibility(false); win.once('ready-to-show', () => win.show()); win.on('enter-full-screen', save); win.on('leave-full-screen', save); win.on('closed', () => { win = null; });
+  win = new BrowserWindow({width: 1280, height: 760, minWidth: 900, minHeight: 562, backgroundColor: '#0b0d10', title: 'Brews and Bluegills 2 Online', icon: path.join(__dirname, 'icon.png'), show: false, fullscreen: !process.env.BB_WINDOW, autoHideMenuBar: true, webPreferences: {preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, backgroundThrottling: false}});
+  win.setMenuBarVisibility(false); win.once('ready-to-show', () => { win.show(); if (!process.env.BB_WINDOW && !win.isFullScreen()) win.setFullScreen(true); }); win.on('closed', () => { win = null; });
   win.webContents.setWindowOpenHandler(() => ({action: 'deny'})); win.webContents.on('will-navigate', (e, u) => { if (!u.startsWith('game://')) e.preventDefault(); });
   win.webContents.on('before-input-event', (e, k) => { if (k.type !== 'keyDown') return; if (k.key === 'F11' || k.key === 'Enter' && k.alt) { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); } else if (k.key === 'F5' || (k.control || k.meta) && /^[rw]$/i.test(k.key)) e.preventDefault(); });
   win.loadURL('game://bluegills/index.html');
