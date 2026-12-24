@@ -111,7 +111,7 @@ Extras: Trophy Wall, Ending Book (shows how many you've found), Lake Neighbors b
 
 ### New at home and in town
 15. **Escape Grandma Mary.** She will not stop talking. Nod at the right time, find a gap, back toward the door. Miss it and you lose an hour. Miss it twice and you don't get to go fishing: that's its own ending.
-16. **The Creepy Dolls.** Ivy calls Sam. Grandpa's dolls are on the ceiling. Talk her through it with a flashlight: they only move when you aren't looking.
+16. **The Creepy Dolls.** Ivy calls Sam. Grandpa's dolls are on the ceiling. Talk her through it with a flashlight: they keep turning up in new spots, because Grandpa is sneaking around moving them. Catch him in the light.
 17. **Peanut Cleanup.** Nikki calls: Peanut peed on the carpet. Tell her the right thing in the right order.
 18. **Drunk Grandma.** See section 6.
 19. **Diaper Dodge.** The girls are throwing it. Grandma is the target. Duck.
