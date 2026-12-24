@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Help Daddy Sam Fish</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="A gentle ice fishing game for ages 2 to 4. Colors, counting, big and little, shapes, peekaboo and letters.">
+<meta name="theme-color" content="#14110f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Daddy Sam">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="stylesheet" href="wood.css"><link rel="stylesheet" href="game.css">
+</head><body>
+<canvas id="view" aria-label="Daddy Sam fishing on the ice"></canvas>
+<div id="ask" hidden></div><div id="big"></div><div id="hand" hidden></div><div id="fx"></div>
+<button id="home" class="rnd" aria-label="Home: hold" hidden></button>
+<button id="gear" class="rnd" aria-label="Grown-ups: hold for two seconds"><i></i></button>
+<div id="title"><h1>Help Daddy<b>Sam Fish</b></h1><button id="play" aria-label="Play"></button><div id="pick"></div></div>
+<div id="load"><b>Getting the bait...</b><i><u></u></i></div>
+<div id="grown" hidden></div>
+<script type="module" src="main.js" onerror="document.querySelector('#load b').textContent='Check the internet and open it again.'"></script>
+</body></html>
