@@ -134,3 +134,6 @@ body.playing .toast{top:clamp(110px,19%,170px);font-size:clamp(20px,2.6vw,38px);
 .teab{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:min(440px,34vw);height:26px;border-radius:14px;overflow:hidden;background:var(--b);border:3px solid #fff3d8;box-shadow:0 4px 0 rgba(0,0,0,.4)}.teab b{position:absolute;inset:0 auto 0 0;background:var(--a);border-right:3px solid #fff3d8;transition:width .35s}.teab i{position:absolute;inset:0;font:400 17px/21px var(--big);font-style:normal;text-align:center;text-transform:uppercase;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000}.teab u{position:absolute;left:0;bottom:0;height:4px;background:#b9e04a;z-index:1}body.playing .pg:has(.teab) .pgm:not(.big){top:98px}
 body.playing .pg:has(.teab) .pgm small{display:block;color:#fff;margin-top:3px}
 .d0 .dn.hot{transform-origin:0 100%;left:26px}.d1 .dn.hot{transform-origin:100% 100%;right:26px}
+
+/* the ending: put the game's panels away, or they sit there as empty black boxes */
+body:has(#cine>*) .pg{visibility:hidden}

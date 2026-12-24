@@ -27,14 +27,14 @@ if(i%3==0){w=2.9;k*=2.9;}
 vec2 u=v+vec2(cos(a)*px.x/px.y,sin(a))*s*k;vec3 q=P(u)-p;float m=length(q);o+=max(0.,dot(n,q)/(m+.001)-.12)*(1.-smoothstep(R*w*.5,R*w*1.5,m));}gl_FragColor=vec4(vec3(clamp(1.-o/float(NS)*2.3,0.,1.)),1.);}`,
   MIX = `uniform sampler2D c,a,d;uniform vec2 px,nf;varying vec2 v;
 // one broken pixel turns into a black box once the glow smears it: use a good neighbor instead
-bool ok(vec3 k){return all(greaterThanEqual(k,vec3(-1.)))&&all(lessThan(k,vec3(400.)));}vec3 K(vec2 u){vec3 k=texture2D(c,u).rgb;if(ok(k))return max(k,0.);for(int i=0;i<8;i++){float a=float(i)*2.4,r=1.+float(i);k=texture2D(c,u+vec2(cos(a),sin(a))*r*px).rgb;if(ok(k))return max(k,0.);}return vec3(.3);}
+bool ok(vec3 k){return !any(isnan(k))&&!any(isinf(k))&&all(greaterThanEqual(k,vec3(-1.)))&&all(lessThan(k,vec3(400.)));}vec3 K(vec2 u){vec3 k=texture2D(c,u).rgb;if(ok(k))return max(k,0.);for(int i=0;i<8;i++){float a=float(i)*2.4,r=1.+float(i);k=texture2D(c,u+vec2(cos(a),sin(a))*r*px).rgb;if(ok(k))return max(k,0.);}return vec3(.3);}
 float Z(vec2 u){return nf.x*nf.y/(nf.y-texture2D(d,u).r*(nf.y-nf.x));}void main(){float o=0.;
 #ifdef TOP
 float z=Z(v),W=1e-4;for(int x=-2;x<2;x++)for(int y=-2;y<2;y++){vec2 u=v+(vec2(float(x),float(y))+.5)*px;float w=1./(1.+abs(Z(u)-z)*90./z);o+=texture2D(a,u).r*w;W+=w;}o=o/W;
 #else
 for(int x=-2;x<2;x++)for(int y=-2;y<2;y++)o+=texture2D(a,v+(vec2(float(x),float(y))+.5)*px).r;o/=16.;
 #endif
-vec4 k=vec4(K(v),1.);if(!(o>=0.&&o<=1.))o=1.;float l=dot(k.rgb,vec3(.33));
+vec4 k=vec4(K(v),1.);if(isnan(o)||isinf(o)||o<0.||o>1.)o=1.;float l=dot(k.rgb,vec3(.33));
 #ifdef TOP
 l*=.5;
 #endif
