@@ -113,3 +113,16 @@ html.app .row:has(>[data-v=full]){display:flex}html.app .row:has(>[data-v=full])
 .tunes .opt{margin:0;padding-block:8px}
 .tunes .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tunes .row .btn{margin:0;width:100%}
 @media(orientation:landscape) and (max-height:560px){.sign.tunes{grid-template-columns:repeat(6,1fr);gap:8px;padding-block:14px;max-width:720px;width:min(720px,92vw)}.tunes h2{grid-column:span 2;margin:0;align-self:center}.tunes>[data-v=on]{grid-column:span 4;margin:0}.tunes>.vol,.tunes>.row{grid-column:1/-1}.tunes>.opt{grid-column:span 2}}
+/* ---- Now Playing ---- */
+#np{position:fixed;z-index:30;pointer-events:none;left:calc(10px + var(--l));top:calc(8px + var(--s));display:flex;align-items:center;gap:9px;max-width:min(330px,calc(100vw - 20px - var(--l) - var(--r)));padding:7px 13px 7px 10px;background:#0f1318e0;border-left:4px solid var(--or);border-radius:4px 10px 10px 4px;color:#fff;font:700 15px/1.15 var(--ui,'Barlow Condensed',sans-serif);opacity:0;transform:translateX(-115%);transition:transform .45s cubic-bezier(.2,.9,.3,1.1),opacity .3s}
+#np>div{min-width:0}#np small{display:block;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--or)}#np b{display:block;font:400 15px/1.15 var(--big)}#np span{display:block;opacity:.85}#np b,#np span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#np.on.big{opacity:1;transform:none}#np i{display:flex;align-items:flex-end;gap:2px;height:18px;flex:none}#np i u{width:4px;height:100%;background:var(--or);transform-origin:bottom;animation:npb .7s infinite alternate}#np i u:nth-child(2){animation-duration:.45s}#np i u:nth-child(3){animation-duration:.6s}@keyframes npb{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+body:has(#hud>*) #np,body:has(.duo) #np{top:calc(160px + var(--s))}
+@media(min-width:900px) and (min-height:561px){#np{left:auto;right:20px;top:18px}#np.on{opacity:.8;transform:none}#np.on:not(.big){padding-block:5px}#np.on:not(.big) small{display:none}body:has(#hud>*) #np,body:has(.duo) #np{left:18px;right:auto;top:176px}body:has(.duo) #np{padding-block:2px;top:170px}body:has(.duo) #np small{display:none}}
+@media(prefers-reduced-motion:reduce){#np i u{animation:none;transform:scaleY(.6)}}
+.onair{text-align:center;font-size:16px;line-height:1.2}.onair b{font:400 16px/1.2 var(--big)}
+@media(orientation:landscape) and (max-height:560px){.tunes>.onair{grid-column:1/-1}}
+@media(max-width:899px),(max-height:560px){body:has(#hud>*) #np{max-width:calc(100vw - 165px)}}
+@media(max-width:899px) and (orientation:portrait){body:has(#hud>*) #np{max-width:244px}body:has(#hud>*) #np b{font-size:13px}}
+@media(orientation:landscape) and (max-height:560px){body:has(#hud>*) #np{top:calc(158px + var(--s));padding:4px 11px 4px 8px;max-width:min(440px,55vw)}body:has(#hud>*) #np>div{display:flex;gap:8px;align-items:baseline}body:has(#hud>*) #np small{display:none}body:has(#hud>*) #np b{font-size:14px;flex:none}body:has(.ttl) #np{left:auto;right:calc(12px + var(--r));top:auto;bottom:calc(14px + var(--b))}}
+#ld.go{animation:ldg 1s infinite alternate ease-in-out}[data-tap] .slam{cursor:pointer}@keyframes ldg{from{transform:scale(1)}to{transform:scale(1.07)}}

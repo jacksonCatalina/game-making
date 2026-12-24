@@ -2,7 +2,7 @@
 import {run as runner, runInput} from './runner.js';
 import {pissMatch, temuDig} from './minis.js';
 import * as W from './world.js';
-import {fx, load, music, play, wake, opt, setOpt} from './audio.js';
+import {fx, load, music, play, wake, opt, setOpt, allowed} from './audio.js';
 import {$, el, run, wait, tickUi, screen, pick, ask, say, slam, toast, rnd, clamp, scene, bubble, isFull, goFull} from './ui.js';
 import * as T from './data.js';
 import {BAIT, RODS, SPECIES} from './sim.js';
@@ -96,10 +96,12 @@ let last = 0; function loop(t) { requestAnimationFrame(loop); let dt = Math.min(
 document.addEventListener('visibilitychange', () => { if (document.hidden && (now() || duo.S)) pauseMenu(); });
 let leftAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) leftAt = Date.now(); else if (wives.on && !game && leftAt && Date.now() - leftAt > 60000) location.reload(); });   // a phone keeps the app asleep where you left it; coming back later always starts with the guys
 async function boot() {
+  wake(); music('mus_country');   // plays right away wherever that's allowed
   const s = screen('<div class="slam"><b style="--z:13vw">Brews and<br>Bluegills</b><em id="ld">Drilling the hole...</em></div>', 'mid plaid'); const L = ['Drilling the hole...', 'Waking up Bean...', 'Hiding the receipts...', 'Loading the cooler...'], ld = setInterval(() => { const e = $('ld'); if (e) e.textContent = rnd(L); }, 1300);
-  await Promise.race([Promise.all(['40px "Kaushan Script"', '900 40px "Barlow Condensed"', '40px "Alfa Slab One"'].map(f => document.fonts?.load(f))).catch(() => {}), new Promise(r => setTimeout(r, 4000))]); await W.buildShack(); W.buildOut(); W.buildHome(); W.gfx.apply(W.S); W.size(); clearInterval(ld); s.remove(); requestAnimationFrame(loop);
+  await Promise.race([Promise.all(['40px "Kaushan Script"', '900 40px "Barlow Condensed"', '40px "Alfa Slab One"'].map(f => document.fonts?.load(f))).catch(() => {}), new Promise(r => setTimeout(r, 4000))]); await W.buildShack(); W.buildOut(); W.buildHome(); W.gfx.apply(W.S); W.size(); clearInterval(ld); requestAnimationFrame(loop);
   for (const a of ['howl', 'beer_open', 'burp', 'drag', 'yap', 'puke', 'mus_boss', 'v_bigfish', 'v_stop', 'v_beer_whisper', 'v_beer_sam', 'v_beer_jack', 'kids', 'v_liveyoy']) load(a); setTimeout(async () => { for (const n of ['gun1', 'fall1', 'gun2', 'fall2', 'hold1', 'hold2', 'stand1', 'stand2', 'cheer1', 'cheer2', 'nikki_mad', 'kieran_mad', 'indy', 'ivy', 'nikki', 'kieran', 'randy', 'grandpa', 'grandma']) { try { await W.model(n); W.actors[n].o.visible = W.actors[n].o.parent ? W.actors[n].o.visible : false; } catch (e) {} await new Promise(r => setTimeout(r, 120)); } document.body.dataset.all = 1; }, 1500);
-  document.body.dataset.ready = 1; let again = null;
+  if (!await allowed()) { document.body.dataset.tap = 1; $('ld').outerHTML = `<em id="ld" class="go">${matchMedia('(hover:hover)').matches ? 'Click' : 'Tap'} to crack one open</em>`; await new Promise(ok => { const pad = setInterval(() => { if ([...navigator.getGamepads?.() || []].some(p => p?.buttons.some(b => b.pressed))) go(); }, 80), go = () => { clearInterval(pad); removeEventListener('keydown', go); wake(); play('beer_open'); ok(); }; s.addEventListener('click', go); addEventListener('keydown', go); }); delete document.body.dataset.tap; }
+  s.remove(); document.body.dataset.ready = 1; let again = null;
   for (;;) { const v = again ? 'again' : await title(); if (v === 'how') { await how(); continue; } if (v === 'gfx') { await gfxMenu(); continue; } if (v === 'full') { await goFull(); continue; } if (v === 'wall') { await trophies(); continue; } if (v === 'music') { await musicMenu(); continue; } if (v === 'sound') { setOpt(v, !opt[v]); continue; } if (v === 'gals' || v === 'guys') { const ld = screen('<div class="slam"><em>' + (v === 'gals' ? 'Finding a babysitter...' : 'Handing back the shack...') + '</em></div>', 'mid plaid'); W.clear('out'); await setWives(v === 'gals'); document.title = v === 'gals' ? 'Beers and Brews: Revenge of the Wives' : 'Brews and Bluegills'; ld.remove(); if (v === 'gals') fx.good(); continue; } const two = v === 'duo'; if (!again && two && !await D2.join()) continue; const g = again || await setup(two); again = null; if (!g) D2.leave(); if (!g) continue; W.clear('out'); const r = await playGame(g); if (r === 'again') again = fresh(g.mode, g.rounds, g.duo); else D2.leave(); game = null; }
 }
 pads.live.f = i => { if (!game?.duo) return; toast(`${T.NAME[i].toUpperCase()}’S CONTROLLER QUIT. TURN IT ON, PRESS A.`, 4000); pauseMenu(); };
