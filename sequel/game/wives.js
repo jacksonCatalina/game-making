@@ -1,5 +1,5 @@
 // Wives' night out: Nikki and Kieran go fishing, Jackson and Sam "watch" the girls, and Grandma Temu calls with updates.
-import * as W from './world.js'; import {el, $, wait, scene, say, slam, bubble, rnd, clamp, look} from './ui.js'; import * as T from './data.js'; import {fx, play, music, mumble, band} from './audio.js'; 
+import * as W from './world.js'; import {el, $, wait, scene, say, slam, bubble, rnd, clamp, look} from './ui.js'; import * as T from './data.js'; import {GALS} from './talk.js'; import {fx, play, music, mumble, band} from './audio.js'; 
 const {THREE, S, put, clear, shot, actors} = W, G_ = 'grandma', GM = 'grandma_mad';
 export const wives = {on: false};
 // {J} and {S} are the husbands, so the name swap below leaves them alone
@@ -33,6 +33,7 @@ const D = {
 const VIDS = [['“Get ready with me to ignore my family”', '4.1M ♥', '💄'], ['Man pressure washes a goose', '9.8M ♥', '🪿'], ['“5 signs he’s a fish person”', '2.2M ♥', '🐟'], ['Raccoon steals a wedding cake', '31M ♥', '🦝'], ['Storage bins. Just storage bins.', '6.7M ♥', '📦'], ['“POV: you’re a walleye”', '812K ♥', '👁'], ['Lady returns a couch from 1994', '12M ♥', '🛋'], ['Tiny pancakes for a hamster', '18M ♥', '🐹'], ['“I bought a $9 wig on Temu”', '5.5M ♥', '👱‍♀️'], ['Who really did it? (Part 47)', '3.3M ♥', '🕵️'], ['Dad dance. Wrong wedding.', '22M ♥', '🕺'], ['Cleaning a rug for 40 minutes', '15M ♥', '🧽'], ['“My husband ‘watched’ the kids”', '44M ♥', '🔥']];
 export const vid = () => { const v = rnd(VIDS); return {t: v[0], n: v[1], e: v[2], c: `hsl(${Math.random() * 360 | 0} 70% 45%)`}; };
 export const feed = v => `<div class="tk" style="--h:${v.c}"><i>${v.e}</i><b>${v.t}</b><span>${v.n}</span></div>`;
+D.TEXTS.push(...GALS.TEXTS); D.CALLS.push(...GALS.CALLS);
 // ---- swap the cast ----
 const real = t => t.replace(/\{J\}/g, 'Jack\u2060son').replace(/\{S\}/g, 'Sa\u2060m');
 const deep = o => JSON.parse(real(JSON.stringify(o))), fill = (a, b) => { if (Array.isArray(a)) { a.length = 0; a.push(...deep(b)); } else { for (const k in a) delete a[k]; Object.assign(a, deep(b)); } }, OLD = {}; for (const k in D) OLD[k] = deep(T[k]);

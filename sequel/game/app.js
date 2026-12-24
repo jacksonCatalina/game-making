@@ -12,6 +12,4 @@
   // don't let the screen fall asleep: nobody touches it when they're holding controllers
   let lock = null; const awake = async () => { if (lock || document.hidden || !nav.wakeLock) return; try { lock = await nav.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } catch (e) { lock = null; } };
   for (const e of ['pointerdown', 'keydown', 'gamepadconnected']) addEventListener(e, awake); document.addEventListener('visibilitychange', awake);
-  // keep a copy of what's been loaded, so it still opens out on the lake with no signal
-  if (window.top === window && 'serviceWorker' in nav && (/\.github\.io$/.test(location.hostname) || location.search === '?sw')) addEventListener('load', async () => { try { await nav.serviceWorker.register('sw.js'); const r = await nav.serviceWorker.ready; const tell = () => r.active.postMessage([location.href.split('#')[0], ...performance.getEntriesByType('resource').map(e => e.name)]); setTimeout(tell, 6000); } catch (e) {} });
 })();
