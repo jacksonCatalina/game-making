@@ -16,7 +16,7 @@ function take(m) {   // whatever comes in from the other house, only ever read i
   else if (m.k === 'p') { if (Number.isFinite(m.r) && m.r > 0) pads.remote.lag(m.r); conn?.send({k: 'q', t: num(0) || +m.t || 0}); }
 }
 async function picture() {
-  const v = await navigator.mediaDevices.getDisplayMedia({video: {frameRate: {ideal: 60, max: 60}, width: {max: 1920}, height: {max: 1080}, cursor: 'never'}, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include', surfaceSwitching: 'exclude'});
+  const ask = () => navigator.mediaDevices.getDisplayMedia({video: {frameRate: {ideal: 60, max: 60}, width: {max: 1920}, height: {max: 1080}, cursor: 'never'}, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include', surfaceSwitching: 'exclude'}); let v; try { v = await ask(); } catch (e) { if (e?.name !== 'AbortError') throw e; v = await ask(); }   // a slow computer sometimes needs a second try
   const t = v.getVideoTracks()[0]; t.contentHint = 'motion'; wake(); snd = tap(); const st = new MediaStream([t]); if (snd) for (const a of snd.stream.getAudioTracks()) { a.contentHint = 'music'; st.addTrack(a); }
   t.addEventListener('ended', () => { if (net.role === 'host') { toast('YOU QUIT SHARING THE PICTURE', 3000); bye(); } }); return st;
 }
