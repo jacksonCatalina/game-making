@@ -376,3 +376,19 @@ More side effects, building up with each drink:
 10. Bot games for every mode. Balance. Fix. Send the link.
 
 Paid 3D models cost about 44 Higgsfield credits each, so those are for Jackson and Sam only, and only if the first one is good. Everything else is built by hand from the cards.
+
+
+## Added during the build
+- Arm wrestling must show REAL arm wrestling (game 1's didn't): both people seated at a table/bucket, right hands locked, arms swinging toward the loser as the score moves, faces straining, slam at the end.
+- Tom's three outfits each need their own 3D body (sweatshirt, long fur coat, shirtless bibs + trapper hat).
+- **Tom's Mystery Mixed Drinks**: Tom comes out carrying a tray of mixed drinks (odd colours, smoking, a minnow in one, a bolt, a pickle). Nobody knows everything that's in them, Tom least of all ("There's some orange juice in it. I think."). Drinking = a gamble: random crazy effect, good or terrible (super strength reeling, tiny/huge, everything upside down, talking backwards, sees fish everywhere, instantly pees, frozen stiff, asleep 1 turn, all fish look like Randy, giant head, glowing, double score on next fish...). Can pass, dare the other person, or swap glasses. Names guessed by Tom each time.
+- Credits: Jackson topped up at ~07:18 UTC to 201.5 and allows at most 70 more. HARD FLOOR: 131.5.
+- Randy has TWO looks: dark beard, and the old handlebar moustache from game 1 (he liked it). Swap between nights.
+- **PLATFORM: COMPUTER ONLY, 2 PLAYERS ONLY** (Jackson, ~07:27 UTC). No phone/touch layout, no pass-the-phone, no solo. Both play at once: P1 left side of keyboard (WASD + F/Space...), P2 right side (arrows + Enter/...), or controllers. Mini games should be simultaneous head-to-head or split screen wherever possible.
+- **INSTALLED APP: Mac + Windows** (Jackson, ~07:28 UTC). Electron app, all files bundled (three.js local, no internet), icon, full screen, gamepads. Windows installer .exe; Mac .dmg/.zip (Apple + Intel). Not signed with paid certificates, so write simple first-open steps. Test packaging EARLY, right after first playable. Dev/testing still in browser.
+- Faces: keep expression changes SUBTLE (Jackson 07:33): no big stretching/warping of faces.
+- **Randy:** beard version liked best of the repaints; what he really meant was the ORIGINAL low-graphics Randy: orange cap with RANDY'S SLEDS "SHE RUNS" patch, silver handlebar moustache, grey mullet, red tee, light jeans. Both exist (`randy` = original look `randyo`, bearded = other nights: "grew it for court").
+- **Credits: +30 more for ASSETS once characters are done** (only if needed) -> asset floor 101.5 credits.
+
+- Skill requested: when all characters are done, save the whole character-making process start to finish as a skill (.claude/skills/ + tools).
+- Run animation: plain natural run (trot in people.js), not goofy.
