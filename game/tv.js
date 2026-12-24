@@ -15,7 +15,7 @@ export const MOVIES = [
     p: ['She took the house. She took the truck. That deer... has her eyes.', "I said 'I do.' I meant 'I do like venison.'", 'My lawyer is ALSO a deer.']},
   {t: "BIGFOOT'S BACHELOR PARTY", sub: 'Rated B. For blurry.', v: 'v_tv_bigfoot', bg(t) { box(['#4a1466', '#12336b', '#6b1238'][t * 2.2 % 3 | 0], 0, 0, W, H); for (let i = 0; i < 26; i++) dot(['#ff4bd8', '#4bf0ff', '#ffe14b'][i % 3], (i * 61 + t * 40) % W, (i * 37) % 150, 3.5); dot('#dfe6ee', 192, 26, 17); }, a(t, o) { const d = 10 * Math.sin(t * 7); x.filter = o ? 'blur(3px)' : 'none'; dot('#6b4426', 192 + d, 146, 50, 1.4); dot('#6b4426', 192 + d, 74, 29, 1.15); x.filter = 'none'; face(192 + d, 78, 17, {skin: '#a57a55', open: o}); box('#6b4426', 116 + d, 84 - d, 26, 72, 12); box('#6b4426', 242 + d, 84 + d, 26, 72, 12); x.fillStyle = '#ffd83b'; x.beginPath(); x.moveTo(192 + d, 12); x.lineTo(172 + d, 52); x.lineTo(212 + d, 52); x.fill(); face(56, 150 - d, 17, {beard: '#a33'}); face(330, 150 + d, 17, {stache: '#222'}); },
     p: ["WHO'S READY... TO GET... BLURRY?!", "No photos. NO PHOTOS! ...okay, one photo.", "She's a real nice gal. Smells like a wet tent."]}];
-let mi = Math.random() * 5 | 0, t = 0, seg = 0, line = 0; const LEN = [2.6, 8, 3.6, 7, 3.6];       // title, humming, joke, humming, joke
+let mi = Math.random() * 5 | 0, t = 0, seg = 0, line = 0; const LEN = [2.6, 7, 5.4, 6, 5.4];       // title, humming, joke, humming, joke
 export const tv = {mode: 'off', hot: false, joke: '', movie: null};
 export function tickTv(dt, sim, on = {}) {
   t += dt; const m = tv.movie = MOVIES[mi];
