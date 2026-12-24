@@ -32,10 +32,10 @@ const SAME = {homeJ: ['jackson', 'stand'], homeS: ['sam', 'stand'], randy: ['ran
 export let crew = ['jackson', 'sam']; let castN = 'jackson,sam'; const CASTS = {};
 export const whoIs = n => { const m = /^(sit|stand|cheer|hold|gun|fall|aug|ex)([12])$/.exec(n); if (m) return [crew[m[2] - 1], WHO[m[1]][1]]; if (SAME[n]) return SAME[n]; const mad = n.endsWith('_mad'), id = n.replace(/_mad$|_\d$/, ''); return [id, mad ? 'hips' : 'stand']; };
 const grab = async n => { const m = await import(`./models/${n}.js`), g = await new Promise((ok, no) => loader.parse(bytes(m.default), '', ok, no)); return g.scene; };
-export const model = n => cache[n] ??= DOGS[n] ? grab(DOGS[n]).then(o => rig(n, o)) : folk(n);
+export const model = n => cache[n] ??= folk(n);
 // what Tom's drinks do to a body, until the next round: s = size, h = head size
 export const morph = {}; const shape = a => { const m = stage === 'shack' ? null : morph[crew.indexOf(a.id)], w = m || a.mz; if (!w || !a.P) return; a.o.scale.setScalar(m?.s || 1); if (!a.hid) a.P.B.head?.scale.setScalar(m?.h || 1); a.mz = !!m; };
-const DOGS = {bean: 'bean'}, HAIR = {nikki: 1, kieran: 1, grandpa: 1, bibs: 1, coat: 1};   // long hair hangs off the shoulders, so it can't just shrink with the head
+const HAIR = {nikki: 1, kieran: 1, grandpa: 1, bibs: 1, coat: 1};   // long hair hangs off the shoulders, so it can't just shrink with the head
 async function folk(n) {
   if (isBeast(n)) { const a = actors[n] = await beastActor(n); a.o.userData.actor = a; return a.o; }
   if (isFolk(n)) { const a = actors[n] = await folkActor(n); a.o.userData.actor = a; return a.o; }
@@ -68,6 +68,7 @@ function rig(n, o0) { let o = o0;                                // lets a froze
 // st: which place. o.pose changes how they stand, o.face pins a face
 export async function put(n, st, x, z, ry = 0, y = 0, mood = 'idle', pose) { await model(n); const a = actors[n]; S[st].add(a.o); a.o.visible = true; a.base.set(x, y, z); a.o.position.set(x, y, z); a.o.rotation.set(0, ry, 0); a.ry = ry; a.mood = mood; a.spin = 0; a.tilt = 0; a.go = null; a.P?.hold?.(null); if (a.P) { a.P.pose = pose || a.home; a.P.mood = mood; a.P.over = null; a.P.faceLock = null; a.P.snap(); } if (seat.f) seat.f(a, st === 'ice' && pose === 'sit' && y >= .05 && y <= .2, y); return a; }
 export const seat = {f: null};
+let beanT = 0; export const beanDo = (m, ms = 1700) => { const a = actors.bean; if (!a) return; a.mood = m; clearTimeout(beanT); beanT = setTimeout(() => { if (a.mood === m) a.mood = 'idle'; }, ms); };   // what Bean thinks of that
 export const pose = (n, p, o = {}) => { const a = actors[n]; if (a?.P) { a.P.pose = p || a.home; if (o.snap) a.P.snap(); if ('face' in o) a.P.faceLock = o.face; } return a; };
 export const handOf = (n, s = 'R') => actors[n]?.P?.hand(s);
 export const mouthAt = n => { const a = actors[n]; a.o.updateMatrixWorld(true); return a.P.mouthWorld(); };
