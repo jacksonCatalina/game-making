@@ -21,7 +21,7 @@ const PLAIN = ['mus_rock', 'mus_truck', 'mus_south', 'mus_banjo'], WORDS = ['lyr
 const mixed = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]); let gals = false, last = '';
 // what's on right now, for the Now Playing tag
 export const now = {id: ''}; const air = id => { now.id = id; if (going) dispatchEvent(new CustomEvent('song', {detail: id})); };
-const fill = () => { const w = mixed(WORDS.filter(n => gals || n !== 'lyr_wives')), p = mixed(PLAIN); line = opt.kind === 'words' ? w : opt.kind === 'plain' ? p : w.flatMap((v, i) => i % 2 ? [v] : [v, p[i / 2]]); if (line[0] === last) line.push(line.shift()); };
+const fill = () => { const w = mixed(WORDS.filter(n => gals || n !== 'lyr_wives')), p = mixed(PLAIN); line = opt.kind === 'words' ? w : opt.kind === 'plain' ? p : w.flatMap((v, i) => i % 2 ? [v] : [v, p[i / 2]]).filter(Boolean); if (line[0] === last) line.push(line.shift()); };
 const upNext = () => { if (!line.length) fill(); return line[0]; };
 export const band = on => { gals = on; if (!on) { line = line.filter(n => n !== 'lyr_wives'); if (last === 'lyr_wives' && songN === 'radio') nextSong(); return; }   // that song is theirs alone
   if (opt.kind !== 'plain') { line = line.filter(n => n !== 'lyr_wives'); line.unshift('lyr_wives'); if (songN === 'radio') nextSong(); } };
