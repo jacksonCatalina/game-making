@@ -82,7 +82,7 @@ Extras: Trophy Wall, Ending Book (shows how many you've found), Lake Neighbors b
 Either player can pick Tom in place of Jackson or Sam in Guys' Night, the Ice Classic, Marketplace Addiction, Quick Night and Party Pack. The one left out stays home and calls all night, mad about it. One Tom per game.
 - **Good:** it's his Jiffy, so it behaves for him. Starts with a roll of cash. Knows one secret spot. Randy gives him the "friend price" (still a rip-off).
 - **Bad:** old-man bladder. Buys an ice shack whenever he sees one, whether you want to or not. Falls asleep if you leave him alone too long. Everybody on the lake wants to talk to him.
-- **His own stuff:** both crazy outfits, his own lines for every visitor and mini game, a trip to his own basement, and Grandma Temu calling in place of a wife (she wants to know where the credit card went).
+- **His own stuff:** all his crazy outfits, his own lines for every visitor and mini game, a trip to his own basement, and Grandma Temu calling in place of a wife (she wants to know where the credit card went).
 - **Endings only he can get:** Twelve Shacks, No House. Indy's Inheritance.
 - Guys open as Jackson and Sam. Tom is there from the start, no unlocking.
 
@@ -124,16 +124,25 @@ Either player can pick Tom in place of Jackson or Sam in Guys' Night, the Ice Cl
 13. **Shack Shake.** The heater's tipping, the ice is popping, hold everything up.
 14. **Runaway Shack.** Wind takes it. Both of you hang on and steer.
 
-**Tim's games**
+**Tom's hairy games** (when he's in the bibs, see section 7)
 - **Hug Dodge.** He's coming in, arms open. Duck, or get stuck to him like Velcro.
-- **Lost in Tim.** He's got your lure, your keys or your phone in there somewhere. Find it before he starts laughing.
+- **Lost in Tom.** He's got your lure, your keys or your phone in there somewhere. Find it before he starts laughing.
 
-Tim is also good to have around: sit by him and you warm up like he's a heater. The catch is hair in your beer, your bait and your fish finder.
+In the bibs, Tom is also good to have around: sit by him and you warm up like he's a heater. The catch is hair in your beer, your bait and your fish finder.
 
 **The Mayor's games**
 - **Tax Dodge.** Hide the beers before the recliner gets there.
 - **The Debate.** Pick the dumbest answer that gets the crowd cheering. Dodge the tater tots.
 - **Recliner Chase.** He stole the ballot bucket. Catch a recliner going nine miles an hour.
+
+**Guns (small, quick bits only)**
+- **Can Shoot.** Beer cans on a snowbank with Tom's old .22. Closest score wins. The drunker you are, the more cans you see.
+- **Clay Pigeons.** Off the back of the shack. Skeeter's launcher throws whatever he has: plates, a boot, a frozen pancake.
+- **Tom's Blunderbuss.** From the basement. Loaded with forks. It launches him, not the forks.
+- **Shotgun Start.** Mayor Wayne starts the shack race with one and something always falls out of the sky.
+- **Bean Missed It.** Quick duck hunt gag. The duck laughs at you.
+
+Targets, junk and dumb accidents. Nobody gets shot, and they stay out on the lake, away from the girls. The potato launcher and snow cannon cover shooting at each other.
 
 ### New at home and in town
 15. **Escape Grandma Mary.** She will not stop talking. Nod at the right time, find a gap, back toward the door. Miss it and you lose an hour. Miss it twice and you don't get to go fishing: that's its own ending.
@@ -205,6 +214,7 @@ New running bit: **"Wait till you see THIS."** He brings out something worse eve
 - Each one is a dumb bet, a power, or a problem. He always has cash.
 - **Outfit 1:** red-sleeve hoodie, plaid pajama pants, cash.
 - **Outfit 2, "the good stuff":** full-length shaggy fur coat over long red underwear, coonskin cap, ski goggles, gold chain, bunny slippers, walking stick topped with a muskie head.
+- **Outfit 3, "the bibs":** snowpant bib overalls, trapper hat, no shirt, and he's unbelievably hairy. Never cold, always steaming. Says he's "wearing a sweater." Hugs everybody. Sheds. Things get lost in there.
 
 ## 8. The words
 
@@ -220,7 +230,7 @@ New running bit: **"Wait till you see THIS."** He brings out something worse eve
 
 **Family:** Jackson, Sam, Nikki, Kieran, Ivy, Indy, Grandpa (Tom), Grandma Temu, Grandma Mary.
 **Dogs:** Bean, Charlie (brown), Peanut (small and tan with a black back, black muzzle, white chest and toes, and one ear that's always flipped inside out; sits up and begs to get out of trouble).
-**Friends and enemies:** Alex Peterson (short red hair, red beard; lake menace and final boss), Randy, the game warden.
+**Friends and enemies:** Alex Peterson (muscular, short red hair, red beard; lake menace and final boss), Randy, the game warden.
 **The lake (all made up):**
 | Who | Quirk |
 |---|---|
@@ -231,7 +241,6 @@ New running bit: **"Wait till you see THIS."** He brings out something worse eve
 | Uncle Skeeter | Three teeth, bathrobe, raccoon, mystery jerky. |
 | Roundhouse crew | Hockey helmets, blaze orange, walk in curves, steal your stuff. |
 | Pastor Rick | Quick gag only, a few seconds, and not every night. Shows up uninvited, blesses your hole, stands too close. Jackson and Sam get uncomfortable and stare at the ice till he leaves. No mini game, no story. |
-| Tim | Snowpant bibs, trapper hat, no shirt, hair everywhere. Never cold, always steaming. Hugs everybody. Sheds. Finds things in there: lures, a bobber, your missing keys. Says he's "wearing a sweater." |
 | **Mayor Wayne** | Elected himself Mayor of the Ice. Beer can crown, plunger scepter, one bowling shoe, rides a motorized recliner on skis. See 9b. |
 | The Leech Lady | Names every leech. Asks how they're doing. |
 
@@ -266,6 +275,15 @@ Besides the rare boss fight, he turns up once or twice on some nights just to ca
 - Leans in, drinks your beer, says "you didn't see me," leaves. The warden pulls up ten seconds later.
 - Ties your sled to his and takes off.
 - Waves from way across the lake. Just waves. It's worse.
+
+**What everybody knows about him:**
+- **Closet Hooch.** He makes it in his closet. It's orange. You can trade for a jug or steal one: strongest drink in the game, and the wildest hallucinations.
+- **Crippling debt.** He owes everybody: Randy, Mayor Wayne, the Leech Lady, both Knutsons separately, and the raccoon. He'll ask you for forty bucks in the middle of a boss fight. Yelling "the bank called!" makes him flinch and gives you a free throw.
+- **The dumpster fire.** He lit one once. It comes up constantly. He says it was already warm.
+- **The ketchup.** He ate a whole bowl and thought it was applesauce. Swears it was "a weird batch." Throw ketchup at him in the boss fight and he stops to eat it.
+- **He's jacked.** Beats everybody at arm wrestling except Big Lorna, and he doesn't want to talk about it.
+
+New mini games: **Dumpster Fire** (put it out with whatever's handy; half of it makes it worse) and **Ketchup or Applesauce** (blind taste test, and he's very confident).
 
 Each one lasts a few seconds and gives you a quick chance to get him back. The more you get him, the madder he is if the boss fight happens.
 
@@ -331,7 +349,8 @@ More side effects, building up with each drink:
 - Drinks change how things look: tilts, double vision, talking fish.
 - Unlocks for playing: hats, shack paint, sled decals, auger names. Looks only, no advantages.
 - Same four graphics settings. Smooth on a phone comes first.
-- New songs only when ElevenLabs credits refill. All game 1 songs stay.
+- **All the music from game 1 comes over:** every song with words, all the background music, the radio and the sound effects. It plays in the truck, the shack, the title screen, the boss fight and the Songs page. Anything new is added on top.
+- New songs only when ElevenLabs credits refill.
 
 ## 13b. The all-night build
 
