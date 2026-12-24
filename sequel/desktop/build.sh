@@ -6,7 +6,7 @@ import {packager} from '@electron/packager'; const [,, plat, arch] = process.arg
 await packager({dir: '$A', out: '$O', name: '$N', platform: plat, arch, electronVersion: '$E', overwrite: true, asar: true, icon: '$H/icon', appBundleId: 'com.bluegills.two.online', appCategoryType: 'public.app-category.games', win32metadata: {ProductName: '$N', FileDescription: '$N'}, quiet: true, prune: false}); console.log('packed', plat, arch);
 X
 cd "$T"; for p in "win32 x64" "darwin arm64" "darwin x64"; do node pack.mjs $p & done; wait
-# the game's own files go in uncompressed (they already are), so all three installers can share them on the website
+# the game's own files go in uncompressed (they already are), so all the installers can share them on the website
 # only English is needed
 find "$O/$N-win32-x64/locales" -name '*.pak' ! -name 'en-US.pak' -delete; find "$O"/*darwin*/*.app -name '*.lproj' ! -name 'en.lproj' -prune -exec rm -r {} +
 # an "ad hoc" signature: free, and new Macs won't open an app without one
