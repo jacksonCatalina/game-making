@@ -3,7 +3,7 @@
 import {el, $, run, screen, toast, pick} from './ui.js'; import * as pads from './pads.js'; import {fx, tap, wake, pauseAll} from './audio.js';
 const VER = '1.1', SAFE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', ID = c => 'bluegills2-' + c.toLowerCase(), code = () => [...crypto.getRandomValues(new Uint8Array(6))].map(n => SAFE[n % SAFE.length]).join('');
 const opts = () => ({debug: 0, ...(window.NETOPT || {})});   // tests point this at their own little server
-export const net = {role: '', code: '', on: false, ping: 0}; let peer = null, conn = null, call = null, media = null, snd = null, seen = 0, stopBeat = 0;
+export const net = {role: '', code: '', on: false, ping: 0}; export const dbg = () => call?.peerConnection; let peer = null, conn = null, call = null, media = null, snd = null, seen = 0, stopBeat = 0;
 const lib = () => window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'lib/peerjs.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
 const live = p => new Promise((ok, no) => { const t = setTimeout(() => no({type: 'timeout'}), 15000); p.once('open', () => { clearTimeout(t); ok(); }); p.once('error', e => { clearTimeout(t); no(e); }); });
 const WHY = {'peer-unavailable': 'Nobody’s fishing under that code. Check it with your buddy.', timeout: 'Took too long. Check the internet on both ends and try again.', network: 'Can’t get online from here.', 'browser-incompatible': 'This browser can’t do it. Use Chrome or Edge, or the downloaded game.', NotAllowedError: 'You have to say yes to sharing the picture, or he’s got nothing to look at.', version: 'You two have different versions of the game. Both download the newest one.', full: 'Somebody already took the other chair.'};
