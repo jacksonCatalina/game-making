@@ -27,10 +27,8 @@ export async function duoMap() {
   await wait(350); s.remove(); let v = sel[0]; if (sel[0] !== sel[1]) { const w = await armWrestle(`${SPOTS[sel[0]].n} or ${SPOTS[sel[1]].n}?`); v = sel[w]; } else toast('AGREED. WEIRD.', 1200);
   game.spot = v; game.fresh = freshness(v); (game.fished ??= {})[v] = (game.fished[v] ?? 0) + 1; await scene(() => slam(SPOTS[v].n.toUpperCase().replace(/ (?=\S+$)/, '<br>'), sel[0] === sel[1] ? 'Nobody even had to cry.' : `${T.NAME[sel.indexOf(v)]} gets his way.`, 1400));
 }
-export async function armWrestle(sub) {
-  W.setStage('shack'); bothShot(); W.actors.sit1.mood = W.actors.sit2.mood = 'yell'; music('mus_boss'); await scene(() => slam('ARM<br>WRESTLE!', sub, 1500, {boss: 1})); let pos = 0, t = 0, surge = 2.5, su = -1; const s = el(`<div class="arm"><h2>MASH ${both('a')}</h2><div class="ab2"><u></u><b>💪</b></div><p></p></div>`, $('ui')), u = s.querySelector('u'), b = s.querySelector('b'), p = s.querySelector('p'); mumble('jackson', 9); mumble('sam', 9);
-  const w = await quiet(() => until(dt => { t += dt; if ((surge -= dt) < 0) { surge = su < 0 ? 1.1 : 1.6 + Math.random(); su = su < 0 ? (pos > .15 ? 0 : pos < -.15 ? 1 : Math.random() * 2 | 0) : -1; p.textContent = su < 0 ? '' : `${T.NAME[su].toUpperCase()} GETS A SECOND WIND!`; } for (const i of [0, 1]) if (P[i].hit.a || run.test && Math.random() < dt * 6) { pos += (i ? 1 : -1) * .042 * (su === i ? 1.7 : 1) * (1 + t * .06); fx.click(); W.quake(.12); rumble(i, 50, .5); } pos -= pos * dt * .12; const k = clamp(pos, -1, 1); b.style.left = u.style.width = 50 + k * 46 + '%'; b.style.transform = `translate(-50%,-50%) rotate(${k * 70}deg)`; if (Math.abs(pos) >= 1) return pos > 0 ? 1 : 0; if (t > 14) return pos >= 0 ? 1 : 0; }));
-  s.remove(); W.actors['sit' + (w + 1)].mood = 'laugh'; W.actors['sit' + (2 - w)].mood = 'sad'; fx.whap(); W.quake(1.2); await scene(() => slam(`${T.NAME[w].toUpperCase()}<br>WINS`, 'Elbow was off the table. Doesn’t matter.', 1300)); W.actors.sit1.mood = W.actors.sit2.mood = 'idle'; dumb(game.p[1 - w], 'lost an arm wrestle over where to drill'); music(game.song); return w;
+export async function armWrestle(sub) {   // the real thing: two arms, one barrel
+  await scene(() => slam('ARM<br>WRESTLE!', sub, 1500, {boss: 1})); const {playMini} = await import('./party.js'), r = await playMini('arm', {noTie: 1, stakes: sub}); W.setStage('shack'); bothShot(); dumb(game.p[1 - r.w], 'lost an arm wrestle over where to drill'); music(game.song); return r.w;
 }
 // ---- drinks, rod, bait: side by side ----
 export async function duoPrep() {

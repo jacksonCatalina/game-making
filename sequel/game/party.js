@@ -10,7 +10,8 @@ const hash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = h * 33 
 export const fresh1 = L => { L = L.filter(Boolean); if (!L.length) return ''; const k = L.map(l => heard.s[hash(String(Array.isArray(l) ? l.join() : l))] || 0), m = Math.min(...k), o = rnd(L.filter((l, i) => k[i] === m)); heard.mark(hash(String(Array.isArray(o) ? o.join() : o))); return o; };
 // say one from a pile.  who can be a player number
 export const chat = (w, L, o = {}) => { const k = typeof w === 'number'; return say(k ? ME(w) : w, fill(fresh1(Array.isArray(L) ? L : [L]), k ? w : null), {name: k ? nm(w) : undefined, ...o}); };
-export const fill = (t, i) => String(t).replace(/\{me\}/g, nm(i ?? 0)).replace(/\{you\}/g, nm(1 - (i ?? 0))).replace(/\{P1\}/g, nm(0)).replace(/\{P2\}/g, nm(1));
+export const her = t => wives.on ? String(t).replace(/\bHE’S\b/g, 'SHE’S').replace(/\bHE\b/g, 'SHE').replace(/\bHIM\b/g, 'HER').replace(/\bHIS\b/g, 'HER').replace(/\bHe\b/g, 'She').replace(/\bhe\b/g, 'she').replace(/\bhim\b/g, 'her').replace(/\bhis\b/g, 'her').replace(/\bHis\b/g, 'Her').replace(/\bhimself\b/g, 'herself').replace(/\bguy\b/g, 'gal').replace(/\bman\b/g, 'woman') : String(t);
+export const fill = (t, i) => (/\{(me|you)\}/.test(t) ? her(t) : String(t)).replace(/\{me\}/g, nm(i ?? 0)).replace(/\{you\}/g, nm(1 - (i ?? 0))).replace(/\{P1\}/g, nm(0)).replace(/\{P2\}/g, nm(1));
 // ---- one game ----
 export async function playMini(id, ctx = {}) {
   const d = GAMES[id]; if (!d) throw Error('no game ' + id); const g = {id, d, ctx, score: [0, 0], live: false, over: false, left: d.t, objs: [], offs: [], T: 0, W, test: run.test, who: ME}, st = d.st, wasLook = look; if (st === 'ice') { setLook(ctx.look || d.look); W.clear('ice'); }
