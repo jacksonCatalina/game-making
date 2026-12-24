@@ -15,7 +15,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), $ = id => document.getElement
 export const small = Math.min(innerWidth, innerHeight) < 560 || /Android|iPhone|iPad/i.test(navigator.userAgent);
 export const R = new THREE.WebGLRenderer({canvas: $('view'), antialias: !small || devicePixelRatio < 2, powerPreference: 'high-performance'});
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.25;
-gfx.init(R); export let ratio = Math.min(devicePixelRatio || 1, gfx.maxRatio(small)); export const setGfx = (n, faces) => { gfx.setLevel(n, faces); slow = 0; ratio = Math.min(devicePixelRatio || 1, gfx.maxRatio(small)); gfx.apply(S); size(); redress(); }; export {gfx};
+gfx.init(R); export let ratio = gfx.pick(small); export const setGfx = (n, faces) => { gfx.setLevel(n, faces); slow = 0; ratio = gfx.pick(small); gfx.apply(S); size(); redress(); }; export {gfx};
 export const cam = new THREE.PerspectiveCamera(60, 1, .05, 400);
 const env = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(R), .04).texture;
 export const S = {}; for (const k of ['shack', 'out', 'home', 'run', 'porch', 'store', 'ice']) { S[k] = new THREE.Scene(); S[k].name = k; }

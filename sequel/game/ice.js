@@ -1,8 +1,8 @@
 // The big patch of ice out front where most of the dumb stuff happens, plus a pile of props for it.
-import * as W from './world.js'; import {buildShore, iceMat} from './shore.js'; import * as SH from './shacks.js';
+import * as W from './world.js'; import {buildShore, iceMat} from './shore.js'; import * as SH from './shacks.js'; import {painted} from './sets3d.js';
 const {THREE, S, G, ticks} = W, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = a => a[Math.random() * a.length | 0];
 // ---- props: chunky, a little crooked, painted looking ----
-const ms = {}; export const M = (c, r = .85, o = {}) => ms[c + r + JSON.stringify(o)] ??= new THREE.MeshStandardMaterial({color: c, roughness: r, envMapIntensity: .6, ...o});
+const ms = {}; export const M = (c, r = .85, o = {}) => ms[c + r + JSON.stringify(o)] ??= o.map || o.transparent ? new THREE.MeshStandardMaterial({color: c, roughness: r, envMapIntensity: .6, ...o}) : painted(c, {roughness: r, envMapIntensity: .6, ...o});
 export const add = (g, geo, c, p = [0, 0, 0], r = [0, 0, 0], o = {}) => { const m = new THREE.Mesh(geo, c.isMaterial ? c : M(c, o.r ?? .85, o.m || {})); m.position.set(...p); m.rotation.set(...r); m.castShadow = !o.ns; m.receiveShadow = true; g.add(m); return m; };
 const gc = {}; const memo = (k, f) => gc[k] ??= f();
 export const box = (w, h, d, b = Math.min(w, h, d) * .16) => memo('b' + [w, h, d, b], () => { const s = new THREE.Shape(), x = w / 2 - b, y = h / 2 - b; s.moveTo(-x, -y - b); s.lineTo(x, -y - b); s.quadraticCurveTo(x + b, -y - b, x + b, -y); s.lineTo(x + b, y); s.quadraticCurveTo(x + b, y + b, x, y + b); s.lineTo(-x, y + b); s.quadraticCurveTo(-x - b, y + b, -x - b, y); s.lineTo(-x - b, -y); s.quadraticCurveTo(-x - b, -y - b, -x, -y - b); const g = new THREE.ExtrudeGeometry(s, {depth: Math.max(.001, d - 2 * b * .6), bevelEnabled: true, bevelThickness: b * .6, bevelSize: b * .5, bevelOffset: -b * .5, bevelSegments: 2, curveSegments: 4}); g.translate(0, 0, -(d - 2 * b * .6) / 2); return g; });

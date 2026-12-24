@@ -3,7 +3,7 @@ import { ride, MOVES } from './moves.js'; import {habit} from './habits.js';
 import * as THREE from 'three';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), sin = Math.sin, cos = Math.cos;
 const tpl = new Map(), TL = new THREE.TextureLoader(), base = new URL('./people/', import.meta.url).href;
-const tex = f => new Promise(ok => TL.load(base + f, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t); }, undefined, () => ok(null)));
+const tex = f => new Promise(ok => TL.load(base + f, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; ok(t); }, undefined, () => ok(null)));
 const rim = {value: new THREE.Color('#ffd9b0')};
 export function paint(map, side = THREE.FrontSide) { // soft painterly light with a warm edge, like the pictures
   const m = new THREE.MeshStandardMaterial({map, roughness: .92, metalness: 0, side, envMapIntensity: .9});

@@ -14,9 +14,9 @@ const words = (x, t, cx, cy, w, h, c, font = '"Alfa Slab One",serif', o) => { co
 const HAND = '"Kaushan Script","Marker Felt",cursive', FAT = '"Barlow Condensed",Impact,sans-serif';
 const PAINT = {
   wood: x => { x.fillStyle = '#ddd2c4'; x.fillRect(0, 0, 512, 256); dabs(x, 512, 256, 420, 300, 9, ['#fff4e2', '#b39c86', '#cdbba6', '#8f7862'], .3, 0, .03); for (let i = 0; i < 5; i++) { const a = rn(60, 450), b = rn(30, 226); for (let k = 5; k > 0; k--) { x.globalAlpha = .35; x.strokeStyle = k % 2 ? '#7a6250' : '#e9dccb'; x.lineWidth = 2.5; x.beginPath(); x.ellipse(a, b, k * 5 + 3, k * 2.4 + 1.5, 0, 0, TAU); x.stroke(); } } x.globalAlpha = 1; dabs(x, 512, 256, 26, 170, 2.5, ['#5c4634'], .55, 0, .02); },
-  paint: x => { x.fillStyle = '#e2e2e0'; x.fillRect(0, 0, 512, 256); dabs(x, 512, 256, 520, 110, 20, ['#fff', '#c4c4c8', '#f6f0e4', '#b2b2ba'], .2, .25, .5); blot(x, 512, 256, 10, 90, '#6a5c50', .2); },
-  cloth: x => { x.fillStyle = '#dcd8d2'; x.fillRect(0, 0, 512, 256); for (let i = 0; i < 512; i += 7) { x.fillStyle = 'rgba(70,55,45,.10)'; x.fillRect(i, 0, 3, 256); x.fillStyle = 'rgba(255,255,255,.10)'; x.fillRect(0, i / 2, 512, 2); } dabs(x, 512, 256, 300, 80, 18, ['#fff', '#b5aea6', '#cfc8c0'], .16, .5, 1); },
-  metal: x => { x.fillStyle = '#d8dade'; x.fillRect(0, 0, 512, 256); dabs(x, 512, 256, 500, 160, 8, ['#fff', '#a4a8b0', '#eef2f8', '#8a8e96'], .22, 0, .06); blot(x, 512, 256, 9, 60, '#5a4a3c', .3); },
+  paint: x => { x.fillStyle = '#e2e2e0'; x.fillRect(0, 0, 512, 256); dabs(x, 512, 256, 520, 110, 20, ['#fff', '#c4c4c8', '#f6f0e4', '#b2b2ba'], .11, .12, .3); blot(x, 512, 256, 6, 90, '#6a5c50', .07); },
+  cloth: x => { x.fillStyle = '#dcd8d2'; x.fillRect(0, 0, 512, 256); for (let i = 0; i < 512; i += 7) { x.fillStyle = 'rgba(70,55,45,.10)'; x.fillRect(i, 0, 3, 256); x.fillStyle = 'rgba(255,255,255,.10)'; x.fillRect(0, i / 2, 512, 2); } dabs(x, 512, 256, 300, 80, 18, ['#fff', '#b5aea6', '#cfc8c0'], .09, .3, .5); },
+  metal: x => { x.fillStyle = '#d8dade'; x.fillRect(0, 0, 512, 256); dabs(x, 512, 256, 500, 160, 8, ['#fff', '#a4a8b0', '#eef2f8', '#8a8e96'], .14, 0, .04); blot(x, 512, 256, 5, 60, '#5a4a3c', .1); },
 };
 // the same soft edge light the people have
 const rim = (m, k = .16) => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float rf=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.);outgoingLight+=diffuseColor.rgb*rf*${k.toFixed(2)}*vec3(1.,1.05,1.2);\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'set' + k; return m; };
@@ -43,6 +43,8 @@ class Bag {
   }
   done(o = {}) { const g = new THREE.Group(); for (const [m, L] of this.m) { const q = new THREE.Mesh(mergeGeometries(L), m); q.castShadow = !m.isMeshBasicMaterial && !m.transparent && o.cast !== 0; q.receiveShadow = !m.isMeshBasicMaterial; L.forEach(a => a.dispose()); g.add(q); } return g; }
 }
+// one-off props: a plain colour with the same paint and edge light as everything else
+export const painted = (c, o = {}) => rim(new THREE.MeshStandardMaterial({color: c, roughness: .7, envMapIntensity: .5, map: TX.paint ??= tx(cv(512, 256, PAINT.paint), true), ...o}));
 export {Bag, bx, cy, orb, tor, pl, disc, lump, tube, lathe, art, words, rn, cv, tx, dabs, blot, chip};
 // ---- bits both places use ----
 const CANS = [['#2f5fb8', '#dfe8f4'], ['#e2c068', '#7a1f16'], ['#cfd4da', '#2f5fb8'], ['#3b8a4c', '#e6d9a0']];
