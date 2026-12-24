@@ -1,11 +1,11 @@
 // Graphics settings. Fast: for old phones. Good: the normal look. Fancy: soft corner shading, glow, sharper shadows, extra lights.
 import * as THREE from 'three';
-export const NAMES = ['Fast', 'Good', 'Fancy', 'Ridiculous']; export const g = {level: 1, faces: true}; export const label = () => NAMES[g.level] + (g.level > 2 && !g.faces ? ', original people' : ''); try { g.faces = localStorage.getItem('hoiw2_faces') !== '0'; const v = localStorage.getItem('hoiw2_gfx'); if (v !== null) g.level = Math.min(3, Math.max(0, +v || 0)); } catch (e) {}
+export const NAMES = ['Fast', 'Good', 'Fancy', 'Ridiculous']; export const g = {level: window.desk ? 2 : 1, faces: true}; export const label = () => NAMES[g.level]; try { const v = localStorage.getItem('bb2g_gfx'); if (v !== null) g.level = Math.min(3, Math.max(0, +v || 0)); } catch (e) {}
 export let det = null;
 let R, C = null, busy = false, rt, rtA, qs, qc, aoM, comp, W_ = 0, H_ = 0, P_ = 0; const extra = [];
 export const init = r => { R = r; };
 export const maxRatio = small => [small ? 1 : 1, small ? 1.5 : 2, 2, 2][g.level];
-export const setLevel = (n, faces = g.faces) => { g.level = n; g.faces = faces; try { localStorage.setItem('hoiw2_gfx', n); localStorage.setItem('hoiw2_faces', faces ? 1 : 0); } catch (e) {} };
+export const setLevel = (n, faces = g.faces) => { g.level = n; g.faces = faces; try { localStorage.setItem('bb2g_gfx', n); localStorage.setItem('bb2g_faces', faces ? 1 : 0); } catch (e) {} };
 const GRADE = {uniforms: {tDiffuse: {value: null}}, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 v;void main(){vec4 c=texture2D(tDiffuse,v);vec2 d=v-.5;float l=dot(c.rgb,vec3(.3,.6,.1));c.rgb=mix(vec3(l),c.rgb,1.1);c.rgb+=vec3(-.012,0.,.022)*(1.-smoothstep(0.,.45,l))+vec3(.02,.008,-.012)*smoothstep(.55,1.,l);c.rgb*=1.-.36*dot(d,d);gl_FragColor=c;}'};
 const VS = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', AO = `uniform sampler2D d;uniform mat4 ip;uniform vec2 px;uniform float pr;varying vec2 v;
 vec3 P(vec2 u){vec4 q=ip*vec4(vec3(u,texture2D(d,u).r)*2.-1.,1.);return q.xyz/q.w;}
