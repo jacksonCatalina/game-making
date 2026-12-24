@@ -22,7 +22,7 @@ let mum = null, gagT = 0; export const gag = () => { gagT = performance.now() + 
 let voice = null; export async function speak(n) { guest.cut?.(); voice?.stop(.05); const v = voice = await play(n, {vol: 1.25}); if (v) duck(v.dur); return v; }
 export const hush = () => { guest.cut?.(); voice?.stop(.08); voice = null; };
 // four background songs take turns: garage rock, truck country, southern rock, banjo. Scenes that ask for 'mus_80s' or 'mus_country' all share them, so a song is not cut off at every scene change
-const PLAIN = ['mus_rock', 'mus_truck', 'mus_south', 'mus_banjo'], WORDS = ['lyr_hours', 'lyr_ice', 'lyr_truck', 'lyr_jug', 'lyr_hook', 'lyr_cord', 'lyr_polka', 'lyr_loko', 'lyr_wives'], BG = .55; let song = null, songN = '', tok = 0, line = [];
+const PLAIN = ['mus_rock', 'mus_truck', 'mus_south', 'mus_banjo'], WORDS = ['lyr_chant', 'lyr_hours', 'lyr_ice', 'lyr_truck', 'lyr_jug', 'lyr_hook', 'lyr_cord', 'lyr_polka', 'lyr_loko', 'lyr_wives'], BG = .55; let song = null, songN = '', tok = 0, line = [];
 // the ones with singing and the ones without take turns, in a new order every time around; in the wives' game their song comes first
 const mixed = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]); let gals = false, last = '';
 // what's on right now, for the Now Playing tag
