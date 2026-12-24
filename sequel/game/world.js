@@ -32,6 +32,8 @@ export let crew = ['jackson', 'sam']; let castN = 'jackson,sam'; const CASTS = {
 export const whoIs = n => { const m = /^(sit|stand|cheer|hold|gun|fall|aug|ex)([12])$/.exec(n); if (m) return [crew[m[2] - 1], WHO[m[1]][1]]; if (SAME[n]) return SAME[n]; const mad = n.endsWith('_mad'), id = n.replace(/_mad$|_\d$/, ''); return [id, mad ? 'hips' : 'stand']; };
 const grab = async n => { const m = await import(`./models/${n}.js`), g = await new Promise((ok, no) => loader.parse(bytes(m.default), '', ok, no)); return g.scene; };
 export const model = n => cache[n] ??= DOGS[n] ? grab(DOGS[n]).then(o => rig(n, o)) : folk(n);
+// what Tom's drinks do to a body, until the next round: s = size, h = head size
+export const morph = {}; const shape = a => { const m = stage === 'shack' ? null : morph[crew.indexOf(a.id)], w = m || a.mz; if (!w || !a.P) return; a.o.scale.setScalar(m?.s || 1); if (!a.hid) a.P.B.head?.scale.setScalar(m?.h || 1); a.mz = !!m; };
 const DOGS = {bean: 'bean'}, HAIR = {nikki: 1, kieran: 1, grandpa: 1, bibs: 1, coat: 1};   // long hair hangs off the shoulders, so it can't just shrink with the head
 async function folk(n) {
   if (isFolk(n)) { const a = actors[n] = await folkActor(n); a.o.userData.actor = a; return a.o; }
@@ -177,7 +179,7 @@ export const live = {i: 0, on: false, bend: 0, jig: 0, drunk: [0, 0], spin: 0, r
 let T = 0, slow = 0; export const ticks = new Set();
 export function frame(dt) {
   T += dt; for (const f of ticks) f(dt, T); if (gfx.g.level > 2) gfx.det?.tick(dt, T, stage);
-  for (const n in actors) { const a = actors[n]; if (!a.o.visible || !a.o.parent) continue; let r = a.o; while (r.parent) r = r.parent; if (r !== S[stage]) continue; const dk = n === 'sit1' || n === 'stand1' ? live.drunk[0] : n === 'sit2' || n === 'stand2' ? live.drunk[1] : 0; if (a.P) { live2(a, T, dt, dk); continue; } animate(a, T, dt, dk); a.o.updateMatrixWorld(true); a.u.uMat.value.copy(a.o.matrixWorld); a.u.uInv.value.copy(a.o.matrixWorld).invert(); }
+  for (const n in actors) { const a = actors[n]; if (!a.o.visible || !a.o.parent) continue; let r = a.o; while (r.parent) r = r.parent; if (r !== S[stage]) continue; const dk = n === 'sit1' || n === 'stand1' ? live.drunk[0] : n === 'sit2' || n === 'stand2' ? live.drunk[1] : 0; if (a.P) { live2(a, T, dt, dk); shape(a); continue; } animate(a, T, dt, dk); a.o.updateMatrixWorld(true); a.u.uMat.value.copy(a.o.matrixWorld); a.u.uInv.value.copy(a.o.matrixWorld).invert(); }
   if (stage === 'shack' && G.rods) shackTick(dt);
   if (hero) { const u = hero.userData; u.t += dt; const k = Math.min(1, u.t * 2.2), e = 1 - (1 - k) ** 3; hero.position.y = -(1 - e) * .6; hero.rotation.set(.25 * Math.sin(u.t * 1.3), u.t < 1.4 ? .35 * Math.sin(u.t * 19) * (1.4 - u.t) : .5 * Math.sin((u.t - 1.4) * .9), .12 * Math.sin(u.t * 2.1)); }
   if (C.follow) C.follow(C, dt); else { const k = C.k ? 1 - Math.exp(-dt * C.k) : 1; C.p2.addScaledVector(C.drift, dt); C.p.lerp(C.p2, k); C.t.lerp(C.t2, k); C.fov += (C.fov2 - C.fov) * k; }
