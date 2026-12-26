@@ -97,3 +97,12 @@ export function fishAhead(scene, {hal = 1, ticks = W.ticks} = {}) {
     finish(q, dt); if (q.p.y < 1.84) q.p.y = 1.84; q.ph += dt * 7; q.amp = .12; if (q.back && q.p.z > 4.6) q.on = 0; pose(m[k], q); } };
   ticks.add(run); const stop = () => { ticks.delete(run); g.removeFromParent(); g.visible = false; }; return {stop, wall: z => { wall = z; }, group: g};
 }
+// ---- and around the truck: a ring of them circles the ride home, the muskie cruises over the roof. Everything is measured from the truck, so they keep up with it.
+// const air = fishRound(scene, {hal, size, at}); at() says {x: where the truck is, up: (x, z) => how high to stay over something solid there, out: true when it's time to go}
+export function fishRound(scene, {hal = 1, size = 1, at, ticks = W.ticks} = {}) {
+  const K = 1.35 * size, A = fishAhead(scene, {hal: 0, ticks}), {g, m, f} = pool, n = hal < .7 ? 5 : 8, ring = [0, 1, 2, 3, 4, 5, HAT, STARE].slice(0, n), all = hal < .7 ? ring : [...ring, MUSKIE], to = V(); let t = 0; A.stop(); scene.add(g); g.visible = true; g.scale.setScalar(K); f.forEach((q, k) => { q.on = 0; m[k].visible = false; });
+  const run = dt => { t += dt; const T = at(); g.position.x = T.x; all.forEach((k, j) => { const q = f[k], big = k === MUSKIE, a = t * .62 + j * 6.283 / n; if (!q.on) { if (t < 2 + j * .35 || T.out) return; q.on = 1; q.p.set((big ? 1 : Math.cos(a)) * 3 * size / K, 6.4 * size / K, (big ? 1 : Math.sin(a) * 3.4) * size / K); q.v.set(0, -2, 0); q.h.set(0, 0, -1); q.roll = q.bend = 0; }
+    if (big) to.set(1.1 * sin(t * .5), 3.5 + .1 * sin(t * .9), -1.3 + .5 * sin(t * .33)); else to.set(2.35 * Math.cos(a), 2.05 + .22 * sin(t * 1.1 + j * 2.4), -.3 + 3.5 * Math.sin(a)); to.multiplyScalar(size); to.y = Math.max(to.y, T.up(T.x + q.p.x * K, q.p.z * K)); if (T.out) to.y = 9; to.divideScalar(K);
+    d.copy(to).sub(q.p).multiplyScalar(2.6); if (!big) { d.x -= 2.35 * .62 * Math.sin(a) * size / K; d.z += 3.5 * .62 * Math.cos(a) * size / K; } const L = d.length(); if (L > 5) d.multiplyScalar(5 / L); q.v.lerp(d, 1 - Math.exp(-dt * 5)); q.look = big ? q.lk.set(q.v.x, q.v.y * .4, -1.2) : q.lk.set(-2.35 * Math.sin(a), q.v.y * .3, 3.5 * Math.cos(a)); finish(q, dt); q.ph += dt * 5; q.amp = .12; pose(m[k], q); }); };
+  ticks.add(run); return {stop: () => { ticks.delete(run); g.removeFromParent(); g.visible = false; g.scale.setScalar(1); g.position.x = 0; }, group: g, on: () => all.filter(k => f[k].on).map(k => ({k, p: f[k].p.clone().multiplyScalar(K), size: f[k].size}))};
+}
