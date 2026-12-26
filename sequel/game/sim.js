@@ -24,6 +24,8 @@ export const RODS = {
   noodle: {n: 'The Noodle', line: '2 lb', hold: 2.3, small: 1.42, big: 1.05, keen: 1.35, reel: 1.05},
   reliable: {n: 'Old Reliable', line: '6 lb', hold: 5.4, small: 1, big: 1, keen: 1, reel: 1},
   meat: {n: 'The Meat Stick', line: '15 lb', hold: 14, small: .5, big: .95, keen: .6, reel: 1.05}};
+// what he's swallowed only shows up once he's drunk enough to see it
+export const seeing = p => { const h = Math.min(1, p.hal), k = Math.max(0, Math.min(1, (p.drunk - 35) / 35)); return h * Math.max(k, h >= .9 ? .75 : h >= .6 ? .35 : 0); };
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const mix = (r, k) => r[0] + (r[1] - r[0]) * k, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
