@@ -1,0 +1,13 @@
+User-agent: *
+Content-Signal: search=yes, ai-input=yes
+Allow: /
+
+User-agent: PetalBot
+Disallow: /
+
+User-agent: dotbot
+Crawl-delay: 10
+User-agent: AhrefsBot
+Crawl-delay: 10
+
+Sitemap: https://www.catalinaclosets.com/sitemap.xml

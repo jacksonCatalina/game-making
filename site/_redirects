@@ -1,0 +1,9 @@
+# Old Wix leftovers, so nothing Google already knows about turns into a 404
+/blog/page/*          /blog                      301
+/blog/categories/*    /blog                      301
+/blog/hashtags/*      /blog                      301
+/blog/tags/*          /blog                      301
+/store-products-sitemap.xml   /sitemap.xml       301
+/pages-sitemap.xml            /sitemap.xml       301
+/blog-posts-sitemap.xml       /sitemap.xml       301
+/blog-categories-sitemap.xml  /sitemap.xml       301
