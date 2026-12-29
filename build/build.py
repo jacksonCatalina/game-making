@@ -319,7 +319,7 @@ def steps():
         for b in norm(s):
             if b['t']=='h2':
                 m=re.match(r'^0(\d)\s*(.+)$',plain(b['x']))
-                if m: out.append(dict(n=int(m.group(1)),t=m.group(2),b=[]))
+                if m: out.append(dict(n=int(m.group(1)),t=m.group(2).replace('\xa0',' '),b=[]))
                 else: out.append(dict(n=0,t=b['x'],b=[]))
             elif out: out[-1]['b'].append(b)
             else: out.append(dict(n=0,t='',b=[b]))
